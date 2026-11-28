@@ -20,6 +20,9 @@ export type Media = {
   kind: 'image' | 'video';
   mimeType?: string;
   durationMs?: number | null;
+  // Pixel size. For photos, both are multiples of 28 (see lib/image.ts).
+  width?: number;
+  height?: number;
 };
 
 export type Cause = {

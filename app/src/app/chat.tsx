@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -58,6 +59,7 @@ type PendingTurn = {
 
 export default function ChatScreen() {
   const headerHeight = useHeaderHeight();
+  const keyboardOpen = useKeyboardOpen();
   const params = useLocalSearchParams<{ device?: string }>();
   const deviceType = isDeviceType(params.device) ? params.device : 'other';
   const label = deviceLabel(deviceType);
@@ -134,11 +136,16 @@ export default function ChatScreen() {
           ),
         }}
       />
+      {/* Expo apps are edge-to-edge on Android, so the window no longer resizes
+          for the keyboard. 'padding' on both platforms keeps the composer above it. */}
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         keyboardVerticalOffset={headerHeight}>
-        <SafeAreaView edges={['bottom']} style={styles.container}>
+        {/* The bottom inset (home bar or Android navigation buttons) is only needed
+            while the keyboard is closed. With it open, the keyboard covers that area,
+            and keeping the inset leaves a gap above the keyboard. */}
+        <SafeAreaView edges={keyboardOpen ? [] : ['bottom']} style={styles.container}>
           <FlatList
             ref={listRef}
             data={messages}
@@ -159,6 +166,23 @@ export default function ChatScreen() {
       </KeyboardAvoidingView>
     </ThemedView>
   );
+}
+
+// iOS sends "will" events, so the inset changes as the keyboard moves. Android
+// only sends "did" events.
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setOpen(true));
+    const hide = Keyboard.addListener(hideEvent, () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
 }
 
 function Footer({

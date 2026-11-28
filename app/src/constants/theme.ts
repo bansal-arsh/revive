@@ -1,73 +1,37 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Colors, fonts and sizes for the app. The app is light mode only.
  */
-
-import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// One warm neutral ramp (a repair bench, not a screen) plus the green accent.
+// The accent is kept for Start, Send and the safe check on each cause.
 export const Colors = {
-  // One warm neutral ramp (a repair bench, not a screen) plus the green accent.
-  // The accent is kept for Start, Send and the safe check on each cause.
-  light: {
-    text: '#1F1B16',
-    textSecondary: '#5E554A',
-    textMuted: '#7B7266',
-    background: '#F7F4EE',
-    surface: '#FDFBF7',
-    backgroundElement: '#EFE9DF',
-    backgroundSelected: '#E5DDD0',
-    border: '#1F1B161A',
-    tint: '#1F7A5C',
-    onTint: '#FFFFFF',
-    danger: '#B3261E',
-    dangerBackground: '#F9E7E2',
-    noticeBackground: '#F6ECD2',
-  },
-  dark: {
-    text: '#EFE9DE',
-    textSecondary: '#AAA398',
-    textMuted: '#8A847A',
-    background: '#161513',
-    surface: '#1C1A18',
-    backgroundElement: '#262421',
-    backgroundSelected: '#302D29',
-    border: '#EFE9DE14',
-    tint: '#4CC79A',
-    onTint: '#04241A',
-    danger: '#FFB4AB',
-    dangerBackground: '#3A1814',
-    noticeBackground: '#332B16',
-  },
+  text: '#1F1B16',
+  textSecondary: '#5E554A',
+  textMuted: '#7B7266',
+  background: '#F7F4EE',
+  surface: '#FDFBF7',
+  backgroundElement: '#EFE9DF',
+  backgroundSelected: '#E5DDD0',
+  border: '#1F1B161A',
+  tint: '#1F7A5C',
+  onTint: '#FFFFFF',
+  danger: '#B3261E',
+  dangerBackground: '#F9E7E2',
+  noticeBackground: '#F6ECD2',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+// Instrument Sans for the interface, Fraunces for large headlines only.
+// Each weight is its own family, so set fontFamily instead of fontWeight.
+// The files are loaded in app/_layout.tsx.
+export const Fonts = {
+  regular: 'InstrumentSans_400Regular',
+  semibold: 'InstrumentSans_600SemiBold',
+  display: 'Fraunces_500Medium',
+} as const;
 
 export const Spacing = {
   half: 2,

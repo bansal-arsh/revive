@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { MediaThumb } from '@/components/media-thumb';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Cause, Message } from '@/lib/types';
 
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: Radius.card, overflow: 'hidden' },
   cardBody: { padding: Spacing.three, gap: Spacing.one },
   titleRow: { flexDirection: 'row', gap: Spacing.two },
-  number: { width: NUMBER_WIDTH, fontFamily: Fonts?.mono, fontVariant: ['tabular-nums'] },
+  number: { width: NUMBER_WIDTH, fontVariant: ['tabular-nums'] },
   title: { flex: 1 },
   indented: { marginLeft: NUMBER_WIDTH + Spacing.two },
   check: {

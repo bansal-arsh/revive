@@ -4,8 +4,9 @@ import { ArrowUp, Camera, Image as ImageIcon, type LucideIcon } from 'lucide-rea
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { MediaThumb } from '@/components/media-thumb';
-import { IconSize, IconStroke, Radius, Spacing } from '@/constants/theme';
+import { Fonts, IconSize, IconStroke, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { trimToTile } from '@/lib/image';
 import type { Media } from '@/lib/types';
 
 const MAX_MEDIA = 4;
@@ -49,12 +50,21 @@ export function Composer({ disabled, onSend }: Props) {
         : await ImagePicker.launchImageLibraryAsync(options);
     if (result.canceled) return;
 
-    const picked: Media[] = result.assets.map((a) => ({
-      uri: a.uri,
-      kind: a.type === 'video' ? 'video' : 'image',
-      mimeType: a.mimeType,
-      durationMs: a.duration,
-    }));
+    // Photos are trimmed so width and height are multiples of 28 pixels.
+    // Videos are kept as they are.
+    const picked: Media[] = [];
+    for (const a of result.assets) {
+      if (a.type === 'video') {
+        picked.push({ uri: a.uri, kind: 'video', mimeType: a.mimeType, durationMs: a.duration });
+        continue;
+      }
+      try {
+        const photo = await trimToTile(a.uri, a.mimeType);
+        picked.push({ kind: 'image', ...photo });
+      } catch (e) {
+        Alert.alert('Photo not added', e instanceof Error ? e.message : 'The photo could not be read.');
+      }
+    }
     setMedia((m) => [...m, ...picked].slice(0, MAX_MEDIA));
   }
 
@@ -153,6 +163,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.control,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+    fontFamily: Fonts.regular,
     fontSize: 16,
     lineHeight: 24,
   },
