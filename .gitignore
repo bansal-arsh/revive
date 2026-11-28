@@ -1,2 +1,19 @@
+# Python / server
 .venv/
 .env
+
+# Node
+node_modules/
+*.log
+
+# Firebase
+functions/node_modules/
+functions/.secret.local
+functions/.env*
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# OS
+.DS_Store

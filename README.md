@@ -1,5 +1,9 @@
 # Revive
 
+A repair-first e-waste triage website for households in Santiago, Chile (Santiago, La Florida, San Bernardo), aligned with SDG 12.5.
+
+Households list the unused electronics in their drawer and get a suggested route for each one: **repair, give away or recycle**. They then pick a destination, save a dated plan and record the handover. The **AI camera** looks at photos or a short video of a device, asks a few questions and explains what is probably wrong. Spanish first, with an English switch for judges.
+
 ## Requirements
 
 - Git
@@ -74,6 +78,45 @@ pip install -r requirements.txt
 The `pip install` line installs all the server packages listed in `requirements.txt`. Make sure it finishes without errors. To check what is installed, run `pip list`.
 
 Run the `source` line again in each new terminal. Never commit `.env` or `.venv`.
+
+## 5. Firebase website
+
+### Project layout
+
+| Path | What it is |
+|---|---|
+| `public/index.html` | The whole website: four pages (About, My Drawer, Dashboard, Common Fixes) plus the account page. Plain HTML/CSS/JS, no build step |
+| `public/firebase-app.js` | Connects the page to Firebase Auth (accounts), Firestore (drawer + plans) and the `diagnose` function (AI camera) |
+| `public/firebase-config.js` | Your Firebase web config. **Placeholder until you follow SETUP.md** |
+| `functions/index.js` | Cloud Function `diagnose`: checks the user is signed in, limits use to 40 checks per day, builds the prompt and calls Claude with the photos |
+| `firestore.rules` | Security rules: users see only their own drawer; plans open by exact ID only |
+| `firebase.json`, `.firebaserc` | Firebase Hosting / Firestore / Functions / emulator config |
+| `claude-artifact/revive.html` | The earlier version published as a Claude page (uses Claude's built-in storage and AI, no accounts) |
+| `claude-artifact/falla.html` | The earlier "damage data for producers" concept page |
+| `scripts/serve.ps1` | Tiny local web server used by the Claude preview (`.claude/launch.json`) |
+
+### Getting started
+
+Read **[SETUP.md](SETUP.md)**. In short: create a Firebase project, turn on Email/Password sign-in and Firestore, paste the web config into `public/firebase-config.js`, set the `ANTHROPIC_API_KEY` secret, then run `firebase deploy`.
+
+Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work; accounts and the AI camera say they aren't set up yet.
+
+### Sample data
+
+All sample households (H-01…H-06), 40 devices, 15 destinations and 4 campaign dates are **fictional** and marked as such in the app. Device weights are team estimates (to be replaced with a cited table). Repair costs in CLP are not shown until they are verified locally.
+
+### Tests to run on the deployed site
+
+| Test | What to do | Expected |
+|---|---|---|
+| Normal | Sample H-03, laptop D-0014 | Suggested route "give away"; data-wipe checklist required |
+| Missing data | D-0015 (condition unknown) | Stays "unknown"; asks one question |
+| Failure | Mark D-0014 delivered without the checklist | Blocked with a reason and a link |
+| Duplicate | Sample H-02, D-0011 and D-0012 | Flagged; both kept; confirm or dismiss |
+| Outdated | Small appliance → repair destinations | "Servicio Técnico Ejemplo Electro" shows "may be out of date" |
+| Save failure | Tick "Simulate offline", press Save plan | "Not saved", Retry button, no false success |
+| Account | Create account, add a device, sign in on a second phone | Same drawer on both phones |
+| AI camera | Signed in, add a photo, analyse | Observations, up to 3 questions, then a result you can apply |
 
 ## Troubleshooting
 
