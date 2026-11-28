@@ -1,0 +1,1305 @@
+<title>Revive</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: four hash-routed pages under one sticky nav. A drawer that splits into three paths (repair / give away / recycle) is the recurring motif; cards are rounded objects only where they are things you act on (devices, destinations, guides). */
+:root{
+  --bg:#F7F4EC; --surface:#FFFDF8; --ink:#16271D; --muted:#56645A; --line:#DCDCCC;
+  --forest:#1F3D2B; --forest-ink:#F7F4EC; --sage:#A9BFA5; --sage-soft:#E4EBDF; --lime:#B5D334; --lime-ink:#1F3D2B;
+  --repair:#2D6A8E; --repair-soft:#DDEAF1; --give:#2F7A3E; --give-soft:#DDEEDD; --recycle:#7A5A12; --recycle-soft:#F3E8CB;
+  --navbg:#1F3D2B; --navink:#F7F4EC; --warn:#8A4B00; --warn-soft:#FBE7C8; --danger:#A3261B; --danger-soft:#F8DAD5;
+  --display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1A14; --surface:#16241B; --ink:#EDEBDF; --muted:#A3B0A3; --line:#2B3B30;
+  --forest:#B5D334; --forest-ink:#10200F; --sage:#4E6650; --sage-soft:#1D2E22; --lime:#B5D334; --lime-ink:#10200F;
+  --repair:#7DB7D8; --repair-soft:#16303D; --give:#7FCB8C; --give-soft:#173321; --recycle:#E2BE68; --recycle-soft:#352B12;
+  --navbg:#14281B; --navink:#EDEBDF; --warn:#F0B467; --warn-soft:#3A2A12; --danger:#F08B80; --danger-soft:#3E1C18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A14; --surface:#16241B; --ink:#EDEBDF; --muted:#A3B0A3; --line:#2B3B30;
+  --forest:#B5D334; --forest-ink:#10200F; --sage:#4E6650; --sage-soft:#1D2E22; --lime:#B5D334; --lime-ink:#10200F;
+  --repair:#7DB7D8; --repair-soft:#16303D; --give:#7FCB8C; --give-soft:#173321; --recycle:#E2BE68; --recycle-soft:#352B12;
+  --navbg:#14281B; --navink:#EDEBDF; --warn:#F0B467; --warn-soft:#3A2A12; --danger:#F08B80; --danger-soft:#3E1C18; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.05;margin:0;font-stretch:108%}
+h1{font-size:clamp(2.4rem,5.6vw,4.4rem);font-weight:850;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:750}
+h4{font-size:1rem;font-weight:700}
+p{margin:0}
+a{color:var(--forest)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:6px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.12rem;color:var(--muted);max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.mono{font-family:var(--mono)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--navbg)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--navbg);color:var(--navink)}
+.nav .wrap{display:flex;align-items:center;gap:8px 20px;padding-block:10px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:900;font-size:1.3rem;letter-spacing:.06em;color:var(--navink);text-decoration:none;display:flex;align-items:center;gap:8px;font-stretch:115%}
+.brand svg{width:22px;height:22px}
+.nav nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav nav a{color:var(--navink);text-decoration:none;padding:7px 12px;border-radius:999px;font-weight:600;font-size:.94rem;opacity:.85}
+.nav nav a:hover{opacity:1;background:color-mix(in srgb,var(--navink) 12%,transparent)}
+.nav nav a[aria-current="page"]{background:var(--lime);color:var(--lime-ink);opacity:1}
+.lang{display:flex;border:1px solid color-mix(in srgb,var(--navink) 40%,transparent);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--navink);font:600 .8rem var(--mono);padding:6px 11px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--navink);color:var(--navbg)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:.95rem;padding:11px 18px;border-radius:999px;border:1.5px solid var(--forest);background:var(--forest);color:var(--forest-ink);text-decoration:none;cursor:pointer;line-height:1.1}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:7px 12px;font-size:.84rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0;color:var(--forest);text-decoration:underline;cursor:pointer;font-weight:600}
+.page{padding-block:40px 72px}
+.page[hidden]{display:none}
+section.band{padding-block:56px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.banner b{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.repair{background:var(--repair-soft);color:var(--repair)}
+.pill.give_away{background:var(--give-soft);color:var(--give)}
+.pill.recycle{background:var(--recycle-soft);color:var(--recycle)}
+.pill.needs_info{background:var(--warn-soft);color:var(--warn)}
+.pill.grey{background:var(--sage-soft);color:var(--muted)}
+.pill.danger{background:var(--danger-soft);color:var(--danger)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* ABOUT */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-block:24px 48px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-art{min-width:0}
+.hero-art svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+.flow{stroke-dasharray:4 10;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-56}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.stat{border-top:3px solid var(--forest);padding-top:12px;display:grid;gap:4px;align-content:start}
+.stat .n{font-family:var(--display);font-weight:850;font-size:clamp(2rem,3.6vw,2.8rem);line-height:1;font-stretch:112%}
+.stat .src{font-size:.76rem;color:var(--muted)}
+.why{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px;padding:0;list-style:none}
+.why li{background:var(--sage-soft);border-radius:12px;padding:14px;font-size:.92rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px;padding:0;list-style:none}
+.steps li{display:grid;gap:8px;align-content:start}
+.steps .num{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.steps svg{width:56px;height:56px}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.route{border-radius:var(--r);padding:20px;display:grid;gap:8px;align-content:start}
+.route.repair{background:var(--repair-soft)} .route.give{background:var(--give-soft)} .route.recycle{background:var(--recycle-soft)}
+.route h3{display:flex;align-items:center;gap:10px}
+.route .ord{font-family:var(--mono);font-size:.74rem;opacity:.75}
+.benefit{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.sdg{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin-top:20px;align-items:baseline}
+.sdg .code{font-family:var(--display);font-weight:850;font-size:1.5rem;font-stretch:112%}
+.sdg .primary{color:var(--give)}
+.sources li{margin-bottom:8px}
+
+/* DRAWER */
+.drawer-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.hh-switch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drawer{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+.formcard{scroll-margin-top:80px}
+#ai-box{scroll-margin-top:90px}
+form{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0}
+legend{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0}
+label.f{display:grid;gap:5px;font-size:.86rem;font-weight:600;min-width:0}
+.opt{font-weight:400;color:var(--muted)}
+select,input[type=text],input[type=number],input[type=date]{font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cond{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cond label{position:relative;cursor:pointer}
+.cond input{position:absolute;opacity:0;width:1px;height:1px}
+.cond span{display:grid;gap:2px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);font-size:.8rem;color:var(--muted);height:100%;box-sizing:border-box}
+.cond span b{font-size:.92rem;color:var(--ink)}
+.cond input:checked + span{border-color:var(--forest);background:var(--sage-soft)}
+.cond input:focus-visible + span{outline:3px solid var(--lime);outline-offset:2px}
+.yn{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:.88rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:5px 11px;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--forest);color:var(--forest-ink)}
+.err{color:var(--danger);font-size:.84rem;font-weight:600}
+.privacy{font-size:.8rem;color:var(--muted)}
+
+.devlist{display:grid;gap:14px}
+.dev{display:grid;gap:14px}
+.dev.flash{animation:flash 1.4s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 4px var(--lime)}to{box-shadow:0 0 0 0 transparent}}
+.dev-top{display:flex;gap:14px;align-items:flex-start}
+.dev-ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--sage-soft);display:grid;place-items:center}
+.dev-ico svg{width:26px;height:26px}
+.dev-meta{flex:1;min-width:0;display:grid;gap:4px}
+.dev-meta .sub{font-size:.85rem;color:var(--muted)}
+.dev-meta .tags{display:flex;flex-wrap:wrap;gap:6px}
+.dev-actions{display:flex;gap:8px;flex-wrap:wrap}
+.why-box{border-radius:11px;padding:12px 14px;display:grid;gap:6px;font-size:.9rem}
+.why-box.repair{background:var(--repair-soft)} .why-box.give_away{background:var(--give-soft)} .why-box.recycle{background:var(--recycle-soft)} .why-box.needs_info{background:var(--warn-soft)}
+.why-box .lbl{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.routepick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.84rem}
+.routepick button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:600;cursor:pointer;font-size:.84rem}
+.routepick button[aria-pressed="true"].repair{border-color:var(--repair);background:var(--repair-soft);color:var(--repair)}
+.routepick button[aria-pressed="true"].give_away{border-color:var(--give);background:var(--give-soft);color:var(--give)}
+.routepick button[aria-pressed="true"].recycle{border-color:var(--recycle);background:var(--recycle-soft);color:var(--recycle)}
+.alert{border-radius:11px;padding:12px 14px;font-size:.9rem;display:grid;gap:6px}
+.alert.danger{background:var(--danger-soft);color:var(--danger)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.ok{background:var(--give-soft);color:var(--give)}
+.alert .acts{display:flex;gap:8px;flex-wrap:wrap}
+details.sub{border-top:1px dashed var(--line);padding-top:12px}
+details.sub summary{cursor:pointer;font-weight:650;font-size:.92rem;list-style-position:inside}
+.dests{display:grid;gap:8px;margin-top:10px}
+.dfilters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dfilters select{width:auto;font-size:.84rem;padding:6px 9px}
+.dest{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);cursor:pointer}
+.dest input{margin-top:4px;accent-color:var(--forest)}
+.dest .nm{font-weight:650;font-size:.92rem}
+.dest .dl{font-size:.8rem;color:var(--muted)}
+.dest .old{color:var(--warn);font-weight:600}
+.checklist{display:grid;gap:6px;margin-top:10px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}
+.checklist input{margin-top:4px;accent-color:var(--forest);width:16px;height:16px;flex:none}
+.plan{margin-top:24px}
+.plan-groups{display:grid;gap:10px;margin:12px 0}
+.pg{border-left:3px solid var(--sage);padding:4px 0 4px 12px}
+.pg h4{font-size:.95rem}
+.pg ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.plan-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.plan-row label.f{max-width:220px}
+.planid{font-family:var(--mono);font-size:1.4rem;font-weight:500;letter-spacing:.06em}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);display:grid;gap:10px;justify-items:center}
+
+/* AI camera feature (about) */
+.aicam{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.aicam-art{min-width:0}
+.aicam-art svg{width:100%;max-width:320px;height:auto;display:block;margin:0 auto}
+.scan{animation:scan 2.6s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(120px)}}
+.aisteps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:a}
+.aisteps li{counter-increment:a;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start;font-size:.9rem}
+.aisteps li::before{content:counter(a);font:600 .75rem var(--mono);width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;margin-bottom:4px}
+.aisteps span{color:var(--muted)}
+@media (max-width:960px){.aicam{grid-template-columns:1fr}.aisteps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.scan{animation:none}}
+
+/* AI check */
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.aipanel{display:grid;gap:10px;background:var(--sage-soft);border-radius:12px;padding:14px}
+.aibtns{display:flex;flex-wrap:wrap;gap:8px}
+.aibtns label.btn{cursor:pointer}
+.aibtns input:focus-visible + label{outline:3px solid var(--lime);outline-offset:2px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.thumbs figure{position:relative;margin:0;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--bg);max-width:100%}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:var(--navbg);color:var(--navink);cursor:pointer;line-height:1;font-size:15px}
+.thumbs .fr{position:absolute;left:3px;bottom:3px;font:500 .62rem var(--mono);background:var(--navbg);color:var(--navink);padding:1px 5px;border-radius:4px}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;font-weight:500}
+.consent input{margin-top:3px;accent-color:var(--forest);flex:none}
+.aibubble,.aibox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:.9rem}
+.aibubble ul,.aibox ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.aibubble .lbl,.aibox .lbl{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aitag{font:600 .66rem var(--mono);background:var(--lime);color:var(--lime-ink);padding:2px 6px;border-radius:5px;letter-spacing:.06em}
+.issues{display:flex;flex-wrap:wrap;gap:6px}
+.aiqs{display:grid;gap:10px}
+.aiq{display:grid;gap:6px;font-size:.88rem;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.aiq input{font-size:.86rem;padding:7px 9px}
+.thinking::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* DASHBOARD */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:2px}
+.kpi .n{font-family:var(--display);font-weight:850;font-size:2.3rem;line-height:1;font-stretch:112%}
+.kpi .l{font-size:.84rem;color:var(--muted)}
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.dash > div{display:grid;gap:24px;min-width:0}
+.next{background:var(--navbg);color:var(--navink);border-radius:var(--r);padding:20px;display:grid;gap:10px}
+.next ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.next .btn{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);justify-self:start}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td .btn{white-space:nowrap}
+.mini{display:grid;gap:8px}
+.mini .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.9rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.mini .it:last-child{border-bottom:0}
+.rem{display:grid;gap:8px}
+.rem .r{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:.9rem;align-items:start}
+.rem .when{font-family:var(--mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.impact{display:grid;gap:10px}
+.impact .row{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;font-size:.88rem;align-items:center}
+.impact .hd{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.impact .v{font-variant-numeric:tabular-nums;font-weight:650}
+.openplan{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.openplan label.f{flex:1;min-width:180px}
+
+/* FIXES */
+.fx-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0}
+.fx-tools input{max-width:360px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.84rem;cursor:pointer}
+.cats button[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--forest-ink)}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide{display:grid;gap:10px;align-content:start}
+.guide dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:.86rem}
+.guide dt{font-weight:650;color:var(--muted)}
+.guide dd{margin:0}
+.diff{display:flex;gap:6px;flex-wrap:wrap}
+.rvr{display:grid;gap:10px;margin-top:16px}
+.rvr .q{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:.92rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--sage-soft);border-radius:12px;padding:12px 16px;margin-top:16px}
+
+footer{background:var(--navbg);color:var(--navink);padding-block:36px}
+footer .wrap{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:24px}
+footer a,footer button.linkbtn{color:var(--navink)}
+footer a.btn{color:var(--lime-ink)}
+footer ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:.9rem}
+footer .fine{grid-column:1/-1;font-size:.8rem;opacity:.8;border-top:1px solid color-mix(in srgb,var(--navink) 25%,transparent);padding-top:16px}
+
+@media (max-width:960px){
+  .hero,.grid2,.drawer,.dash{grid-template-columns:1fr}
+  .formcard{position:static}
+  .stats,.kpis,.benefit{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .routes,.guides{grid-template-columns:1fr}
+  footer .wrap{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .nav .lang{margin-left:auto}
+  .nav nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .nav nav a{white-space:nowrap}
+  .kpi .n{font-size:1.8rem}
+}
+@media (max-width:480px){
+  .steps,.why{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .impact .row{grid-template-columns:90px 1fr 1fr}
+  footer .wrap{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.dev.flash{animation:none}}
+</style>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#about" aria-label="Revive">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>
+    REVIVE</a>
+  <nav id="mainnav" aria-label="Main"></nav>
+  <div class="lang" role="group" aria-label="Idioma / Language">
+    <button type="button" id="lang-es" aria-pressed="true">ES</button>
+    <button type="button" id="lang-en" aria-pressed="false">EN</button>
+  </div>
+</div></header>
+
+<main>
+  <div class="page wrap" id="pg-about"></div>
+  <div class="page wrap" id="pg-drawer" hidden></div>
+  <div class="page wrap" id="pg-dashboard" hidden></div>
+  <div class="page wrap" id="pg-fixes" hidden></div>
+</main>
+<footer id="footer"></footer>
+
+<script>
+(function(){
+"use strict";
+// ---------------- i18n ----------------
+let lang = 'es';
+try { const s = localStorage.getItem('revive-lang'); if (s === 'en' || s === 'es') lang = s; } catch(e){}
+const L = (es, en) => lang === 'es' ? es : en;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const TODAY = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDate = s => { if (!s) return '—'; const [y,m,d] = s.split('-'); return d + '-' + m + '-' + y; };
+const fmtLong = s => { if (!s) return '—'; return parseISO(s).toLocaleDateString(lang==='es'?'es-CL':'en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}); };
+const daysSince = s => Math.round((TODAY - parseISO(s)) / 86400000);
+const fmtKg = n => n.toLocaleString(lang==='es'?'es-CL':'en-GB', {minimumFractionDigits:1, maximumFractionDigits:1}) + ' kg';
+
+// ---------------- reference data ----------------
+const TYPES = {
+  phone:['Celular','Smartphone'], tablet:['Tablet','Tablet'], laptop:['Notebook','Laptop'], desktop:['Computador de escritorio','Desktop computer'],
+  monitor:['Monitor','Monitor'], small_appliance:['Pequeño electrodoméstico','Small appliance'], cable_charger:['Cable o cargador','Cable / charger'],
+  battery_pack:['Batería externa','Battery pack'], other:['Otro','Other']
+};
+// Typical weights in kg: team estimates, to be replaced with a cited table.
+const WEIGHT = {phone:0.18, tablet:0.5, laptop:2.0, desktop:8.0, monitor:4.5, small_appliance:2.5, cable_charger:0.1, battery_pack:0.25, other:null};
+const DATA_TYPES = ['phone','tablet','laptop','desktop'];
+const CONDS = {
+  works:['Funciona','Works','Funciona bien, pero no se usa.','Fully functional but unused.'],
+  partly_works:['Funciona a medias','Partially works','Algunas funciones o piezas fallan.','Some features or parts don\'t work.'],
+  dead:['No funciona','Dead','No enciende ni funciona.','Doesn\'t function.'],
+  unknown:['No sé','Unknown','No estoy seguro si funciona.','Not sure whether it works.']
+};
+const ROUTES = {repair:['Reparar','Repair'], give_away:['Regalar / donar','Give away / donate'], recycle:['Reciclar','Recycle'], needs_info:['Falta información','Needs more info']};
+const STATUS = {in_drawer:['En el cajón','In drawer'], planned:['Plan guardado','Plan saved'], delivered:['Entregado','Delivered']};
+const COMUNAS = ['Santiago','La Florida','San Bernardo'];
+const SERVICES = {repair:['Repara','Repairs'], refurbish:['Reacondiciona','Refurbishes'], donate:['Recibe donaciones','Takes donations'], recycle:['Recicla','Recycles'], battery:['Punto de pilas y baterías','Battery point']};
+const SERVICE_ROUTE = {repair:'repair', refurbish:'give_away', donate:'give_away', recycle:'recycle', battery:'recycle'};
+const GOES = {refurbish:['Reacondicionado y reutilizado','Refurbished and reused'], reuse:['Reutilizado por otra persona','Reused by someone else'], recycler:['Enviado a un reciclador','Sent to a recycler'], unknown:['Desconocido','Unknown'], repaired:['Vuelve a ti reparado','Comes back to you repaired']};
+
+const ALL = Object.keys(TYPES);
+const DESTS = [
+  {id:'DST-01', name:'Taller Ejemplo Centro', area:['Sector centro','City centre area'], comuna:'Santiago', service:'repair', types:['phone','tablet','laptop'], verified:'2026-11-10', goes:'repaired'},
+  {id:'DST-02', name:'Taller Ejemplo Vicuña Mackenna', area:['Cerca de Vicuña Mackenna','Near Vicuña Mackenna'], comuna:'La Florida', service:'repair', types:['phone','tablet'], verified:'2026-10-30', goes:'repaired'},
+  {id:'DST-03', name:'Taller Ejemplo Plaza', area:['Cerca de la plaza','Near the main square'], comuna:'San Bernardo', service:'repair', types:['phone','laptop','desktop','monitor'], verified:'2026-11-02', goes:'repaired'},
+  {id:'DST-04', name:'Servicio Técnico Ejemplo Electro', area:['Sector oriente','East area'], comuna:'La Florida', service:'repair', types:['small_appliance','laptop'], verified:'2026-07-11', goes:'repaired'},
+  {id:'DST-05', name:'Reacondicionador Ejemplo A', area:['Sector poniente','West area'], comuna:'Santiago', service:'refurbish', types:['laptop','desktop','monitor','tablet'], verified:'2026-11-15', goes:'refurbish'},
+  {id:'DST-06', name:'Junta de Vecinos Ejemplo', area:['Sede vecinal','Community hall'], comuna:'La Florida', service:'donate', types:['phone','tablet','laptop','small_appliance','monitor'], verified:'2026-11-20', goes:'reuse'},
+  {id:'DST-07', name:'Escuela Ejemplo (donaciones)', area:['Sector sur','South area'], comuna:'San Bernardo', service:'donate', types:['laptop','tablet','desktop','monitor'], verified:'2026-10-05', goes:'reuse'},
+  {id:'DST-08', name:'Punto Limpio Ejemplo Norte', area:['Sector norte','North area'], comuna:'Santiago', service:'recycle', types:ALL.filter(t=>t!=='battery_pack'), verified:'2026-11-01', goes:'recycler'},
+  {id:'DST-09', name:'Punto Limpio Ejemplo Sur', area:['Sector sur','South area'], comuna:'La Florida', service:'recycle', types:ALL.filter(t=>t!=='battery_pack'), verified:'2026-11-12', goes:'recycler'},
+  {id:'DST-10', name:'Punto Limpio Ejemplo', area:['Sector centro','Centre area'], comuna:'San Bernardo', service:'recycle', types:ALL.filter(t=>t!=='battery_pack'), verified:'2026-09-25', goes:'recycler'},
+  {id:'DST-11', name:'Contenedor Ejemplo en tienda grande', area:['Centro comercial','Shopping centre'], comuna:'La Florida', service:'recycle', types:['phone','tablet','cable_charger'], verified:'2026-11-18', goes:'unknown'},
+  {id:'DST-12', name:'Contenedor Ejemplo en tienda', area:['Calle comercial','Shopping street'], comuna:'Santiago', service:'recycle', types:['phone','cable_charger','small_appliance'], verified:'2026-06-01', goes:'unknown'},
+  {id:'DST-13', name:'Punto de Pilas Ejemplo Centro', area:['Sector centro','Centre area'], comuna:'Santiago', service:'battery', types:['battery_pack','phone','cable_charger'], verified:'2026-11-05', goes:'recycler'},
+  {id:'DST-14', name:'Punto de Pilas Ejemplo Sur', area:['Sector sur','South area'], comuna:'La Florida', service:'battery', types:['battery_pack','phone'], verified:'2026-11-21', goes:'recycler'},
+  {id:'DST-15', name:'Reacondicionador Ejemplo B', area:['Sector norte','North area'], comuna:'San Bernardo', service:'refurbish', types:['phone','laptop','tablet'], verified:'2026-10-28', goes:'refurbish'}
+];
+const CAMPAIGNS = [
+  {id:'CMP-1', date:'2026-11-14', comuna:'Santiago', name:['Campaña puerta a puerta (ejemplo)','Door-to-door campaign (sample)']},
+  {id:'CMP-2', date:'2026-12-12', comuna:'La Florida', name:['Campaña puerta a puerta (ejemplo)','Door-to-door campaign (sample)']},
+  {id:'CMP-3', date:'2026-12-19', comuna:'Santiago', name:['Recolección en tu cuadra (ejemplo)','Street collection day (sample)']},
+  {id:'CMP-4', date:'2027-01-09', comuna:'San Bernardo', name:['Campaña puerta a puerta (ejemplo)','Door-to-door campaign (sample)']}
+];
+const HOUSEHOLDS = {'H-01':'Santiago','H-02':'Santiago','H-03':'La Florida','H-04':'La Florida','H-05':'San Bernardo','H-06':'San Bernardo'};
+
+// [household, type, age, condition, holds_data, brand, extra]
+const SAMPLE = [
+  ['H-01','phone',5,'dead',true,'Marca A'],['H-01','phone',2,'works',true,'Marca B'],['H-01','cable_charger',3,'works',false,''],['H-01','laptop',8,'partly_works',true,'Marca C'],
+  ['H-01','monitor',6,'works',false,'Marca D'],['H-01','battery_pack',4,'dead',false,'',{swollen:true}],['H-01','small_appliance',10,'dead',false,''],
+  ['H-02','tablet',6,'partly_works',true,'Marca A'],['H-02','cable_charger',1,'works',false,''],['H-02','desktop',9,'dead',true,'Marca E'],
+  ['H-02','phone',3,'unknown',true,'Marca B'],['H-02','phone',3,'works',true,'Marca B'],['H-02','other',null,'unknown',null,''],
+  ['H-03','laptop',4,'works',true,'Marca C',{status:'in_drawer'}],['H-03','phone',null,'unknown',null,''],['H-03','tablet',5,'partly_works',true,'Marca A'],
+  ['H-03','phone',7,'dead',true,'Marca B'],['H-03','cable_charger',2,'works',false,'',{route:'recycle',dest:'DST-11',status:'delivered',delivered_on:'2026-11-20'}],
+  ['H-03','small_appliance',3,'partly_works',false,'Marca F'],['H-03','monitor',7,'works',false,'Marca D',{dest:'DST-06',status:'planned'}],
+  ['H-04','phone',4,'partly_works',true,'Marca A'],['H-04','laptop',6,'dead',true,'Marca C'],['H-04','cable_charger',5,'works',false,''],['H-04','cable_charger',2,'works',false,''],
+  ['H-04','small_appliance',2,'works',false,'Marca F'],['H-04','battery_pack',3,'works',false,''],
+  ['H-05','laptop',3,'works',true,'Marca E'],['H-05','phone',6,'dead',true,'Marca B'],['H-05','phone',4,'works',true,'Marca A'],['H-05','tablet',2,'works',true,'Marca A'],
+  ['H-05','desktop',7,'partly_works',true,'Marca E'],['H-05','monitor',10,'dead',false,'Marca D'],['H-05','cable_charger',4,'works',false,''],
+  ['H-06','phone',1,'partly_works',true,'Marca B'],['H-06','laptop',9,'partly_works',true,'Marca C'],['H-06','small_appliance',5,'dead',false,'Marca F'],
+  ['H-06','cable_charger',null,'unknown',null,''],['H-06','tablet',4,'dead',true,'Marca A'],['H-06','phone',8,'dead',true,'Marca A'],['H-06','other',5,'works',null,'']
+];
+
+// ---------------- state ----------------
+let devices = [];
+let current = 'H-03';
+let plans = {};        // household -> [{id,date,savedAt,where}]
+let nextNum = 1;
+let editId = null;
+let focusId = null;
+let offlineSim = false;
+let backTo = null;     // device id to return to from fixes
+
+function blankWipe(){ return {backup:false, signout:false, sim:false, reset:false, confirm:false}; }
+function seed(){
+  devices = SAMPLE.map((r, i) => {
+    const x = r[6] || {};
+    const d = {id:'D-' + String(i+1).padStart(4,'0'), household:r[0], type:r[1], brand:r[5], model:'', age:r[2], condition:r[3], data:r[4],
+      keep:null, inUse:null, cause:'', swollen:!!x.swollen, comuna:HOUSEHOLDS[r[0]], route:x.route || null, dest:x.dest || null,
+      wipe:blankWipe(), status:x.status || 'in_drawer', delivered_on:x.delivered_on || null, dup_of:null, dup:'none', sample:true};
+    return d;
+  });
+  nextNum = devices.length + 1;
+  // duplicate pair from the template's test case
+  const a = devices.find(d=>d.id==='D-0011'), b = devices.find(d=>d.id==='D-0012');
+  b.dup_of = a.id; b.dup = 'pending';
+  plans = {'H-03':[{id:'RV-MUES-TRA3', date:'2026-12-12', savedAt:'2026-11-21', where:'sample'}]};
+  devices.find(d=>d.id==='D-0020').planId = 'RV-MUES-TRA3';
+}
+seed();
+try { const saved = JSON.parse(localStorage.getItem('revive-mine') || 'null'); if (saved && Array.isArray(saved.devices)) { devices = devices.concat(saved.devices.filter(d=>d.household==='MINE')); if (saved.plans) plans.MINE = saved.plans; nextNum = Math.max(nextNum, saved.nextNum || 0); } } catch(e){}
+function persistMine(){ try { localStorage.setItem('revive-mine', JSON.stringify({devices:devices.filter(d=>d.household==='MINE'), plans:plans.MINE || [], nextNum})); } catch(e){} }
+
+const hhDevices = () => devices.filter(d => d.household === current);
+const hhComuna = () => current === 'MINE' ? (myComuna || 'La Florida') : HOUSEHOLDS[current];
+let myComuna = (devices.find(d=>d.household==='MINE')||{}).comuna || null;
+const isSample = () => current !== 'MINE';
+const hhName = h => h === 'MINE' ? L('Mi hogar','My household') : L('Hogar de ejemplo ','Sample household ') + h;
+
+// ---------------- triage ----------------
+function suggest(d){
+  if (d.swollen) return 'recycle';
+  if (d.condition === 'works') return 'give_away';
+  if (d.condition === 'partly_works') return 'repair';
+  if (d.condition === 'dead') return 'recycle';
+  return 'needs_info';
+}
+const routeOf = d => d.route || suggest(d);
+const needsWipe = d => d.data === true || (d.data === null && DATA_TYPES.includes(d.type));
+const wipeDone = d => Object.values(d.wipe).every(Boolean);
+function reason(d){
+  const s = suggest(d), age = d.age == null ? L('edad desconocida','unknown age') : d.age + L(' años',' years');
+  if (d.swollen) return L('Tiene una batería hinchada o dañada. Por seguridad no se repara en casa ni se regala: va a un punto de pilas.','It has a swollen or damaged battery. For safety it is not repaired at home or given away: it goes to a battery point.');
+  if (s === 'give_away') return L('Funciona (' + age + '), así que otra persona podría usarlo. Regalarlo o donarlo lo mantiene en uso.', 'It works (' + age + '), so someone else could use it. Giving it away keeps it in use.');
+  if (s === 'repair') return L('Funciona a medias. Muchas fallas parciales (pantalla, batería, puerto, teclado) se pueden reparar. Vale la pena consultar antes de reciclar.', 'It partially works. Many partial faults (screen, battery, port, keyboard) can be repaired. Worth asking before recycling.');
+  if (s === 'recycle') return L('No funciona. Si nadie puede repararlo, lo mejor es llevarlo a un punto de reciclaje formal. Un técnico aún podría recuperar piezas.', 'It doesn\'t work. If nobody can repair it, the best option is a formal recycling point. A repairer might still recover parts.');
+  return L('No sabemos si funciona. Responde una pregunta y Revive te sugiere un camino.', 'We don\'t know whether it works. Answer one question and Revive will suggest a route.');
+}
+function altNotes(d){
+  const s = suggest(d), n = [];
+  if (s === 'give_away'){ n.push(['repair', L('No hace falta por ahora.','Not needed right now.')]); n.push(['recycle', L('No es lo preferible mientras funcione.','Not preferred while it works.')]); }
+  if (s === 'repair'){ n.push(['give_away', L('Posible si alguien lo quiere tal como está.','Possible if someone wants it as it is.')]); n.push(['recycle', L('Si la reparación no conviene.','If repair isn\'t worth it.')]); }
+  if (s === 'recycle' && !d.swollen){ n.push(['repair', L('Un técnico podría revisarlo o usar sus piezas.','A repairer might check it or use its parts.')]); }
+  return n;
+}
+function findDup(d){
+  if (d.age == null) return null;
+  return devices.find(o => o !== d && o.household === d.household && o.type === d.type && o.age === d.age && o.dup !== 'dismissed_dup');
+}
+
+// ---------------- icons ----------------
+function icon(type){
+  const p = {
+    phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    tablet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M11 18h2"/>',
+    laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 18.5h19"/>',
+    desktop:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
+    monitor:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8"/>',
+    small_appliance:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V5h6v3"/>',
+    cable_charger:'<path d="M8 3v5M16 3v5"/><rect x="6" y="8" width="12" height="6" rx="2"/><path d="M12 14v3a4 4 0 0 1-4 4"/>',
+    battery_pack:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M11 9l-2 3h4l-2 3"/>',
+    other:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>'
+  }[type] || '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+}
+
+// ---------------- routing ----------------
+const PAGES = ['about','drawer','dashboard','fixes'];
+let fixCat = 'all';
+function route(){
+  let h = (location.hash || '#about').slice(1);
+  let anchor = null;
+  if (h === 'how' || h === 'sources') { anchor = h; h = 'about'; }
+  if (h === 'camera') { anchor = 'ai-box'; h = 'drawer'; editId = null; }
+  if (h.startsWith('fixes-')) { fixCat = h.slice(6); if (!CATS[fixCat]) fixCat = 'all'; h = 'fixes'; }
+  else if (h === 'fixes') fixCat = 'all';
+  if (!PAGES.includes(h)) h = 'about';
+  PAGES.forEach(p => $('pg-' + p).hidden = p !== h);
+  document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  renderPage(h);
+  const el = anchor && document.getElementById(anchor);
+  if (el) el.scrollIntoView(); else window.scrollTo(0,0);
+}
+function renderPage(h){ ({about:renderAbout, drawer:renderDrawer, dashboard:renderDashboard, fixes:renderFixes})[h](); }
+function curPage(){ return PAGES.find(p => !$('pg-' + p).hidden); }
+function rerender(){ renderNav(); renderFooter(); renderPage(curPage()); }
+window.addEventListener('hashchange', route);
+
+function renderNav(){
+  $('mainnav').innerHTML = [['about',L('Acerca de','About')],['drawer',L('Mi cajón','My Drawer')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')]]
+    .map(([k,t]) => '<a href="#' + k + '">' + esc(t) + '</a>').join('');
+  const h = curPage(); document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h && a.setAttribute('aria-current','page'));
+  $('lang-es').setAttribute('aria-pressed', lang === 'es'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
+  document.documentElement.lang = lang === 'es' ? 'es-CL' : 'en';
+}
+function setLang(l){ lang = l; try { localStorage.setItem('revive-lang', l); } catch(e){} rerender(); }
+$('lang-es').onclick = () => setLang('es'); $('lang-en').onclick = () => setLang('en');
+
+// ================= ABOUT =================
+function heroArt(){
+  return '<svg viewBox="0 0 520 420" role="img" aria-label="' + esc(L('Un cajón con aparatos en desuso y tres caminos: reparar, regalar o reciclar','A drawer of unused devices with three paths: repair, give away or recycle')) + '">' +
+  '<defs><clipPath id="dr"><rect x="60" y="250" width="230" height="110" rx="10"/></clipPath></defs>' +
+  // paths
+  '<path d="M290 280 C 360 280, 370 120, 440 110" fill="none" stroke="var(--repair)" stroke-width="3" class="flow"/>' +
+  '<path d="M290 300 C 370 300, 380 230, 440 225" fill="none" stroke="var(--give)" stroke-width="3" class="flow"/>' +
+  '<path d="M290 325 C 370 325, 380 340, 440 340" fill="none" stroke="var(--recycle)" stroke-width="3" class="flow"/>' +
+  // destination tags
+  '<g font-family="Figtree, sans-serif" font-weight="700" font-size="15">' +
+  '<rect x="400" y="86" width="112" height="46" rx="23" fill="var(--repair-soft)" stroke="var(--repair)" stroke-width="1.5"/><text x="456" y="114" text-anchor="middle" fill="var(--repair)">' + esc(L('Reparar','Repair')) + '</text>' +
+  '<rect x="400" y="202" width="112" height="46" rx="23" fill="var(--give-soft)" stroke="var(--give)" stroke-width="1.5"/><text x="456" y="230" text-anchor="middle" fill="var(--give)">' + esc(L('Regalar','Give away')) + '</text>' +
+  '<rect x="400" y="317" width="112" height="46" rx="23" fill="var(--recycle-soft)" stroke="var(--recycle)" stroke-width="1.5"/><text x="456" y="345" text-anchor="middle" fill="var(--recycle)">' + esc(L('Reciclar','Recycle')) + '</text></g>' +
+  // devices peeking out of the drawer
+  '<g fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round">' +
+  '<rect x="80" y="150" width="120" height="80" rx="6" transform="rotate(-6 140 190)"/><path d="M68 236 L214 222" />' +
+  '<rect x="200" y="120" width="44" height="86" rx="8" transform="rotate(10 222 163)"/>' +
+  '<rect x="150" y="196" width="70" height="56" rx="6" transform="rotate(4 185 224)"/>' +
+  '</g>' +
+  '<path d="M110 205 c20 -30 40 10 60 -12" fill="none" stroke="var(--sage)" stroke-width="3"/>' +
+  '<path d="M238 212 c 20 10 10 30 30 34" fill="none" stroke="var(--ink)" stroke-width="2"/>' +
+  // drawer box
+  '<rect x="40" y="240" width="270" height="140" rx="14" fill="var(--navbg)"/>' +
+  '<rect x="60" y="250" width="230" height="110" rx="10" fill="var(--sage-soft)"/>' +
+  '<rect x="140" y="345" width="70" height="12" rx="6" fill="var(--navbg)"/>' +
+  '<text x="175" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--muted)">' + esc(L('mi cajón','my drawer')) + '</text>' +
+  '</svg>';
+}
+function stepIcon(i){
+  const s = [
+    '<rect x="8" y="22" width="40" height="26" rx="4"/><path d="M20 22v-8h16v8M22 35h12"/>',
+    '<path d="M28 8v14"/><path d="M28 22 L12 40M28 22v20M28 22l16 18"/><circle cx="12" cy="44" r="4"/><circle cx="28" cy="46" r="4"/><circle cx="44" cy="44" r="4"/>',
+    '<path d="M28 50s-14-13-14-24a14 14 0 0 1 28 0c0 11-14 24-14 24z"/><circle cx="28" cy="26" r="5"/>',
+    '<rect x="9" y="12" width="38" height="36" rx="4"/><path d="M9 22h38M19 8v8M37 8v8M18 32l6 6 12-12"/>'
+  ][i];
+  return '<svg viewBox="0 0 56 56" fill="none" stroke="var(--forest)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + s + '</svg>';
+}
+function renderAbout(){
+  $('pg-about').innerHTML =
+  '<section class="hero">' +
+    '<div><p class="eyebrow">Santiago · La Florida · San Bernardo</p>' +
+    '<h1 style="margin-top:14px">' + esc(L('Que tus aparatos viejos no junten polvo. Dales una segunda vida.','Don\'t let your old electronics gather dust. Give them a second life.')) + '</h1>' +
+    '<p class="lead" style="margin-top:18px">' + esc(L('Revive te ayuda a decidir qué hacer con los aparatos que ya no usas. Reparar, donar o reciclar: encuentra el siguiente paso correcto y hazlo realidad.','Revive helps you decide what to do with unused electronics. Repair, donate or recycle: find the right next step and make it happen.')) + '</p>' +
+    '<div class="cta"><a class="btn lime" href="#drawer">' + esc(L('Ordenar mi cajón','Organise my drawer')) + '</a><a class="btn" href="#camera">' + camIcon() + esc(L('Probar la cámara IA','Try the AI camera')) + '</a><a class="btn ghost" href="#how">' + esc(L('Cómo funciona','How it works')) + '</a></div></div>' +
+    '<div class="hero-art">' + heroArt() + '</div>' +
+  '</section>' +
+
+  '<section class="band aicam" id="ai-camera"><div><p class="eyebrow"><span class="aitag">IA</span> ' + esc(L('Función principal','Main feature')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Cámara IA: muéstrale el aparato y te dice qué tiene','AI camera: show it the device and it tells you what\'s wrong')) + '</h2>' +
+    '<p class="lead" style="margin-top:14px">' + esc(L('La mayoría no sabe si un aparato tiene arreglo. Con la cámara IA de Revive tomas una foto o un video corto, respondes un par de preguntas y recibes una explicación clara antes de decidir si reparar, regalar o reciclar.','Most people don\'t know whether a device can be fixed. With Revive\'s AI camera you take a photo or a short video, answer a couple of questions and get a clear explanation before deciding to repair, give away or recycle.')) + '</p>' +
+    '<ol class="aisteps">' + [
+      [L('Muéstralo','Show it'), L('Toma fotos o graba un video corto del aparato y de la falla.','Take photos or record a short video of the device and the fault.')],
+      [L('Responde','Answer'), L('La IA mira las imágenes y te hace hasta 3 preguntas simples.','The AI looks at the images and asks you up to 3 simple questions.')],
+      [L('Entiende','Understand'), L('Te dice qué probablemente tiene, si parece reparable y el siguiente paso.','It tells you what is probably wrong, whether it looks repairable and the next step.')]
+    ].map(s => '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>').join('') + '</ol>' +
+    '<div class="cta" style="margin-top:22px"><a class="btn lime" href="#camera">' + camIcon() + esc(L('Probar la cámara IA','Try the AI camera')) + '</a></div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('Las imágenes solo se usan para la revisión y no se guardan; de un video solo se usan algunas imágenes fijas, sin audio. Es una estimación de IA, no un diagnóstico técnico, y nunca da instrucciones caseras para baterías o electricidad.','Images are only used for the check and are not saved; from a video only a few still frames are used, no audio. It is an AI estimate, not a technical diagnosis, and never gives DIY steps for batteries or mains electricity.')) + '</p></div>' +
+    '<div class="aicam-art">' + aiCamArt() + '</div></section>' +
+
+  '<section class="band"><p class="eyebrow">' + esc(L('El problema','The problem')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Los residuos electrónicos en Chile','Electronic waste in Chile')) + '</h2>' +
+    '<div class="stats">' +
+      stat('220.000 t', L('residuos electrónicos generados al año en Chile (aprox.)','e-waste generated in Chile each year (approx.)'), 'MMA 2026') +
+      stat('4,1–4,9%', L('se recicla formalmente (según la fuente)','formally recycled (depends on source)'), 'MMA 2026 · Decreto 22') +
+      stat('58%', L('de quienes guardan aparatos no ha encontrado dónde llevarlos','of people keeping devices haven\'t found where to take them'), 'IPP UNAB 2024') +
+      stat('94%', L('los llevaría si hubiera un punto cerca de su casa','would take them to a drop-off point near home'), 'IPP UNAB 2024') +
+    '</div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('Estimaciones nacionales y resultados de encuestas, no cifras propias de las tres comunas. El 94% es una intención declarada, no una conducta medida.','National estimates and survey results, not figures for the three comunas. The 94% is stated intent, not measured behaviour.')) + '</p>' +
+    '<h3 style="margin-top:32px">' + esc(L('Por qué los aparatos se quedan en el cajón','Why devices stay in the drawer')) + '</h3>' +
+    '<ul class="why">' + [
+      L('Se acumulan en cajones y closets.','They pile up in drawers and cupboards.'),
+      L('No sabemos si se pueden reparar.','We don\'t know whether they can be repaired.'),
+      L('No sabemos dónde donarlos o reciclarlos.','We don\'t know where to donate or recycle them.'),
+      L('Nos preocupan los datos personales que quedan dentro.','We worry about the personal data left on them.'),
+      L('Desconfiamos de lo que pasa después de entregarlos.','We doubt what happens after we hand them over.')
+    ].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>' +
+
+  '<section class="band" id="how"><p class="eyebrow">' + esc(L('Cómo funciona','How Revive works')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Del cajón a un plan, en cuatro pasos','From drawer to plan in four steps')) + '</h2>' +
+    '<ol class="steps">' + [
+      [L('Anota tus aparatos','List your devices'), L('Agrega los celulares, notebooks, cargadores y otros aparatos que tienes guardados. Si quieres, sube fotos o un video y la IA te ayuda a ver qué tiene.','Add the unused phones, laptops, chargers and other electronics sitting around your home. Add photos or a video if you like, and the AI helps you see what is wrong.')],
+      [L('Recibe una recomendación','Get a recommendation'), L('Revive sugiere si reparar, regalar o reciclar cada aparato, y explica por qué.','Revive suggests whether each device should be repaired, given away or recycled, and explains why.')],
+      [L('Encuentra dónde va','Find where it belongs'), L('Ve talleres, reacondicionadores, lugares de donación y puntos de reciclaje que aceptan ese aparato.','See repairers, refurbishers, donation places and recycling points that accept that device.')],
+      [L('Arma un plan','Make a plan'), L('Elige destinos, junta tus aparatos en un solo viaje y fija un recordatorio.','Choose destinations, group your devices into one trip and set a reminder.')]
+    ].map((s,i) => '<li>' + stepIcon(i) + '<span class="num">0' + (i+1) + '</span><h3>' + esc(s[0]) + '</h3><p class="muted">' + esc(s[1]) + '</p></li>').join('') + '</ol>' +
+    '<p class="muted" style="margin-top:20px;max-width:70ch">' + esc(L('Revive no es otro mapa de puntos de reciclaje: ese mapa ya existe en Santiago Recicla. Revive agrega lo que falta: decidir, aparato por aparato, cuál es el destino adecuado, y cumplirlo.','Revive is not another recycling-point map: Santiago Recicla already has one. Revive adds the missing layer: deciding, device by device, which destination fits, and following through.')) + ' <a href="https://santiagorecicla.mma.gob.cl/mapa/">Santiago Recicla</a></p></section>' +
+
+  '<section class="band"><p class="eyebrow">' + esc(L('Primero reparar, luego reutilizar','Repair first, then reuse')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Reciclar no siempre es la primera opción','Recycling isn\'t always the first choice')) + '</h2>' +
+    '<div class="routes">' +
+      '<div class="route repair"><span class="ord">1</span><h3>' + esc(L('Reparar','Repair')) + '</h3><p>' + esc(L('Mantén en uso por más tiempo un aparato que todavía sirve.','Keep a working device in use for longer.')) + '</p></div>' +
+      '<div class="route give"><span class="ord">2</span><h3>' + esc(L('Regalar o donar','Give away or donate')) + '</h3><p>' + esc(L('Otra persona puede reutilizar un aparato que aún funciona.','Someone else can reuse a device that still works.')) + '</p></div>' +
+      '<div class="route recycle"><span class="ord">3</span><h3>' + esc(L('Reciclar','Recycle')) + '</h3><p>' + esc(L('Lo que ya no se puede reutilizar va a un punto de recolección o reciclaje formal.','What can\'t reasonably be reused goes to a formal collection or recycling point.')) + '</p></div>' +
+    '</div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('El decreto de la ley REP para aparatos electrónicos (2026) también cuenta la preparación para la reutilización.','Chile\'s 2026 REP decree for electronics also counts preparation for reuse.')) + '</p></section>' +
+
+  '<section class="band grid2"><div><p class="eyebrow">' + esc(L('A quién ayuda','Who benefits')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Hogares primero','Households first')) + '</h2>' +
+    '<div class="benefit" style="grid-template-columns:1fr 1fr">' + [
+      [L('Hogares','Households'), L('Ordenan y encuentran pasos concretos.','Declutter and find practical next steps.')],
+      [L('Técnicos','Repairers'), L('Podrían recibir aparatos reparables.','Could receive repairable devices.')],
+      [L('Reacondicionadores','Refurbishers'), L('Encuentran aparatos aptos para reutilizar.','Find devices suitable for reuse.')],
+      [L('Municipios y sistemas de gestión','Municipalities and collection systems'), L('Podrían aumentar la participación de los hogares.','Could raise household participation.')]
+    ].map(b => '<div><h4>' + esc(b[0]) + '</h4><p class="muted small">' + esc(b[1]) + '</p></div>').join('') + '</div></div>' +
+    '<div><p class="eyebrow">' + esc(L('Objetivos de Desarrollo Sostenible','Sustainable Development Goals')) + '</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('Alineado con el ODS 12.5','Aligned with SDG 12.5')) + '</h2>' +
+    '<div class="sdg">' +
+      '<span class="code primary">12.5</span><p><b>' + esc(L('Meta principal.','Primary target.')) + '</b> ' + esc(L('Reducir la generación de residuos mediante prevención, reducción, reciclaje y reutilización.','Reduce waste through prevention, reduction, recycling and reuse.')) + ' <a href="https://sdgs.un.org/goals/goal12">ONU</a></p>' +
+      '<span class="code">9</span><p class="muted">' + esc(L('Innovación y prácticas industriales más sostenibles.','Innovation and more sustainable industrial practices.')) + '</p>' +
+      '<span class="code">13</span><p class="muted">' + esc(L('Aporte indirecto: menos demanda de productos nuevos y de recursos.','Indirect: less demand for replacement products and resources.')) + '</p>' +
+    '</div></div></section>' +
+
+  '<section class="band" id="sources"><p class="eyebrow">' + esc(L('Fuentes e investigación','Sources and research')) + '</p>' +
+    '<ul class="sources small" style="margin-top:14px;padding-left:18px">' +
+    src('https://santiagorecicla.mma.gob.cl/se-publica-nuevo-decreto-de-la-ley-rep-que-se-hace-cargo-de-la-gestion-de-residuos-electronicos-en-chile/','MMA Santiago Recicla — nuevo decreto REP para residuos electrónicos (25-05-2026)') +
+    src('https://portalinnova.cl/chile-y-las-nuevas-reglas-para-la-basura-electronica-celulares-y-computadores-entran-en-una-nueva-etapa-de-la-ley-rep/','Portal Innova — Decreto 22, estimación 2025') +
+    src('https://www.diariosustentable.com/2024/04/94-de-la-poblacion-reconoce-estar-poco-o-nada-informada-sobre-la-ley-rep-segun-sondeo-ipp-unab/','Diario Sustentable — encuesta IPP UNAB (n=2.047, 2023)') +
+    src('https://www.paiscircular.cl/economia-circular/el-29-de-los-chilenos-declara-reciclar-con-frecuencia-mientras-persiste-desconfianza-en-el-sistema-a-nivel-colectivo/','País Circular — Barómetro del reciclaje 2026') +
+    src('https://eldesconcierto.cl/hoja-ruta/avanza-el-reciclaje-electronico-nuevas-empresas-se-suman-traee-y-hay-700-puntos-recepcion-aparatos-n5460934','El Desconcierto — red TRAEE, 700+ puntos (30-07-2026)') +
+    src('https://santiagorecicla.mma.gob.cl/mapa/','Santiago Recicla — mapa de puntos de reciclaje') +
+    src('https://sdgs.un.org/goals/goal12','UN — SDG 12') +
+    '</ul></section>';
+}
+function aiCamArt(){
+  return '<svg viewBox="0 0 360 440" role="img" aria-label="' + esc(L('Un celular apunta su cámara a una tablet con la pantalla rota y la IA responde','A phone points its camera at a tablet with a cracked screen and the AI replies')) + '">' +
+  '<rect x="70" y="20" width="220" height="400" rx="30" fill="var(--navbg)"/>' +
+  '<rect x="84" y="54" width="192" height="250" rx="12" fill="var(--sage-soft)"/>' +
+  // tablet in viewfinder
+  '<g transform="rotate(-8 180 180)"><rect x="118" y="110" width="124" height="150" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>' +
+  '<path d="M140 128 L170 170 L158 196 L196 232 L188 250" fill="none" stroke="var(--danger)" stroke-width="2"/><path d="M170 170 L214 160" fill="none" stroke="var(--danger)" stroke-width="1.6"/></g>' +
+  // focus corners
+  '<g fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"><path d="M104 84v-18h18"/><path d="M256 84v-18h-18"/><path d="M104 274v18h18"/><path d="M256 274v18h-18"/></g>' +
+  '<line x1="100" x2="260" y1="150" y2="150" stroke="var(--lime)" stroke-width="2" opacity=".8" class="scan"/>' +
+  // AI bubble
+  '<rect x="96" y="316" width="168" height="64" rx="14" fill="var(--surface)"/>' +
+  '<rect x="108" y="328" width="26" height="16" rx="4" fill="var(--lime)"/><text x="121" y="340" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="var(--lime-ink)">IA</text>' +
+  '<text x="142" y="341" font-family="Figtree, sans-serif" font-size="12" font-weight="700" fill="var(--ink)">' + esc(L('Pantalla rota','Cracked screen')) + '</text>' +
+  '<text x="108" y="365" font-family="Figtree, sans-serif" font-size="11.5" fill="var(--muted)">' + esc(L('¿El táctil responde?','Does touch still work?')) + '</text>' +
+  '<circle cx="180" cy="400" r="9" fill="none" stroke="var(--navink)" stroke-width="2.5"/>' +
+  '</svg>';
+}
+const stat = (n, l, s) => '<div class="stat"><span class="n tnum">' + esc(n) + '</span><span>' + esc(l) + '</span><span class="src">' + esc(s) + '</span></div>';
+const src = (u, t) => '<li><a href="' + u + '">' + esc(t) + '</a></li>';
+
+// ================= DRAWER =================
+function renderDrawer(){
+  const list = hhDevices();
+  $('pg-drawer').innerHTML =
+  '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Mi cajón','My drawer')) + '</p>' +
+    '<h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('¿Qué se esconde en tu cajón?','What\'s hiding in your drawer?')) + '</h1>' +
+    '<p class="lead" style="margin-top:10px">' + esc(L('Agrega tus aparatos en desuso. Te ayudamos a decidir qué hacer con cada uno.','Add your unused electronics. We\'ll help you figure out what to do with each one.')) + '</p></div>' +
+    hhSwitch() + '</div>' +
+  (isSample() ? '<div class="banner" role="note"><b>' + esc(L('Datos de muestra','Sample data')) + '</b><span>' + esc(L('Estás viendo un hogar ficticio con aparatos y destinos inventados. Usa "Mi hogar" para empezar tu propio cajón.','You are viewing a fictional household with made-up devices and destinations. Use "My household" to start your own drawer.')) + '</span></div>' : '<div class="banner" role="note"><b>' + esc(L('Destinos de muestra','Sample destinations')) + '</b><span>' + esc(L('Tus aparatos son tuyos, pero los destinos y campañas de este prototipo son ficticios.','Your devices are yours, but this prototype\'s destinations and campaigns are fictional.')) + '</span></div>') +
+  '<div class="drawer" style="margin-top:20px">' +
+    '<div class="card formcard">' + deviceForm() + '</div>' +
+    '<div><div class="devlist" id="devlist">' + (list.length ? list.map(deviceCard).join('') : emptyDrawer()) + '</div>' +
+    (list.length ? planPanel() : '') + '</div>' +
+  '</div>';
+  bindForm();
+  if (focusId){ const el = document.querySelector('[data-dev="' + focusId + '"]'); if (el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); } focusId = null; }
+}
+function hhSwitch(){
+  const opts = ['MINE'].concat(Object.keys(HOUSEHOLDS));
+  return '<label class="f" style="min-width:220px">' + esc(L('Hogar','Household')) +
+    '<select id="hh">' + opts.map(h => '<option value="' + h + '"' + (h===current?' selected':'') + '>' + esc(hhName(h)) + (h!=='MINE' ? ' · ' + HOUSEHOLDS[h] : '') + '</option>').join('') + '</select></label>';
+}
+function emptyDrawer(){
+  return '<div class="empty"><svg viewBox="0 0 56 56" width="56" height="56" fill="none" stroke="var(--sage)" stroke-width="2.4" aria-hidden="true"><rect x="6" y="20" width="44" height="28" rx="5"/><path d="M22 34h12"/></svg>' +
+    '<h3 style="color:var(--ink)">' + esc(L('Tu cajón está vacío','Your drawer is empty')) + '</h3><p>' + esc(L('Agrega tu primer aparato con el formulario. Se guarda solo en este navegador hasta que guardes un plan.','Add your first device with the form. It stays in this browser until you save a plan.')) + '</p>' +
+    '<button class="btn ghost sm" data-act="load-sample">' + esc(L('O carga el hogar de ejemplo H-03','Or load sample household H-03')) + '</button></div>';
+}
+function deviceForm(){
+  const d = editId ? devices.find(x => x.id === editId) : null;
+  const v = (k, def) => d ? d[k] : def;
+  const yn = (id, val) => '<div class="seg" role="group" id="' + id + '">' +
+    [['yes',L('Sí','Yes')],['no','No'],['unk',L('No sé','Not sure')]].map(([k,t]) => '<button type="button" data-v="' + k + '" aria-pressed="' + ((val===true&&k==='yes')||(val===false&&k==='no')||(val==null&&k==='unk')) + '">' + esc(t) + '</button>').join('') + '</div>';
+  return '<h3>' + esc(d ? L('Editar ','Edit ') + d.id : L('Agregar un aparato','Add a device')) + '</h3>' +
+  '<form id="devform" novalidate style="margin-top:14px">' +
+    '<fieldset><legend>1 · ' + esc(L('El aparato','Device')) + '</legend>' +
+      '<label class="f" for="f-type">' + esc(L('Tipo de aparato','Device type')) + ' *<select id="f-type">' + Object.keys(TYPES).map(k => '<option value="' + k + '"' + (v('type','phone')===k?' selected':'') + '>' + esc(L(TYPES[k][0],TYPES[k][1])) + '</option>').join('') + '</select></label>' +
+      '<div class="row2"><label class="f" for="f-brand">' + esc(L('Marca','Brand')) + ' <span class="opt">(' + esc(L('opcional','optional')) + ')</span><input type="text" id="f-brand" maxlength="40" value="' + esc(v('brand','')) + '"></label>' +
+      '<label class="f" for="f-model">' + esc(L('Modelo','Model')) + ' <span class="opt">(' + esc(L('opcional','optional')) + ')</span><input type="text" id="f-model" maxlength="40" value="' + esc(v('model','')) + '"></label></div>' +
+      '<label class="f" for="f-age">' + esc(L('Edad aproximada (años)','Approximate age (years)')) + ' <span class="opt">(' + esc(L('déjalo vacío si no sabes','leave empty if unsure')) + ')</span><input type="number" id="f-age" min="0" max="40" inputmode="numeric" value="' + (v('age',null)==null?'':v('age')) + '"></label>' +
+      '<div class="f" style="font-size:.86rem;font-weight:600">' + esc(L('Estado','Condition')) + ' *</div>' +
+      '<div class="cond" role="radiogroup" aria-label="' + esc(L('Estado','Condition')) + '">' + Object.keys(CONDS).map(k => '<label for="c-' + k + '"><input type="radio" name="cond" id="c-' + k + '" value="' + k + '"' + (v('condition','unknown')===k?' checked':'') + '><span><b>' + esc(L(CONDS[k][0],CONDS[k][1])) + '</b>' + esc(L(CONDS[k][2],CONDS[k][3])) + '</span></label>').join('') + '</div>' +
+    '</fieldset>' +
+    aiFieldset() +
+    '<fieldset><legend>3 · ' + esc(L('Más detalles (opcional)','More details (optional)')) + '</legend>' +
+      '<div class="yn"><span>' + esc(L('¿Tiene información personal?','Does it hold personal information?')) + '</span>' + yn('f-data', v('data', null)) + '</div>' +
+      '<div class="yn"><span>' + esc(L('¿Lo guardas por razones familiares o recuerdos?','Keeping it for family or sentimental reasons?')) + '</span>' + yn('f-keep', v('keep', null)) + '</div>' +
+      '<div class="yn"><span>' + esc(L('¿Alguien más lo está usando?','Is someone else using it?')) + '</span>' + yn('f-inuse', v('inUse', null)) + '</div>' +
+      '<div class="yn"><span>' + esc(L('¿La batería está hinchada o dañada?','Is the battery swollen or damaged?')) + '</span>' + yn('f-swollen', d ? (d.swollen ? true : null) : null) + '</div>' +
+      '<label class="f" for="f-cause">' + esc(L('¿Sabes por qué dejó de funcionar?','Do you know why it stopped working?')) + '<input type="text" id="f-cause" maxlength="80" placeholder="' + esc(L('Ej.: se cayó, se mojó, la batería dura poco','E.g. it fell, got wet, battery drains fast')) + '" value="' + esc(v('cause','')) + '"></label>' +
+    '</fieldset>' +
+    '<fieldset><legend>4 · ' + esc(L('Ubicación','Location')) + '</legend>' +
+      '<label class="f" for="f-comuna">Comuna *<select id="f-comuna"><option value="">—</option>' + COMUNAS.map(c => '<option' + ((d ? d.comuna : hhComuna())===c?' selected':'') + '>' + c + '</option>').join('') + '</select></label>' +
+      '<p class="privacy">' + esc(L('Solo pedimos la comuna. Nunca tu dirección, nombre ni teléfono. Las fotos o videos solo se usan para la revisión con IA y no se guardan.','We only ask for your comuna. Never your address, name or phone number. Photos or videos are only used for the AI check and are not saved.')) + '</p>' +
+    '</fieldset>' +
+    '<p class="err" id="f-err" role="alert" hidden></p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">' + esc(d ? L('Guardar cambios','Save changes') : L('Agregar al cajón','Add to drawer')) + '</button>' +
+    (d ? '<button class="btn ghost" type="button" data-act="cancel-edit">' + esc(L('Cancelar','Cancel')) + '</button>' : '') + '</div>' +
+  '</form>';
+}
+function readYN(id){ const b = document.querySelector('#' + id + ' [aria-pressed="true"]'); const k = b ? b.dataset.v : 'unk'; return k === 'yes' ? true : k === 'no' ? false : null; }
+function bindForm(){
+  const f = $('devform'); if (!f) return;
+  renderAi();
+  f.querySelectorAll('.seg:not(.aiseg)').forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = $('f-err'); err.hidden = true;
+    const ageRaw = $('f-age').value.trim(), comuna = $('f-comuna').value;
+    const age = ageRaw === '' ? null : Number(ageRaw);
+    if (!comuna){ err.textContent = L('Elige tu comuna para que Revive sugiera destinos cercanos.','Choose your comuna so Revive can suggest nearby destinations.'); err.hidden = false; return; }
+    if (age !== null && (!Number.isInteger(age) || age < 0 || age > 40)){ err.textContent = L('La edad debe ser un número entero entre 0 y 40, o déjala vacía si no sabes.','Age must be a whole number from 0 to 40, or leave it empty if unsure.'); err.hidden = false; return; }
+    const cond = (f.querySelector('input[name=cond]:checked') || {}).value || 'unknown';
+    const fields = {type:$('f-type').value, brand:$('f-brand').value.trim(), model:$('f-model').value.trim(), age, condition:cond,
+      data:readYN('f-data'), keep:readYN('f-keep'), inUse:readYN('f-inuse'), swollen:readYN('f-swollen') === true, cause:$('f-cause').value.trim(), comuna};
+    if (current === 'MINE') myComuna = comuna;
+    let d;
+    if (ai.final && ai.applied) fields.ai = {summary:ai.final.summary || '', cause:ai.final.likely_cause || '', repairable:ai.final.repairable || 'unknown', route:ai.final.suggested_route || null, at:iso(TODAY)};
+    resetAi();
+    if (editId){ d = devices.find(x => x.id === editId); const condChanged = d.condition !== cond || d.swollen !== fields.swollen; Object.assign(d, fields); if (condChanged) { d.route = null; d.dest = null; } editId = null; }
+    else {
+      d = Object.assign({id:'D-' + String(nextNum++).padStart(4,'0'), household:current, route:null, dest:null, wipe:blankWipe(), status:'in_drawer', delivered_on:null, dup_of:null, dup:'none', sample:isSample()}, fields);
+      const dup = findDup(d); if (dup){ d.dup_of = dup.id; d.dup = 'pending'; }
+      devices.push(d);
+    }
+    focusId = d.id; persistMine(); renderDrawer();
+  });
+}
+function deviceCard(d){
+  const s = suggest(d), r = routeOf(d), name = L(TYPES[d.type][0], TYPES[d.type][1]);
+  const sub = [d.brand, d.model].filter(Boolean).join(' ');
+  const meta = [d.age == null ? L('Edad desconocida','Age unknown') : d.age + L(' años',' years'), L(CONDS[d.condition][0], CONDS[d.condition][1]),
+    d.data === true ? L('Con datos personales','Personal data present') : d.data === false ? L('Sin datos personales','No personal data') : L('Datos: no sé','Data: unknown'), d.comuna].join(' · ');
+  let h = '<article class="card dev" data-dev="' + d.id + '">' +
+    '<div class="dev-top"><div class="dev-ico">' + icon(d.type) + '</div><div class="dev-meta">' +
+      '<h3>' + esc(name) + (sub ? ' <span class="muted" style="font-weight:500;font-size:.95rem">· ' + esc(sub) + '</span>' : '') + '</h3>' +
+      '<p class="sub">' + esc(meta) + '</p>' +
+      '<div class="tags"><span class="pill grey mono">' + d.id + '</span><span class="pill ' + (d.status==='delivered'?'give_away':d.status==='planned'?'repair':'grey') + '"><span class="dot"></span>' + esc(L(STATUS[d.status][0], STATUS[d.status][1])) + '</span>' +
+      (WEIGHT[d.type] == null ? '<span class="pill grey">' + esc(L('peso desconocido','weight unknown')) + '</span>' : '<span class="pill grey">≈ ' + fmtKg(WEIGHT[d.type]) + ' ' + esc(L('(est.)','(est.)')) + '</span>') + '</div>' +
+    '</div><div class="dev-actions"><button class="btn ghost sm" data-act="edit" data-id="' + d.id + '">' + esc(L('Editar','Edit')) + '</button><button class="btn ghost sm" data-act="remove" data-id="' + d.id + '">' + esc(L('Quitar','Remove')) + '</button></div></div>';
+
+  if (d.pendingRemove) h += '<div class="alert warn"><span>' + esc(L('¿Quitar este aparato de tu cajón? No se puede deshacer.','Remove this device from your drawer? This can\'t be undone.')) + '</span><div class="acts"><button class="btn sm" data-act="remove-yes" data-id="' + d.id + '">' + esc(L('Sí, quitar','Yes, remove')) + '</button><button class="btn ghost sm" data-act="remove-no" data-id="' + d.id + '">' + esc(L('Cancelar','Cancel')) + '</button></div></div>';
+
+  if (d.dup === 'pending'){
+    h += '<div class="alert warn"><strong>' + esc(L('¿Posible duplicado de ' + d.dup_of + '?', 'Possible duplicate of ' + d.dup_of + '?')) + '</strong><span>' + esc(L('Mismo hogar, tipo y edad. Ambos registros se mantienen hasta que decidas.','Same household, type and age. Both records are kept until you decide.')) + '</span>' +
+      '<div class="acts"><button class="btn sm" data-act="dup-diff" data-id="' + d.id + '">' + esc(L('Son aparatos distintos','They are different devices')) + '</button><button class="btn ghost sm" data-act="dup-same" data-id="' + d.id + '">' + esc(L('Es el mismo, quitar este','Same device, remove this one')) + '</button></div></div>';
+  }
+  if (d.swollen){
+    h += '<div class="alert danger" role="alert"><strong>' + esc(L('Batería hinchada o dañada: riesgo de incendio','Swollen or damaged battery: fire risk')) + '</strong><span>' + esc(L('No la botes a la basura, no la cargues y no intentes repararla en casa. Llévala a un punto de pilas y baterías. Guárdala en un lugar fresco, lejos de cosas que se quemen.','Don\'t bin it, don\'t charge it and don\'t try to repair it at home. Take it to a battery collection point. Keep it somewhere cool, away from anything flammable.')) + '</span></div>';
+  }
+  if (d.inUse === true) h += '<div class="alert warn"><span>' + esc(L('Marcaste que alguien más lo usa. Si sigue en uso, no hace falta ninguna acción: puedes quitarlo del cajón.','You said someone else is using it. If it is still in use, no action is needed: you can remove it from the drawer.')) + '</span></div>';
+  if (d.ai && d.ai.summary) h += '<div class="aibox"><div class="lbl"><span class="aitag">IA</span> ' + esc(L('Revisión con IA (fotos/video)','AI check (photos/video)')) + ' <span class="pill ' + ({likely:'give_away',maybe:'repair',unlikely:'recycle'}[d.ai.repairable] || 'grey') + '">' + esc(L(REPAIRABLE[d.ai.repairable][0], REPAIRABLE[d.ai.repairable][1])) + '</span></div><p>' + esc(d.ai.summary) + '</p><p class="small muted">' + esc(L('Estimación de IA a partir de imágenes, no un diagnóstico técnico.','AI estimate from images, not a technical diagnosis.')) + '</p></div>';
+  if (d.keep === true) h += '<div class="alert ok"><span>' + esc(L('Lo guardas por razones familiares. Revive no te va a presionar: la sugerencia queda aquí por si cambias de idea.','You are keeping it for family reasons. Revive won\'t push you: the suggestion stays here in case you change your mind.')) + '</span></div>';
+
+  // recommendation
+  h += '<div class="why-box ' + s + '"><div class="lbl">' + esc(L('Camino sugerido:','Suggested route:')) + ' <span class="pill ' + s + '">' + esc(L(ROUTES[s][0], ROUTES[s][1])) + '</span></div><p>' + esc(reason(d)) + '</p>';
+  const alts = altNotes(d);
+  if (alts.length) h += '<p class="small muted">' + alts.map(([k,t]) => '<b>' + esc(L(ROUTES[k][0],ROUTES[k][1])) + ':</b> ' + esc(t)).join(' · ') + '</p>';
+  h += '<p class="small muted">' + esc(L('Son reglas simples de partida, no un diagnóstico técnico. Tú eliges.','These are simple starting rules, not a technical diagnosis. You choose.')) + '</p></div>';
+
+  if (s === 'needs_info'){
+    h += '<div class="alert warn"><strong>' + esc(L('Una pregunta: ¿enciende y funciona?','One question: does it turn on and work?')) + '</strong><div class="acts">' +
+      ['works','partly_works','dead'].map(k => '<button class="btn ghost sm" data-act="answer" data-id="' + d.id + '" data-v="' + k + '">' + esc(L(CONDS[k][0], CONDS[k][1])) + '</button>').join('') + '</div></div>';
+  }
+  // route picker
+  if (!d.swollen){
+    h += '<div class="routepick"><span class="muted">' + esc(L('Tu elección:','Your choice:')) + '</span>' + ['repair','give_away','recycle'].map(k => '<button type="button" class="' + k + '" data-act="route" data-id="' + d.id + '" data-v="' + k + '" aria-pressed="' + (r === k) + '">' + esc(L(ROUTES[k][0], ROUTES[k][1])) + '</button>').join('') + '</div>';
+  }
+  if (r === 'repair') h += '<p class="small">' + esc(L('¿Podría tener arreglo?','Could it be fixed?')) + ' <a href="#fixes-' + catOf(d.type) + '" data-act="to-fixes" data-id="' + d.id + '">' + esc(L('Ver problemas comunes de ' + name.toLowerCase(), 'See common ' + name.toLowerCase() + ' problems')) + ' →</a></p>';
+
+  // destinations
+  if (r !== 'needs_info') h += destFinder(d, r);
+  // wipe checklist
+  if (needsWipe(d)) h += wipeList(d);
+  // handover
+  if (d.status === 'delivered') {
+    const dest = DESTS.find(x => x.id === d.dest);
+    h += '<div class="alert ok"><strong>' + esc(L('Entregado el ','Delivered on ') + fmtDate(d.delivered_on)) + '</strong><span>' + esc(L('Destino declarado del aparato: ','Stated route for the device: ') + (dest ? L(GOES[dest.goes][0], GOES[dest.goes][1]) : L('Desconocido','Unknown'))) + '. ' + esc(L('Revive no certifica el reciclaje.','Revive does not certify recycling.')) + '</span></div>';
+  }
+  if (d.blockMsg) h += '<div class="alert danger" role="alert"><span>' + esc(d.blockMsg) + '</span></div>';
+  return h + '</article>';
+}
+const catOf = t => ({phone:'phones', tablet:'tablets', laptop:'laptops', desktop:'computers', monitor:'computers', small_appliance:'appliances', cable_charger:'accessories', battery_pack:'accessories'})[t] || 'all';
+function destFinder(d, r){
+  const f = d.filter || {comuna:d.comuna, service:'route'};
+  const list = DESTS.filter(x => (d.swollen ? x.service === 'battery' : SERVICE_ROUTE[x.service] === r) && x.types.includes(d.type) && (f.comuna === 'all' || x.comuna === f.comuna) && (f.service === 'route' || x.service === f.service));
+  const svcOpts = Object.keys(SERVICES).filter(k => d.swollen ? k === 'battery' : SERVICE_ROUTE[k] === r);
+  const chosen = DESTS.find(x => x.id === d.dest);
+  let h = '<details class="sub"' + (d.dest ? '' : ' open') + '><summary>' + esc(L('¿Dónde llevarlo?','Where should it go?')) + (chosen ? ' — ' + esc(chosen.name) : '') + '</summary>' +
+    '<div class="dfilters"><select data-act="filter-comuna" data-id="' + d.id + '" aria-label="Comuna"><option value="all">' + esc(L('Todas las comunas','All comunas')) + '</option>' + COMUNAS.map(c => '<option' + (f.comuna===c?' selected':'') + '>' + c + '</option>').join('') + '</select>' +
+    '<select data-act="filter-service" data-id="' + d.id + '" aria-label="' + esc(L('Tipo de servicio','Service type')) + '"><option value="route">' + esc(L('Todos los servicios','All services')) + '</option>' + svcOpts.map(k => '<option value="' + k + '"' + (f.service===k?' selected':'') + '>' + esc(L(SERVICES[k][0], SERVICES[k][1])) + '</option>').join('') + '</select>' +
+    '<span class="small muted" style="align-self:center">' + esc(L('Acepta: ','Accepts: ') + L(TYPES[d.type][0], TYPES[d.type][1])) + '</span></div><div class="dests">';
+  if (!list.length) h += '<p class="small muted">' + esc(L('Ningún destino de muestra coincide. Prueba con "Todas las comunas" o revisa el mapa de Santiago Recicla.','No sample destination matches. Try "All comunas" or check the Santiago Recicla map.')) + '</p>';
+  list.forEach(x => {
+    const age = daysSince(x.verified), old = age > 90;
+    h += '<label class="dest"><input type="radio" name="dest-' + d.id + '" data-act="dest" data-id="' + d.id + '" value="' + x.id + '"' + (d.dest === x.id ? ' checked' : '') + (d.status==='delivered' ? ' disabled' : '') + '>' +
+      '<span style="display:grid;gap:2px;min-width:0"><span class="nm">' + esc(x.name) + ' <span class="pill grey" style="font-weight:500">' + esc(L('ficticio','fictional')) + '</span></span>' +
+      '<span class="dl">' + esc(L(x.area[0], x.area[1]) + ' · ' + x.comuna + ' · ' + L(SERVICES[x.service][0], SERVICES[x.service][1])) + '</span>' +
+      '<span class="dl">' + esc(L('Acepta: ','Accepts: ') + x.types.map(t => L(TYPES[t][0],TYPES[t][1])).join(', ')) + '</span>' +
+      '<span class="dl">' + esc(L('Destino declarado: ','Stated route: ') + L(GOES[x.goes][0], GOES[x.goes][1])) + '</span>' +
+      '<span class="dl' + (old ? ' old' : '') + '">' + esc(L('Verificado el ','Last verified ') + fmtDate(x.verified)) + (old ? ' — ' + esc(L('puede estar desactualizado, confirma antes de ir','may be out of date, check before you go')) : '') + '</span></span></label>';
+  });
+  return h + '</div></details>';
+}
+function wipeList(d){
+  const items = [['backup',L('Respalda tu información importante','Back up important information')],['signout',L('Cierra sesión en tus cuentas (Google, Apple ID, correo)','Sign out of your accounts (Google, Apple ID, email)')],['sim',L('Saca la tarjeta SIM y la de memoria','Remove SIM and memory cards')],['reset',L('Restablece el aparato a valores de fábrica','Factory-reset the device')],['confirm',L('Confirmo que borré mi información personal','I confirm my personal information is removed')]];
+  const done = wipeDone(d);
+  return '<details class="sub"' + (done ? '' : ' open') + ' id="wipe-' + d.id + '"><summary>' + esc(L('Borrado de datos','Data-wipe checklist')) + ' ' + (done ? '<span class="pill give_away">' + esc(L('completo','complete')) + '</span>' : '<span class="pill needs_info">' + esc(L('pendiente','pending')) + '</span>') + '</summary>' +
+    (d.data === null ? '<p class="small muted" style="margin-top:8px">' + esc(L('No sabes si tiene datos, así que mostramos la lista por si acaso.','You don\'t know if it holds data, so we show the checklist just in case.')) + '</p>' : '') +
+    '<div class="checklist">' + items.map(([k,t]) => '<label><input type="checkbox" data-act="wipe" data-id="' + d.id + '" data-k="' + k + '"' + (d.wipe[k] ? ' checked' : '') + '>' + esc(t) + '</label>').join('') + '</div>' +
+    '<p class="small muted" style="margin-top:8px">' + esc(L('Guías oficiales: ','Official guides: ')) + '<a href="https://support.apple.com/en-lamr/109511">Apple (iPhone/iPad)</a> · <a href="https://consumer.ftc.gov/node/79497">FTC: ' + esc(L('cómo borrar tu información','removing your personal information')) + '</a> · ' + esc(L('Android: busca "restablecer valores de fábrica" en la ayuda de tu marca.','Android: search your brand\'s help pages for "factory reset".')) + ' ' + esc(L('Revive no borra ni certifica el borrado.','Revive does not wipe or certify deletion.')) + '</p></details>';
+}
+function planPanel(){
+  const list = hhDevices();
+  const withDest = list.filter(d => d.dest && d.status !== 'delivered');
+  const myPlans = plans[current] || [];
+  const last = myPlans[myPlans.length - 1];
+  const groups = {};
+  withDest.forEach(d => (groups[d.dest] = groups[d.dest] || []).push(d));
+  const noDest = list.filter(d => !d.dest && d.status === 'in_drawer');
+  const defDate = (last && last.date) || nextCampaign() || iso(new Date(TODAY.getTime() + 14*86400000));
+  let h = '<section class="card plan" id="plan"><p class="eyebrow">' + esc(L('Mi plan de entrega','My handover plan')) + '</p><h3 style="margin-top:6px">' + esc(hhName(current) + ' · ' + hhComuna()) + '</h3>';
+  if (!withDest.length) h += '<p class="muted" style="margin-top:10px">' + esc(L('Elige un destino para al menos un aparato y aparecerá aquí, agrupado en un solo viaje por lugar.','Choose a destination for at least one device and it will appear here, grouped into one trip per place.')) + '</p>';
+  else h += '<div class="plan-groups">' + Object.keys(groups).map(id => { const x = DESTS.find(z => z.id === id); return '<div class="pg"><h4>' + esc(x.name) + ' <span class="muted small" style="font-weight:500">· ' + x.comuna + '</span></h4><ul>' + groups[id].map(d => '<li>' + esc(L(TYPES[d.type][0],TYPES[d.type][1])) + ' (' + d.id + ') — ' + esc(L(ROUTES[routeOf(d)][0],ROUTES[routeOf(d)][1])) + (needsWipe(d) && !wipeDone(d) ? ' · <span style="color:var(--warn)">' + esc(L('falta borrar datos','data wipe pending')) + '</span>' : '') + '</li>').join('') + '</ul></div>'; }).join('') + '</div>';
+  if (noDest.length) h += '<p class="small muted">' + esc(L(noDest.length + ' aparato(s) aún sin destino.', noDest.length + ' device(s) still without a destination.')) + '</p>';
+  const camp = CAMPAIGNS.filter(c => c.comuna === hhComuna() && parseISO(c.date) >= TODAY);
+  if (camp.length) h += '<p class="small" style="margin-top:6px">' + esc(L('Próxima campaña en tu comuna: ','Next campaign in your comuna: ')) + '<b>' + esc(fmtLong(camp[0].date)) + '</b> — ' + esc(L(camp[0].name[0], camp[0].name[1])) + '</p>';
+  h += '<div class="plan-row" style="margin-top:14px"><label class="f" for="plan-date">' + esc(L('Fecha de entrega','Handover date')) + '<input type="date" id="plan-date" value="' + defDate + '" min="' + iso(TODAY) + '"></label>' +
+    '<button class="btn" data-act="save-plan"' + (withDest.length ? '' : ' disabled') + '>' + esc(L('Guardar plan','Save plan')) + '</button>' +
+    '<label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="offline-sim"' + (offlineSim ? ' checked' : '') + '>' + esc(L('Simular sin conexión','Simulate offline')) + '</label></div>' +
+    '<div id="plan-status" aria-live="polite" style="margin-top:12px">' + (last ? savedMsg(last) : '') + '</div></section>';
+  return h;
+}
+function nextCampaign(){ const c = CAMPAIGNS.find(c => c.comuna === hhComuna() && parseISO(c.date) >= TODAY); return c ? c.date : null; }
+function savedMsg(p){
+  return '<div class="alert ok"><span>' + esc(L('Plan guardado. Tu ID de plan:','Plan saved. Your plan ID:')) + '</span><span class="planid">' + esc(p.id) + '</span>' +
+    '<span>' + esc(L('Entrega: ','Handover: ') + fmtLong(p.date)) + '. ' + esc(p.where === 'shared' ? L('Ábrelo en otro dispositivo con este ID desde "Mi panel".','Open it on another device with this ID from the Dashboard.') : p.where === 'sample' ? L('Plan de muestra.','Sample plan.') : L('Guardado solo en este navegador: el almacenamiento compartido de planes no está disponible para ti aquí.','Saved in this browser only: shared plan storage isn\'t available to you here.')) + '</span>' +
+    '<div class="acts"><button class="btn ghost sm" data-act="copy-id" data-v="' + esc(p.id) + '">' + esc(L('Copiar ID','Copy ID')) + '</button><a class="btn ghost sm" href="#dashboard">' + esc(L('Ver en mi panel','View on dashboard')) + '</a></div></div>';
+}
+
+// ---------------- AI photo / video check ----------------
+const REPAIRABLE = {likely:['Probablemente reparable','Likely repairable'], maybe:['Quizás reparable','Maybe repairable'], unlikely:['Difícil de reparar','Unlikely to be repairable'], unknown:['Reparabilidad incierta','Repairability unclear']};
+const ai = {media:[], consent:false, round1:null, answers:{}, notes:{}, final:null, applied:false, busy:false, status:'', err:'', ctl:null, avail:null, maxCount:5};
+function resetAi(){ ai.media.forEach(m => URL.revokeObjectURL(m.url)); Object.assign(ai, {media:[], consent:false, round1:null, answers:{}, notes:{}, final:null, applied:false, busy:false, status:'', err:'', ctl:null}); }
+let sampleP = null;
+function getSample(){
+  if (!sampleP) sampleP = (window.claude && window.claude.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null)).then(async s => {
+    if (!s) { ai.avail = false; return null; }
+    const lim = await (s.limits ? s.limits().catch(() => null) : null);
+    ai.avail = !!(lim && lim.images); if (lim && lim.images) ai.maxCount = Math.max(1, lim.images.maxCount || 5);
+    return ai.avail ? s : null;
+  });
+  return sampleP;
+}
+function aiFieldset(){
+  return '<fieldset><legend>2 · ' + esc(L('Fotos o video + revisión con IA (opcional)','Photos or video + AI check (optional)')) + '</legend><div id="ai-box" class="aipanel"></div></fieldset>';
+}
+const aiDevice = () => {
+  const g = id => { const el = $(id); return el ? el.value.trim() : ''; };
+  const cond = (document.querySelector('#devform input[name=cond]:checked') || {}).value || 'unknown';
+  const type = g('f-type') || 'other';
+  return {type:TYPES[type][1], brand:g('f-brand') || 'unknown', model:g('f-model') || 'unknown', age_years:g('f-age') || 'unknown', condition_reported:CONDS[cond][1], user_notes:g('f-cause') || 'none'};
+};
+function renderAi(){
+  const box = $('ai-box'); if (!box) return;
+  if (ai.avail === null){ box.innerHTML = '<p class="small muted">' + esc(L('Revisando si la revisión con IA está disponible…','Checking whether the AI check is available…')) + '</p>'; getSample().then(renderAi); return; }
+  if (ai.avail === false){ box.innerHTML = '<p class="small muted">' + esc(L('La revisión con IA a partir de fotos no está disponible en esta vista. Puedes seguir llenando el formulario sin ella.','The AI photo check is not available in this view. You can keep filling in the form without it.')) + '</p>'; return; }
+  let h = '<p class="small">' + esc(L('Saca o sube fotos (o un video corto) del aparato y de la falla. La IA mira las imágenes, te hace algunas preguntas y te dice qué podría tener.','Take or upload photos (or a short video) of the device and the fault. The AI looks at them, asks a few questions and tells you what might be wrong.')) + '</p>' +
+    '<div class="aibtns"><input type="file" id="ai-cam" accept="image/*,video/*" capture="environment" class="vh"><label class="btn ghost sm" for="ai-cam">' + camIcon() + esc(L('Tomar foto o video','Take photo or video')) + '</label>' +
+    '<input type="file" id="ai-files" accept="image/*,video/*" multiple class="vh"><label class="btn ghost sm" for="ai-files">' + esc(L('Subir fotos o video','Upload photos or video')) + '</label></div>';
+  if (ai.media.length) h += '<div class="thumbs">' + ai.media.map((m, i) => '<figure><img src="' + m.url + '" alt="' + esc(m.kind === 'frame' ? L('Imagen del video ','Video frame ') + (i+1) : L('Foto ','Photo ') + (i+1)) + '">' + (m.kind === 'frame' ? '<span class="fr">' + esc(L('video','video')) + '</span>' : '') + '<button type="button" class="x" data-act="ai-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button></figure>').join('') + '</div>' +
+    '<p class="small muted">' + esc(L(ai.media.length + ' de ' + ai.maxCount + ' imágenes. De un video solo usamos algunas imágenes fijas, sin audio.', ai.media.length + ' of ' + ai.maxCount + ' images. From a video we only use a few still frames, no audio.')) + '</p>';
+  if (ai.status) h += '<p class="small muted" aria-live="polite">' + esc(ai.status) + '</p>';
+  if (ai.media.length && !ai.round1){
+    h += '<label class="consent"><input type="checkbox" id="ai-consent"' + (ai.consent ? ' checked' : '') + '><span>' + esc(L('Entiendo que estas imágenes se envían a Claude (IA) solo para esta revisión y no se guardan. Evitaré mostrar caras, documentos o pantallas con datos personales.','I understand these images are sent to Claude (AI) only for this check and are not saved. I will avoid showing faces, documents or screens with personal data.')) + '</span></label>' +
+      '<button type="button" class="btn sm" data-act="ai-analyze"' + (ai.consent && !ai.busy ? '' : ' disabled') + '>' + esc(L('Analizar con IA','Analyse with AI')) + '</button>';
+  }
+  if (ai.busy) h += '<div class="aibubble"><span class="thinking">' + esc(L('La IA está mirando…','The AI is looking…')) + '</span> <button type="button" class="linkbtn" data-act="ai-stop">' + esc(L('Detener','Stop')) + '</button></div>';
+  if (ai.err) h += '<div class="alert danger" role="alert"><span>' + esc(ai.err) + '</span></div>';
+  const r = ai.round1;
+  if (r){
+    h += '<div class="aibubble"><div class="lbl"><span class="aitag">IA</span> ' + esc(L('Esto es lo que veo','Here is what I can see')) + '</div>';
+    if (r.safety_warning) h += '<div class="alert danger"><strong>' + esc(L('Atención de seguridad','Safety warning')) + '</strong><span>' + esc(r.safety_warning) + '</span></div>';
+    if (arr(r.observations).length) h += '<ul>' + arr(r.observations).map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>';
+    if (arr(r.possible_issues).length) h += '<p class="small"><b>' + esc(L('Posibles problemas:','Possible issues:')) + '</b></p><div class="issues">' + arr(r.possible_issues).map(p => '<span class="pill ' + ({high:'recycle',medium:'repair'}[p && p.confidence] || 'grey') + '">' + esc(p && p.issue) + ' · ' + esc(L({high:'alta',medium:'media',low:'baja'}[p && p.confidence] || '?', (p && p.confidence) || '?')) + '</span>').join('') + '</div>';
+    if (r.images_unclear) h += '<p class="small muted">' + esc(L('Las imágenes no se ven muy claras; otra foto con buena luz ayudaría.','The images aren\'t very clear; another well-lit photo would help.')) + '</p>';
+    h += '</div>';
+    const qs = arr(r.questions).slice(0,3);
+    if (!ai.final && qs.length){
+      h += '<div class="aiqs"><p class="small"><b>' + esc(L('Algunas preguntas para entender mejor:','A few questions to narrow it down:')) + '</b></p>' + qs.map((q, i) => '<div class="aiq"><span>' + esc(q) + '</span><div class="seg aiseg">' + [['yes',L('Sí','Yes')],['no','No'],['unk',L('No sé','Not sure')]].map(([k,t]) => '<button type="button" data-act="ai-ans" data-i="' + i + '" data-v="' + k + '" aria-pressed="' + (ai.answers[i] === k) + '">' + esc(t) + '</button>').join('') + '</div><input type="text" data-act="ai-note" data-i="' + i + '" maxlength="140" placeholder="' + esc(L('Detalle (opcional)','Details (optional)')) + '" value="' + esc(ai.notes[i] || '') + '" aria-label="' + esc(L('Detalle','Details')) + '"></div>').join('') +
+        '<div class="aibtns"><button type="button" class="btn sm" data-act="ai-send"' + (ai.busy ? ' disabled' : '') + '>' + esc(L('Enviar respuestas','Send answers')) + '</button><button type="button" class="btn ghost sm" data-act="ai-skip"' + (ai.busy ? ' disabled' : '') + '>' + esc(L('Saltar y ver resultado','Skip and see result')) + '</button></div></div>';
+    }
+  }
+  const f = ai.final;
+  if (f){
+    const rp = REPAIRABLE[f.repairable] ? f.repairable : 'unknown', rt = ROUTES[f.suggested_route] ? f.suggested_route : null;
+    h += '<div class="aibubble final"><div class="lbl"><span class="aitag">IA</span> ' + esc(L('Lo que probablemente tiene','What is probably wrong')) + '</div>' +
+      (f.safety_warning ? '<div class="alert danger"><strong>' + esc(L('Atención de seguridad','Safety warning')) + '</strong><span>' + esc(f.safety_warning) + '</span></div>' : '') +
+      '<p>' + esc(f.summary) + '</p>' + (f.likely_cause ? '<p class="small"><b>' + esc(L('Causa probable: ','Likely cause: ')) + '</b>' + esc(f.likely_cause) + '</p>' : '') +
+      '<div class="issues"><span class="pill ' + ({likely:'give_away',maybe:'repair',unlikely:'recycle'}[rp] || 'grey') + '">' + esc(L(REPAIRABLE[rp][0], REPAIRABLE[rp][1])) + '</span>' + (rt ? '<span class="pill ' + rt + '">' + esc(L('Sugerencia: ','Suggests: ') + L(ROUTES[rt][0], ROUTES[rt][1])) + '</span>' : '') + '</div>' +
+      (arr(f.next_steps).length ? '<ul>' + arr(f.next_steps).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : '') +
+      '<p class="small muted">' + esc(L('Es una estimación de IA a partir de imágenes. Puede equivocarse y no reemplaza a un técnico.','This is an AI estimate from images. It can be wrong and does not replace a repairer.')) + '</p>' +
+      (ai.applied ? '<div class="alert ok"><span>' + esc(L('Aplicado al formulario: estado y causa actualizados. Revisa y guarda el aparato.','Applied to the form: condition and cause updated. Check them and save the device.')) + '</span></div>'
+        : '<div class="aibtns"><button type="button" class="btn sm" data-act="ai-apply">' + esc(L('Usar este resultado en el formulario','Use this result in the form')) + '</button></div>') +
+      '</div>';
+  }
+  if (r || f) h += '<button type="button" class="linkbtn small" data-act="ai-reset">' + esc(L('Empezar la revisión de nuevo','Start the check again')) + '</button>';
+  box.innerHTML = h;
+}
+const arr = x => Array.isArray(x) ? x.filter(v => v != null && v !== '') : [];
+function camIcon(){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'; }
+function toJpeg(src, maxSide){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.85); };
+    img.onerror = () => rej(new Error('decode'));
+    img.src = src;
+  });
+}
+function seekTo(v, t){ return new Promise(res => { const done = () => { clearTimeout(to); v.removeEventListener('seeked', done); res(); }; const to = setTimeout(done, 3000); v.addEventListener('seeked', done); v.currentTime = t; }); }
+async function videoFrames(file, n){
+  const url = URL.createObjectURL(file);
+  try {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('video')); setTimeout(() => rej(new Error('timeout')), 15000); });
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const s = Math.min(1, 1280 / Math.max(v.videoWidth || 1, v.videoHeight || 1));
+    const c = document.createElement('canvas'); c.width = Math.round((v.videoWidth || 640) * s); c.height = Math.round((v.videoHeight || 480) * s);
+    const out = [], count = dur ? n : 1;
+    for (let i = 0; i < count; i++){
+      await seekTo(v, dur ? dur * (i + 0.5) / count : 0.1);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); if (b) out.push(b);
+    }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addMedia(files){
+  if (!files || !files.length) return;
+  ai.err = ''; const list = Array.from(files);
+  for (const file of list){
+    const room = ai.maxCount - ai.media.length;
+    if (room <= 0){ ai.err = L('Llegaste al máximo de ' + ai.maxCount + ' imágenes. Quita alguna para agregar otra.','You reached the limit of ' + ai.maxCount + ' images. Remove one to add another.'); break; }
+    try {
+      if (file.type.startsWith('video/')){
+        ai.status = L('Sacando imágenes del video…','Taking still frames from the video…'); renderAi();
+        const frames = await videoFrames(file, Math.min(4, room));
+        frames.forEach(b => ai.media.push({blob:b, url:URL.createObjectURL(b), kind:'frame'}));
+        if (!frames.length) throw new Error('frames');
+      } else {
+        const u = URL.createObjectURL(file);
+        try { const b = await toJpeg(u, 1600); ai.media.push({blob:b, url:URL.createObjectURL(b), kind:'photo'}); } finally { URL.revokeObjectURL(u); }
+      }
+    } catch(e){ ai.err = L('No pudimos leer "' + file.name + '". Prueba con una foto JPG o PNG, o un video MP4 corto.', 'We couldn\'t read "' + file.name + '". Try a JPG or PNG photo, or a short MP4 video.'); }
+  }
+  ai.status = ''; ai.round1 = null; ai.final = null; ai.applied = false; renderAi();
+}
+function aiErr(e){
+  const c = e && e.code;
+  if (c === 'cancelled') return '';
+  if (c === 'not_granted' || c === 'sampling_disabled' || c === 'images_unavailable' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed'){ ai.avail = false; return L('La revisión con IA no está disponible. Puedes seguir sin ella.','The AI check is not available. You can continue without it.'); }
+  if (c === 'rate_limited') return L('Demasiadas consultas por ahora. Intenta de nuevo en unos minutos.','Too many requests right now. Try again in a few minutes.');
+  if (c === 'image_rejected') return L('Una de las imágenes no se pudo usar. Quita esa imagen o prueba con otra foto.','One of the images could not be used. Remove it or try another photo.');
+  if (c === 'refused') return L('La IA no pudo responder sobre estas imágenes. Prueba con fotos solo del aparato.','The AI could not respond about these images. Try photos showing only the device.');
+  if (c === 'invalid_json') return L('La respuesta llegó incompleta. Intenta de nuevo.','The answer came back incomplete. Try again.');
+  if (c === 'session_expired') return L('Tu sesión expiró. Inicia sesión de nuevo y reintenta.','Your session expired. Sign in again and retry.');
+  return L('Algo falló al consultar la IA. Intenta de nuevo.','Something went wrong asking the AI. Try again.');
+}
+const LANG_LINE = () => L('Write every string value in Chilean Spanish (español de Chile), in plain everyday words.', 'Write every string value in plain everyday English.');
+async function aiAnalyze(){
+  const s = await getSample(); if (!s){ renderAi(); return; }
+  ai.busy = true; ai.err = ''; ai.ctl = new AbortController(); renderAi();
+  const prompt = 'You help households in Santiago, Chile decide whether an unused electronic device should be repaired, given away or recycled. ' +
+    'The attached images are photos of ONE device and/or still frames from a short video of it, taken by its owner. Look carefully for visible damage: cracked or broken screen, swollen battery (bulging case or back), corrosion or water marks, burn marks, broken charging port, missing keys, damaged cables.\n\n' +
+    'What the owner told us (may be incomplete): ' + JSON.stringify(aiDevice()) + '\n\n' + LANG_LINE() + '\n' +
+    'Reply with only one JSON object, no other text: {"observations": [up to 4 short sentences about what you can actually see], "possible_issues": [up to 3 objects {"issue": short name, "confidence": "low"|"medium"|"high"}], "questions": [up to 3 short questions for the owner whose answers would best narrow down what is wrong; each answerable with yes / no / not sure], "safety_warning": a short warning string if you see a fire, electric-shock or chemical risk (for example a swollen battery), otherwise null, "images_unclear": true or false}. ' +
+    'Only describe what the images show; if they do not show an electronic device, say so in observations. Do not mention prices.';
+  try {
+    ai.round1 = await s.json(prompt, {images:ai.media.map(m => m.blob), signal:ai.ctl.signal});
+    if (!ai.round1 || typeof ai.round1 !== 'object') throw {code:'invalid_json'};
+    ai.answers = {}; ai.notes = {};
+    if (!arr(ai.round1.questions).length) { ai.busy = false; return aiFinal(); }
+  } catch(e){ ai.round1 = null; ai.err = aiErr(e); }
+  ai.busy = false; renderAi();
+}
+async function aiFinal(){
+  const s = await getSample(); if (!s){ renderAi(); return; }
+  document.querySelectorAll('#ai-box input[data-act="ai-note"]').forEach(el => ai.notes[el.dataset.i] = el.value);
+  ai.busy = true; ai.err = ''; ai.ctl = new AbortController(); renderAi();
+  const qa = arr(ai.round1.questions).slice(0,3).map((q, i) => ({question:q, answer:{yes:'yes',no:'no'}[ai.answers[i]] || 'not sure', details:(ai.notes[i] || '').slice(0,140)}));
+  const prompt = 'You help households in Santiago, Chile decide whether an unused electronic device should be repaired, given away or recycled. The attached images are the same photos / video frames of the device you already looked at.\n\n' +
+    'Owner information: ' + JSON.stringify(aiDevice()) + '\n' +
+    'Your first look: ' + JSON.stringify({observations:arr(ai.round1.observations), possible_issues:arr(ai.round1.possible_issues), safety_warning:ai.round1.safety_warning || null}) + '\n' +
+    'The owner answered your questions: ' + JSON.stringify(qa) + '\n\n' + LANG_LINE() + '\n' +
+    'Reply with only one JSON object, no other text: {"summary": 2-3 sentences on what is most likely wrong, honest about uncertainty, "likely_cause": one short phrase, "repairable": "likely"|"maybe"|"unlikely"|"unknown", "suggested_condition": "works"|"partly_works"|"dead"|"unknown" (whether the device works now), "suggested_route": "repair"|"give_away"|"recycle", "next_steps": [up to 3 short practical steps, e.g. what to ask a repairer; never DIY steps for batteries or mains electricity], "safety_warning": string or null, "battery_swollen": true or false}. ' +
+    'Prefer repair or give_away over recycle when reasonable. Do not mention prices.';
+  try {
+    const f = await s.json(prompt, {images:ai.media.map(m => m.blob), signal:ai.ctl.signal});
+    if (!f || typeof f !== 'object' || !f.summary) throw {code:'invalid_json'};
+    ai.final = f; ai.applied = false;
+  } catch(e){ ai.err = aiErr(e); }
+  ai.busy = false; renderAi();
+}
+function aiApply(){
+  const f = ai.final; if (!f) return;
+  if (CONDS[f.suggested_condition] && f.suggested_condition !== 'unknown'){ const r = $('c-' + f.suggested_condition); if (r) r.checked = true; }
+  const cause = $('f-cause'); if (cause && f.likely_cause && !cause.value.trim()) cause.value = String(f.likely_cause).slice(0, 80);
+  if (f.battery_swollen === true){ const seg = $('f-swollen'); if (seg) seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'yes')); }
+  ai.applied = true; renderAi();
+}
+function aiClick(a, t){
+  if (a === 'ai-remove'){ const m = ai.media.splice(Number(t.dataset.i), 1)[0]; if (m) URL.revokeObjectURL(m.url); ai.round1 = null; ai.final = null; ai.applied = false; renderAi(); }
+  else if (a === 'ai-analyze'){ if (ai.consent && ai.media.length) aiAnalyze(); }
+  else if (a === 'ai-ans'){ ai.answers[t.dataset.i] = t.dataset.v; document.querySelectorAll('#ai-box input[data-act="ai-note"]').forEach(el => ai.notes[el.dataset.i] = el.value); renderAi(); }
+  else if (a === 'ai-send' || a === 'ai-skip'){ if (a === 'ai-skip') ai.answers = {}; aiFinal(); }
+  else if (a === 'ai-apply'){ aiApply(); }
+  else if (a === 'ai-stop'){ if (ai.ctl) ai.ctl.abort(); }
+  else if (a === 'ai-reset'){ ai.round1 = null; ai.final = null; ai.applied = false; ai.answers = {}; ai.notes = {}; ai.err = ''; renderAi(); }
+}
+
+// ---------------- plan storage ----------------
+let dbP = null;
+function getDb(){ if (!dbP) dbP = (window.claude && window.claude.use) ? window.claude.use('db').catch(() => null) : Promise.resolve(null); return dbP; }
+function newPlanId(){ const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(8); crypto.getRandomValues(b); const s = Array.from(b, x => A[x % A.length]).join(''); return 'RV-' + s.slice(0,4) + '-' + s.slice(4); }
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code:'timeout'}), ms))]);
+function planDoc(id, date){
+  return {planId:id, comuna:hhComuna(), date, savedAt:iso(TODAY), sample:isSample(), household:current === 'MINE' ? 'MINE' : current,
+    devices:hhDevices().map(d => ({id:d.id, type:d.type, brand:d.brand, model:d.model, age:d.age, condition:d.condition, data:d.data, swollen:d.swollen, comuna:d.comuna, route:d.route, dest:d.dest, wipe:d.wipe, status:d.status, delivered_on:d.delivered_on}))};
+}
+async function savePlan(){
+  const st = $('plan-status'), date = $('plan-date').value;
+  if (!date){ st.innerHTML = '<div class="alert danger"><span>' + esc(L('Elige una fecha de entrega.','Choose a handover date.')) + '</span></div>'; return; }
+  if (offlineSim || !navigator.onLine){
+    st.innerHTML = '<div class="alert danger" role="alert"><strong>' + esc(L('No se guardó','Not saved')) + '</strong><span>' + esc(L('No hay conexión. Tu plan sigue en pantalla; nada se perdió.','No connection. Your plan is still on screen; nothing was lost.')) + '</span><div class="acts"><button class="btn sm" data-act="retry-save">' + esc(L('Reintentar','Retry')) + '</button></div></div>';
+    return;
+  }
+  st.innerHTML = '<p class="small muted">' + esc(L('Guardando…','Saving…')) + '</p>';
+  const id = newPlanId(), doc = planDoc(id, date);
+  let where = 'local';
+  const db = await getDb();
+  if (db){
+    try { await withTimeout(db.doc('plans/' + id).set(doc), 10000); where = 'shared'; }
+    catch(e){
+      if (e && e.code !== 'invalid_argument' && e.code !== 'not_granted'){
+        st.innerHTML = '<div class="alert danger" role="alert"><strong>' + esc(L('No se guardó','Not saved')) + '</strong><span>' + esc(L('El servidor no respondió. Tu plan sigue en pantalla.','The server did not respond. Your plan is still on screen.')) + '</span><div class="acts"><button class="btn sm" data-act="retry-save">' + esc(L('Reintentar','Retry')) + '</button></div></div>';
+        return;
+      }
+    }
+  }
+  try { localStorage.setItem('revive-plan-' + id, JSON.stringify(doc)); } catch(e){}
+  hhDevices().forEach(d => { if (d.dest && d.status === 'in_drawer'){ d.status = 'planned'; d.planId = id; } });
+  const p = {id, date, savedAt:iso(TODAY), where};
+  (plans[current] = plans[current] || []).push(p);
+  persistMine();
+  renderDrawer();
+  const el = $('plan'); if (el) el.scrollIntoView({block:'center'});
+}
+async function openPlan(id){
+  const out = $('open-status');
+  id = (id || '').trim().toUpperCase();
+  if (!/^RV-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)){ out.innerHTML = '<div class="alert danger"><span>' + esc(L('El ID tiene la forma RV-XXXX-XXXX.','A plan ID looks like RV-XXXX-XXXX.')) + '</span></div>'; return; }
+  out.innerHTML = '<p class="small muted">' + esc(L('Buscando…','Looking…')) + '</p>';
+  let doc = null;
+  const db = await getDb();
+  if (db){ try { const s = await withTimeout(db.doc('plans/' + id).get(), 10000); if (s.exists) doc = s.data(); } catch(e){} }
+  if (!doc){ try { doc = JSON.parse(localStorage.getItem('revive-plan-' + id) || 'null'); } catch(e){} }
+  if (!doc){ out.innerHTML = '<div class="alert danger"><span>' + esc(L('No encontramos un plan con ese ID. Revisa las letras o pide el ID de nuevo.','No plan found with that ID. Check the characters or ask for the ID again.')) + '</span></div>'; return; }
+  devices = devices.filter(d => d.household !== 'MINE');
+  doc.devices.forEach(x => devices.push(Object.assign({household:'MINE', keep:null, inUse:null, cause:'', dup_of:null, dup:'none', sample:!!doc.sample, planId:id}, JSON.parse(JSON.stringify(x)))));
+  myComuna = doc.comuna; plans.MINE = [{id, date:doc.date, savedAt:doc.savedAt, where:'shared'}];
+  current = 'MINE'; persistMine(); renderDashboard();
+  $('open-status').innerHTML = '<div class="alert ok"><span>' + esc(L('Plan ' + id + ' abierto como "Mi hogar".', 'Plan ' + id + ' opened as "My household".')) + '</span></div>';
+}
+async function deletePlan(id){
+  const db = await getDb();
+  if (db){ try { await withTimeout(db.doc('plans/' + id).delete(), 10000); } catch(e){} }
+  try { localStorage.removeItem('revive-plan-' + id); } catch(e){}
+  plans[current] = (plans[current] || []).filter(p => p.id !== id);
+  hhDevices().forEach(d => { if (d.planId === id && d.status === 'planned'){ d.status = 'in_drawer'; d.planId = null; } });
+  persistMine(); renderDashboard();
+}
+
+// ---------------- events ----------------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, d = t.dataset.id ? devices.find(x => x.id === t.dataset.id) : null;
+  const redraw = () => { persistMine(); renderPage(curPage()); };
+  if (a === 'edit'){ editId = d.id; if (curPage() !== 'drawer') location.hash = '#drawer'; else renderDrawer(); setTimeout(() => { const f = $('devform'); if (f) f.scrollIntoView({block:'start'}); }, 0); }
+  else if (a === 'cancel-edit'){ editId = null; resetAi(); renderDrawer(); }
+  else if (a.startsWith('ai-')){ aiClick(a, t); }
+  else if (a === 'remove'){ d.pendingRemove = true; redraw(); }
+  else if (a === 'remove-no'){ d.pendingRemove = false; redraw(); }
+  else if (a === 'remove-yes'){ devices = devices.filter(x => x !== d); devices.forEach(x => { if (x.dup_of === d.id){ x.dup_of = null; x.dup = 'none'; } }); redraw(); }
+  else if (a === 'dup-diff'){ d.dup = 'confirmed_distinct'; d.dup_of = null; redraw(); }
+  else if (a === 'dup-same'){ devices = devices.filter(x => x !== d); redraw(); }
+  else if (a === 'answer'){ d.condition = t.dataset.v; d.route = null; focusId = d.id; redraw(); }
+  else if (a === 'route'){ d.route = t.dataset.v === suggest(d) ? null : t.dataset.v; if (d.dest){ const x = DESTS.find(z => z.id === d.dest); if (x && SERVICE_ROUTE[x.service] !== routeOf(d)) d.dest = null; } focusId = d.id; redraw(); }
+  else if (a === 'load-sample'){ current = 'H-03'; renderDrawer(); }
+  else if (a === 'save-plan' || a === 'retry-save'){ if (a === 'retry-save'){ offlineSim = false; const c = $('offline-sim'); if (c) c.checked = false; } savePlan(); }
+  else if (a === 'copy-id'){ const v = t.dataset.v; const ok = () => { t.textContent = L('Copiado','Copied'); }; try { navigator.clipboard.writeText(v).then(ok, () => { t.textContent = v; }); } catch(err){ t.textContent = v; } }
+  else if (a === 'to-fixes'){ backTo = d.id; }
+  else if (a === 'back-device'){ focusId = backTo; backTo = null; location.hash = '#drawer'; }
+  else if (a === 'deliver'){
+    if (needsWipe(d) && !wipeDone(d)){ d.blockMsg = L('No se puede marcar como entregado: primero completa la lista de borrado de datos de este aparato.','Can\'t mark as delivered: first complete this device\'s data-wipe checklist.'); renderPage(curPage()); return; }
+    if (!d.dest){ d.blockMsg = L('Elige un destino antes de marcarlo como entregado.','Choose a destination before marking it as delivered.'); renderPage(curPage()); return; }
+    d.blockMsg = null; d.status = 'delivered'; d.delivered_on = iso(TODAY); redraw();
+  }
+  else if (a === 'open-plan'){ openPlan($('open-id').value); }
+  else if (a === 'del-plan'){ const p = (plans[current] || []).find(x => x.id === t.dataset.v); if (p){ p.confirmDel = true; renderDashboard(); } }
+  else if (a === 'del-plan-no'){ const p = (plans[current] || []).find(x => x.id === t.dataset.v); if (p){ p.confirmDel = false; renderDashboard(); } }
+  else if (a === 'del-plan-yes'){ deletePlan(t.dataset.v); }
+  else if (a === 'cat'){ fixCat = t.dataset.v; history.replaceState(null, '', fixCat === 'all' ? '#fixes' : '#fixes-' + fixCat); renderFixes(); }
+  else if (a === 'rvr'){ rvr[t.dataset.k] = t.dataset.v; renderRvr(); }
+  else if (a === 'goto-wipe'){ focusId = d.id; location.hash = '#drawer'; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'hh'){ current = t.value; editId = null; renderPage(curPage()); return; }
+  if (t.id === 'offline-sim'){ offlineSim = t.checked; return; }
+  if (t.id === 'ai-files' || t.id === 'ai-cam'){ addMedia(t.files); t.value = ''; return; }
+  if (t.id === 'ai-consent'){ ai.consent = t.checked; renderAi(); return; }
+  if (t.dataset && t.dataset.act === 'ai-note'){ ai.notes[t.dataset.i] = t.value; return; }
+  if (t.id === 'dash-hh'){ current = t.value; renderDashboard(); return; }
+  const a = t.dataset && t.dataset.act; if (!a) return;
+  const d = devices.find(x => x.id === t.dataset.id);
+  if (a === 'dest'){ d.dest = t.value; d.blockMsg = null; persistMine(); focusId = null; renderPage(curPage()); }
+  else if (a === 'wipe'){ d.wipe[t.dataset.k] = t.checked; if (wipeDone(d)) d.blockMsg = null; persistMine(); const sc = window.scrollY; renderPage(curPage()); window.scrollTo(0, sc); }
+  else if (a === 'filter-comuna' || a === 'filter-service'){ d.filter = d.filter || {comuna:d.comuna, service:'route'}; d.filter[a === 'filter-comuna' ? 'comuna' : 'service'] = t.value; const sc = window.scrollY; renderPage(curPage()); window.scrollTo(0, sc); }
+  else if (a === 'resched'){ const p = (plans[current] || []).find(x => x.id === t.dataset.v); if (p && t.value){ p.date = t.value; persistMine(); updateRemote(p); renderDashboard(); } }
+  else if (a === 'dash-dest'){ d.dest = t.value || null; if (!d.dest && d.status === 'planned') d.status = 'in_drawer'; persistMine(); renderDashboard(); }
+});
+async function updateRemote(p){ if (p.where !== 'shared') return; const db = await getDb(); if (!db) return; try { await withTimeout(db.doc('plans/' + p.id).set(planDoc(p.id, p.date)), 10000); } catch(e){} }
+
+// ================= DASHBOARD =================
+function renderDashboard(){
+  const list = hhDevices();
+  const myPlans = plans[current] || [];
+  const delivered = list.filter(d => d.status === 'delivered'), planned = list.filter(d => d.status === 'planned');
+  const kg = arr => arr.reduce((s, d) => s + (WEIGHT[d.type] || 0), 0);
+  const unknownW = arr => arr.filter(d => WEIGHT[d.type] == null).length;
+  const actions = [];
+  list.forEach(d => {
+    const n = L(TYPES[d.type][0], TYPES[d.type][1]).toLowerCase() + ' (' + d.id + ')';
+    if (d.status === 'delivered') return;
+    if (suggest(d) === 'needs_info') actions.push([d, L('Tu ' + n + ' necesita una respuesta: ¿funciona?', 'Your ' + n + ' needs one answer: does it work?')]);
+    else if (!d.dest) actions.push([d, L('Tu ' + n + ' aún necesita un destino.', 'Your ' + n + ' still needs a destination.')]);
+    if (needsWipe(d) && !wipeDone(d) && d.dest) actions.push([d, L('Tu ' + n + ' necesita completar el borrado de datos.', 'Your ' + n + ' needs its data-wipe checklist completed.')]);
+    if (d.dup === 'pending') actions.push([d, L('Posible duplicado: ' + n + '.', 'Possible duplicate: ' + n + '.')]);
+  });
+  const repairable = list.find(d => d.status !== 'delivered' && routeOf(d) === 'repair');
+  const opts = ['MINE'].concat(Object.keys(HOUSEHOLDS));
+
+  let h = '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Mi panel','My dashboard')) + '</p><h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Mi panel Revive','My Revive dashboard')) + '</h1>' +
+    '<p class="lead" style="margin-top:8px">' + esc(hhName(current) + ' · ' + hhComuna()) + '</p></div>' +
+    '<label class="f" style="min-width:220px">' + esc(L('Hogar','Household')) + '<select id="dash-hh">' + opts.map(o => '<option value="' + o + '"' + (o===current?' selected':'') + '>' + esc(hhName(o)) + '</option>').join('') + '</select></label></div>' +
+    (isSample() ? '<div class="banner"><b>' + esc(L('Datos de muestra','Sample data')) + '</b><span>' + esc(L('Hogar, aparatos, destinos y fechas ficticios.','Fictional household, devices, destinations and dates.')) + '</span></div>' : '') +
+  '<div class="kpis">' +
+    kpi(list.length, L('aparatos en el inventario','devices inventoried')) +
+    kpi(myPlans.length, L('planes guardados','plans saved')) +
+    kpi(delivered.length, L('aparatos entregados','devices handed over')) +
+    kpi(fmtKg(kg(delivered)), L('peso estimado entregado','estimated weight handed over')) +
+  '</div><p class="small muted">' + esc(L('El peso usa pesos típicos estimados por tipo de aparato' + (unknownW(delivered) ? '; ' + unknownW(delivered) + ' aparato(s) sin peso conocido no se suman' : '') + '.', 'Weight uses estimated typical weights per device type' + (unknownW(delivered) ? '; ' + unknownW(delivered) + ' device(s) with unknown weight are not counted' : '') + '.')) + '</p>' +
+
+  '<div class="dash"><div>' +
+    '<section class="next"><h3>' + esc(actions.length ? L('Tienes ' + actions.length + ' tarea(s) pendiente(s)', 'You have ' + actions.length + ' thing(s) waiting for action') : L('Todo al día','All caught up')) + '</h3>' +
+      (actions.length ? '<ul>' + actions.slice(0,6).map(([d,t]) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p>' + esc(L('No hay acciones pendientes.','No pending actions.')) + '</p>') +
+      (repairable ? '<p>' + esc(L('Tu ' + L(TYPES[repairable.type][0],'').toLowerCase() + ' podría tener arreglo. Revisa los problemas comunes antes de reciclar.', 'Your ' + TYPES[repairable.type][1].toLowerCase() + ' may be repairable. Explore common problems before deciding to recycle it.')) + ' <a style="color:inherit;font-weight:700" href="#fixes-' + catOf(repairable.type) + '" data-act="to-fixes" data-id="' + repairable.id + '">' + esc(L('Ver guías','See guides')) + ' →</a></p>' : '') +
+      '<a class="btn" href="#drawer">' + esc(L('Revisar mis aparatos','Review my devices')) + '</a></section>' +
+
+    '<section class="card"><h3>' + esc(L('Mis aparatos','My devices')) + '</h3><div class="tbl" style="margin-top:10px"><table><thead><tr><th>' + esc(L('Aparato','Device')) + '</th><th>' + esc(L('Edad','Age')) + '</th><th>' + esc(L('Estado','Condition')) + '</th><th>' + esc(L('Camino','Route')) + '</th><th>' + esc(L('Situación','Status')) + '</th><th></th></tr></thead><tbody>' +
+      (list.length ? list.map(d => '<tr><td><b>' + esc(L(TYPES[d.type][0],TYPES[d.type][1])) + '</b><br><span class="small muted mono">' + d.id + (d.brand ? ' · ' + esc(d.brand) : '') + '</span></td><td class="tnum">' + (d.age == null ? '—' : d.age) + '</td><td>' + esc(L(CONDS[d.condition][0],CONDS[d.condition][1])) + '</td><td><span class="pill ' + routeOf(d) + '">' + esc(L(ROUTES[routeOf(d)][0],ROUTES[routeOf(d)][1])) + '</span></td><td>' + esc(L(STATUS[d.status][0],STATUS[d.status][1])) + '</td><td><button class="btn ghost sm" data-act="edit" data-id="' + d.id + '">' + esc(L('Editar','Edit')) + '</button></td></tr>').join('') : '<tr><td colspan="6" class="muted">' + esc(L('Sin aparatos todavía.','No devices yet.')) + ' <a href="#drawer">' + esc(L('Agregar el primero','Add the first one')) + '</a></td></tr>') +
+    '</tbody></table></div></section>' +
+
+    '<section class="card"><h3>' + esc(L('Mis planes guardados','My saved plans')) + '</h3>' +
+      (myPlans.length ? myPlans.map(p => '<div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:12px"><div><span class="small muted">' + esc(L('ID de plan','Plan ID')) + '</span><div class="planid" style="font-size:1.1rem">' + esc(p.id) + '</div></div>' +
+        '<label class="f" style="max-width:200px">' + esc(L('Reprogramar','Reschedule')) + '<input type="date" data-act="resched" data-v="' + esc(p.id) + '" value="' + p.date + '"></label>' +
+        (p.confirmDel ? '<div class="alert warn" style="flex-basis:100%"><span>' + esc(L('¿Borrar el plan ' + p.id + ' del servidor? Los aparatos vuelven a "En el cajón". No se puede deshacer.', 'Delete plan ' + p.id + ' from the server? Devices go back to "In drawer". This can\'t be undone.')) + '</span><div class="acts"><button class="btn sm" data-act="del-plan-yes" data-v="' + esc(p.id) + '">' + esc(L('Sí, borrar','Yes, delete')) + '</button><button class="btn ghost sm" data-act="del-plan-no" data-v="' + esc(p.id) + '">' + esc(L('Cancelar','Cancel')) + '</button></div></div>' : '<button class="btn ghost sm" data-act="del-plan" data-v="' + esc(p.id) + '">' + esc(L('Borrar mi plan','Delete my plan')) + '</button>') + '</div>').join('') : '<p class="muted" style="margin-top:8px">' + esc(L('Aún no guardas un plan. Elige destinos en "Mi cajón" y guárdalo.','No plan saved yet. Choose destinations in "My Drawer" and save it.')) + '</p>') +
+      '<div class="tbl" style="margin-top:14px"><table><thead><tr><th>' + esc(L('Aparato','Device')) + '</th><th>' + esc(L('Destino','Destination')) + '</th><th>' + esc(L('Situación','Status')) + '</th><th></th></tr></thead><tbody>' +
+      list.filter(d => d.dest || d.status !== 'in_drawer' || routeOf(d) !== 'needs_info').map(d => {
+        const opts = DESTS.filter(x => (d.swollen ? x.service === 'battery' : SERVICE_ROUTE[x.service] === routeOf(d)) && x.types.includes(d.type));
+        return '<tr><td>' + esc(L(TYPES[d.type][0],TYPES[d.type][1])) + ' <span class="small muted mono">' + d.id + '</span></td>' +
+        '<td>' + (d.status === 'delivered' ? esc((DESTS.find(x => x.id === d.dest) || {}).name || '—') : '<select data-act="dash-dest" data-id="' + d.id + '" aria-label="' + esc(L('Destino','Destination')) + '"><option value="">— ' + esc(L('sin destino','no destination')) + '</option>' + opts.map(x => '<option value="' + x.id + '"' + (d.dest===x.id?' selected':'') + '>' + esc(x.name + ' · ' + x.comuna) + '</option>').join('') + '</select>') + '</td>' +
+        '<td>' + esc(L(STATUS[d.status][0],STATUS[d.status][1])) + (d.delivered_on ? '<br><span class="small muted">' + fmtDate(d.delivered_on) + '</span>' : '') + '</td>' +
+        '<td>' + (d.status !== 'delivered' ? '<button class="btn sm" data-act="deliver" data-id="' + d.id + '">' + esc(L('Marcar entregado','Mark delivered')) + '</button>' : '') + (d.blockMsg ? '<div class="err" style="margin-top:6px">' + esc(d.blockMsg) + ' <button class="linkbtn" data-act="goto-wipe" data-id="' + d.id + '">' + esc(L('Ir a la lista','Go to checklist')) + '</button></div>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></section>' +
+  '</div><div>' +
+    '<section class="card"><h3>' + esc(L('Abrir un plan con su ID','Open a plan by ID')) + '</h3><p class="small muted" style="margin-top:4px">' + esc(L('¿Guardaste un plan en otro dispositivo? Escribe su ID.','Saved a plan on another device? Enter its ID.')) + '</p>' +
+      '<div class="openplan" style="margin-top:10px"><label class="f" for="open-id">' + esc(L('ID de plan','Plan ID')) + '<input type="text" id="open-id" placeholder="RV-XXXX-XXXX" autocomplete="off" spellcheck="false"></label><button class="btn" data-act="open-plan">' + esc(L('Abrir','Open')) + '</button></div><div id="open-status" style="margin-top:10px" aria-live="polite"></div></section>' +
+    '<section class="card"><h3>' + esc(L('Recordatorios','Reminders')) + '</h3><div class="rem" style="margin-top:10px">' + reminders(list, myPlans) + '</div><p class="small muted" style="margin-top:10px">' + esc(L('Recordatorios dentro de la app. Las notificaciones push son una función futura.','In-app reminders. Push notifications are a future feature.')) + '</p></section>' +
+    '<section class="card"><h3>' + esc(L('Mi impacto','My impact')) + '</h3><div class="impact" style="margin-top:12px">' +
+      '<div class="row"><span></span><span class="hd">' + esc(L('Planificado','Planned')) + '</span><span class="hd">' + esc(L('Confirmado','Confirmed')) + '</span></div>' +
+      ['repair','give_away','recycle'].map(r => '<div class="row"><span><span class="pill ' + r + '">' + esc(L(ROUTES[r][0],ROUTES[r][1])) + '</span></span><span class="v">' + planned.filter(d => routeOf(d) === r).length + '</span><span class="v">' + delivered.filter(d => routeOf(d) === r).length + '</span></div>').join('') +
+      '<div class="row"><span>' + esc(L('Fuera del cajón','Out of the drawer')) + '</span><span class="v">' + planned.length + '</span><span class="v">' + delivered.length + '</span></div>' +
+      '<div class="row"><span>' + esc(L('kg estimados','Est. kg')) + '</span><span class="v">' + fmtKg(kg(planned)) + '</span><span class="v">' + fmtKg(kg(delivered)) + '</span></div>' +
+    '</div><p class="small muted" style="margin-top:12px">' + esc(L('Sacar un aparato del cajón no prueba que se recicló ni que se evitó un residuo. "Confirmado" significa que marcaste la entrega; el destino final es el que declara cada lugar.','Moving a device out of the drawer does not prove it was recycled or that waste was prevented. "Confirmed" means you marked the handover; the final route is what each place states.')) + '</p></section>' +
+  '</div></div>';
+  $('pg-dashboard').innerHTML = h;
+}
+const kpi = (n, l) => '<div class="kpi"><span class="n tnum">' + esc(n) + '</span><span class="l">' + esc(l) + '</span></div>';
+function reminders(list, myPlans){
+  const items = [];
+  myPlans.forEach(p => { if (parseISO(p.date) >= TODAY) items.push([p.date, L('Entrega planificada (plan ' + p.id + ')', 'Planned handover (plan ' + p.id + ')')]); });
+  CAMPAIGNS.filter(c => c.comuna === hhComuna() && parseISO(c.date) >= TODAY).forEach(c => items.push([c.date, L(c.name[0], c.name[1]) + ' · ' + c.comuna]));
+  list.filter(d => d.status !== 'delivered' && d.dest && routeOf(d) === 'repair').forEach(d => items.push([null, L('Aparato esperando reparación: ','Device awaiting repair: ') + L(TYPES[d.type][0],TYPES[d.type][1]) + ' (' + d.id + ')']));
+  list.filter(d => d.status !== 'delivered' && needsWipe(d) && !wipeDone(d) && d.dest).forEach(d => items.push([null, L('Borrado de datos incompleto: ','Data wipe incomplete: ') + L(TYPES[d.type][0],TYPES[d.type][1]) + ' (' + d.id + ')']));
+  items.sort((a,b) => (a[0]||'9') < (b[0]||'9') ? -1 : 1);
+  if (!items.length) return '<p class="muted small">' + esc(L('Sin recordatorios.','No reminders.')) + '</p>';
+  return items.map(([dt, t]) => '<div class="r"><span class="when">' + (dt ? fmtDate(dt) : esc(L('pendiente','to do'))) + '</span><span>' + esc(t) + '</span></div>').join('');
+}
+
+// ================= FIXES =================
+const CATS = {all:['Todo','All'], phones:['Celulares','Smartphones'], laptops:['Notebooks','Laptops'], tablets:['Tablets','Tablets'], computers:['Computadores','Computers'], appliances:['Pequeños electrodomésticos','Small appliances'], accessories:['Accesorios','Accessories']};
+const DIFF = {basic:['Básico','Basic','give_away'], intermediate:['Intermedio','Intermediate','repair'], specialist:['Especialista','Specialist','recycle']};
+const GUIDES = [
+  {cat:['phones','tablets'], t:['Pantalla rota','Cracked screen'], sym:['Grietas visibles, el táctil falla, manchas o líneas en la imagen.','Visible cracks, touch problems, spots or lines on the display.'], cause:['Caídas o golpes.','Drops or knocks.'], fix:['Cambio de pantalla por un técnico calificado.','Screen replacement by a qualified repairer.'], diff:'intermediate', safe:['Reparación profesional recomendada.','Professional repair recommended.'], comp:'screen pantalla display'},
+  {cat:['phones','tablets','laptops'], t:['Batería degradada','Battery degradation'], sym:['Se descarga rápido, se apaga de golpe, dura mucho menos que antes.','Drains fast, shuts down suddenly, lasts much less than before.'], cause:['Desgaste normal por ciclos de carga.','Normal wear from charge cycles.'], fix:['Diagnóstico y cambio de batería.','Battery diagnosis and replacement.'], diff:'intermediate', safe:['Reparación profesional. Si está hinchada, no la uses: llévala a un punto de pilas.','Professional repair. If it is swollen, stop using it: take it to a battery point.'], comp:'battery bateria batería'},
+  {cat:['phones','tablets'], t:['Puerto de carga','Charging port'], sym:['Conexión suelta, carga solo a ratos o en cierta posición.','Loose connection, charges only sometimes or at a certain angle.'], cause:['Pelusa o suciedad, desgaste del conector.','Lint or dirt, connector wear.'], fix:['Revisión profesional, limpieza o cambio del puerto.','Professional inspection, cleaning or port replacement.'], diff:'basic', safe:['Se recomienda diagnóstico. No metas objetos metálicos.','Diagnosis recommended. Don\'t insert metal objects.'], comp:'port puerto usb charging carga'},
+  {cat:['laptops'], t:['Teclado que falla','Laptop keyboard failure'], sym:['Teclas que no responden o se quedan pegadas.','Keys that don\'t respond or stick.'], cause:['Líquidos, polvo, desgaste.','Spills, dust, wear.'], fix:['Limpieza, cambio de teclas o del teclado completo.','Cleaning, key replacement or full keyboard replacement.'], diff:'basic', safe:['Suele ser reparable. Apágalo antes de limpiar.','Often repairable. Switch it off before cleaning.'], comp:'keyboard teclado keys teclas'},
+  {cat:['laptops','computers'], t:['Problemas de placa madre','Motherboard problems'], sym:['No enciende, se apaga al azar, fallas de hardware.','Won\'t power on, random shutdowns, hardware faults.'], cause:['Componentes dañados, golpes de corriente, líquidos.','Damaged components, power surges, spills.'], fix:['Diagnóstico especializado y reparación a nivel de componentes.','Specialist diagnosis and component-level repair.'], diff:'specialist', safe:['Solo un especialista. Si no conviene, sus piezas aún pueden servir.','Specialist only. If not worth it, its parts may still be useful.'], comp:'motherboard placa board power encendido'},
+  {cat:['laptops','computers'], t:['Lento o sin espacio','Slow or out of storage'], sym:['Tarda mucho en encender o abrir programas.','Takes ages to start or open programs.'], cause:['Disco lleno o antiguo, poca memoria.','Full or old drive, little memory.'], fix:['Limpieza de archivos, cambio a disco SSD o más memoria RAM.','Clearing files, SSD upgrade or more RAM.'], diff:'basic', safe:['Haz un respaldo antes.','Back up first.'], comp:'ssd disk disco ram memoria slow lento'},
+  {cat:['appliances'], t:['No enciende','Won\'t turn on'], sym:['Sin luz ni respuesta al enchufarlo.','No light or response when plugged in.'], cause:['Cable, interruptor o fusible dañado.','Damaged cable, switch or fuse.'], fix:['Revisión del cable y el interruptor por un servicio técnico.','Cable and switch check by a repair service.'], diff:'intermediate', safe:['Electricidad de red: no lo abras tú. Si huele a quemado, no lo uses.','Mains electricity: don\'t open it yourself. If it smells burnt, stop using it.'], comp:'power cable enchufe plug'},
+  {cat:['accessories'], t:['Cable o cargador dañado','Damaged cable or charger'], sym:['Cable pelado, carga intermitente, cargador muy caliente.','Frayed cable, intermittent charging, charger gets very hot.'], cause:['Doblado constante, tirones.','Repeated bending, pulling.'], fix:['Normalmente se reemplaza; el viejo va a reciclaje.','Usually replaced; the old one goes to recycling.'], diff:'basic', safe:['No uses un cargador dañado o muy caliente.','Don\'t use a damaged or very hot charger.'], comp:'cable charger cargador'},
+  {cat:['phones','tablets','laptops'], t:['Daño por agua','Water damage'], sym:['Se mojó y ahora falla, manchas bajo la pantalla, corrosión.','Got wet and now fails, marks under the screen, corrosion.'], cause:['Líquidos o humedad.','Liquids or humidity.'], fix:['Apágalo y llévalo pronto a diagnóstico; limpieza interna.','Switch it off and get it diagnosed soon; internal cleaning.'], diff:'specialist', safe:['No lo cargues mientras esté mojado.','Don\'t charge it while wet.'], comp:'water agua liquid'}
+];
+let fixQuery = '';
+const rvr = {};
+function renderFixes(){
+  const back = backTo ? devices.find(d => d.id === backTo) : null;
+  $('pg-fixes').innerHTML =
+  '<p class="eyebrow">' + esc(L('Reparaciones comunes','Common repairs & fixes')) + '</p>' +
+  '<h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('¿Se puede arreglar en vez de botarlo?','Can it be fixed instead of thrown away?')) + '</h1>' +
+  '<p class="lead" style="margin-top:10px">' + esc(L('Revisa problemas comunes, conoce posibles reparaciones y cuándo necesitas ayuda profesional. No es un manual técnico.','Explore common problems, learn about possible repairs and when you need professional help. This is not a technical manual.')) + '</p>' +
+  (back ? '<div class="backbar"><span>' + esc(L('Estás revisando opciones para tu ','You are checking options for your ') + L(TYPES[back.type][0],TYPES[back.type][1]).toLowerCase() + ' (' + back.id + ').') + '</span><button class="btn sm" data-act="back-device">' + esc(L('Volver a mi aparato y elegir','Back to my device to decide')) + '</button></div>' : '') +
+  '<div class="fx-tools"><input type="text" id="fx-q" placeholder="' + esc(L('Busca: pantalla, batería, notebook, teclado…','Search: screen, battery, laptop, keyboard…')) + '" value="' + esc(fixQuery) + '" aria-label="' + esc(L('Buscar','Search')) + '">' +
+  '<div class="cats" role="group" aria-label="' + esc(L('Categorías','Categories')) + '">' + Object.keys(CATS).map(k => '<button data-act="cat" data-v="' + k + '" aria-pressed="' + (fixCat === k) + '">' + esc(L(CATS[k][0],CATS[k][1])) + '</button>').join('') + '</div></div>' +
+  '<div class="guides" id="guides"></div>' +
+  '<section class="band grid2" style="margin-top:48px"><div><p class="eyebrow">' + esc(L('Reparar o reemplazar','Repair or replace')) + '</p><h2 style="margin-top:10px">' + esc(L('Cinco preguntas antes de decidir','Five questions before you decide')) + '</h2><div class="rvr" id="rvr"></div></div>' +
+  '<div><p class="eyebrow">' + esc(L('Dónde pedir ayuda','Where to get help')) + '</p><h2 style="margin-top:10px">' + esc(L('Buscar quién repare','Find a repairer')) + '</h2>' +
+    '<p class="muted" style="margin-top:10px">' + esc(L('Solo mostramos recursos de fuentes publicadas. El equipo debe verificar direcciones y servicios antes de un piloto real.','We only list resources from published sources. The team must verify addresses and services before a real pilot.')) + '</p>' +
+    '<div class="mini" style="margin-top:14px">' +
+      helpRow('Fundación Chilenter', L('Reacondiciona computadores y los entrega a escuelas y organizaciones (Quinta Normal).','Refurbishes computers for schools and social groups (Quinta Normal).'), 'https://www.latercera.com/practico/noticia/como-reciclar-y-desechar-pilas-baterias-y-residuos-electronicos/BBD3YOTCNVBHDBK6MRP6EUI2OM/', 'La Tercera') +
+      helpRow(L('Reparatón Universidad de Chile','Universidad de Chile repair event'), L('Reparación gratuita en eventos ocasionales.','Free repair at occasional events.'), 'https://www.paiscircular.cl/economia-circular/reciclaton-y-reparaton-de-aparatos-electricos-y-electronicos-en-la-universidad-de-chile/', 'País Circular') +
+      helpRow('Santiago Recicla', L('Mapa oficial de puntos de reciclaje de la Región Metropolitana.','Official recycling-point map for the Metropolitan Region.'), 'https://santiagorecicla.mma.gob.cl/mapa/', 'MMA') +
+    '</div><p class="small muted" style="margin-top:12px">' + esc(L('Costos en CLP: aún no verificados localmente, por eso no los mostramos.','CLP costs: not yet verified locally, so we don\'t show them.')) + '</p></div></section>';
+  $('fx-q').addEventListener('input', e => { fixQuery = e.target.value; renderGuides(); });
+  renderGuides(); renderRvr();
+}
+const helpRow = (n, d, u, s) => '<div class="it"><span class="dot" style="color:var(--give)"></span><span><b>' + esc(n) + '</b><br><span class="small muted">' + esc(d) + '</span></span><a class="small" href="' + u + '">' + esc(s) + '</a></div>';
+function renderGuides(){
+  const q = fixQuery.trim().toLowerCase();
+  const list = GUIDES.filter(g => (fixCat === 'all' || g.cat.includes(fixCat)) && (!q || [g.t[0], g.t[1], g.sym[0], g.sym[1], g.comp, g.cat.map(c => CATS[c].join(' ')).join(' ')].join(' ').toLowerCase().includes(q)));
+  $('guides').innerHTML = list.length ? list.map(g => '<article class="card guide"><div class="diff"><span class="pill ' + DIFF[g.diff][2] + '">' + esc(L(DIFF[g.diff][0], DIFF[g.diff][1])) + '</span>' + g.cat.map(c => '<span class="pill grey">' + esc(L(CATS[c][0],CATS[c][1])) + '</span>').join('') + '</div>' +
+    '<h3>' + esc(L(g.t[0], g.t[1])) + '</h3><dl>' +
+    '<dt>' + esc(L('Síntomas','Symptoms')) + '</dt><dd>' + esc(L(g.sym[0], g.sym[1])) + '</dd>' +
+    '<dt>' + esc(L('Causa posible','Possible cause')) + '</dt><dd>' + esc(L(g.cause[0], g.cause[1])) + '</dd>' +
+    '<dt>' + esc(L('Arreglo posible','Potential fix')) + '</dt><dd>' + esc(L(g.fix[0], g.fix[1])) + '</dd>' +
+    '<dt>' + esc(L('Costo','Cost')) + '</dt><dd class="muted">' + esc(L('Por verificar localmente','To be verified locally')) + '</dd>' +
+    '<dt>' + esc(L('Seguridad','Safety')) + '</dt><dd>' + esc(L(g.safe[0], g.safe[1])) + '</dd></dl></article>').join('')
+    : '<div class="empty" style="grid-column:1/-1"><p>' + esc(L('No hay guías para esa búsqueda. Prueba con otra palabra o elige "Todo".','No guides match that search. Try another word or choose "All".')) + '</p></div>';
+}
+function renderRvr(){
+  const Q = [['useful',L('¿El aparato todavía te sirve a ti o a alguien?','Is the device still useful to you or someone else?')],['repairable',L('¿La falla parece reparable (ver guías)?','Does the fault look repairable (see the guides)?')],['cost',L('¿Un presupuesto de reparación sería razonable frente a comprar otro?','Would a repair quote be reasonable compared with buying new?')],['near',L('¿Hay un técnico cerca de ti?','Is there a repairer near you?')],['donate',L('¿Otra persona podría usarlo si lo donas?','Could someone else use it if donated?')]];
+  const ans = k => rvr[k] || 'unk';
+  let html = Q.map(([k,t]) => '<div class="q"><span>' + esc(t) + '</span><div class="seg">' + [['yes',L('Sí','Yes')],['no','No'],['unk',L('No sé','Not sure')]].map(([v,l]) => '<button data-act="rvr" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (ans(k)===v) + '">' + esc(l) + '</button>').join('') + '</div></div>').join('');
+  const y = k => ans(k) === 'yes', n = k => ans(k) === 'no';
+  let out, cls;
+  if (y('useful') && y('repairable') && !n('cost')) { cls = 'repair'; out = L('Vale la pena pedir un diagnóstico y un presupuesto antes de decidir.','Worth getting a diagnosis and a quote before deciding.'); }
+  else if (y('donate') && !y('repairable')) { cls = 'give_away'; out = L('Considera regalarlo o donarlo tal como está, después de borrar tus datos.','Consider giving it away as it is, after wiping your data.'); }
+  else if (n('useful') && n('donate')) { cls = 'recycle'; out = L('Probablemente el mejor camino es un punto de reciclaje formal.','A formal recycling point is probably the best route.'); }
+  else { cls = 'needs_info'; out = L('Aún falta información. Responde más preguntas o consulta a un técnico.','Not enough information yet. Answer more questions or ask a repairer.'); }
+  html += '<div class="why-box ' + cls + '"><span class="lbl">' + esc(L('Orientación','Guidance')) + '</span><p>' + esc(out) + '</p><p class="small muted">' + esc(L('Esto no confirma que el aparato se pueda reparar.','This does not confirm the device can be repaired.')) + '</p></div>';
+  $('rvr').innerHTML = html;
+}
+
+// ================= FOOTER =================
+function renderFooter(){
+  $('footer').innerHTML = '<div class="wrap">' +
+    '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.','A tool for Santiago households to decide what to do with every unused device.')) + '</p>' +
+      '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
+    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
+    '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
+    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Sin cuentas: los planes se guardan con un ID al azar.','No accounts: plans are saved under a random ID.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
+      '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
+    '<p class="fine">' + esc(L('Prototipo. Todos los hogares, aparatos, destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. All sample households, devices, destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
+  $('footer').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+}
+
+renderNav(); renderFooter(); route();
+})();
+</script>
