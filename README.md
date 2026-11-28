@@ -79,6 +79,31 @@ The `pip install` line installs all the server packages listed in `requirements.
 
 Run the `source` line again in each new terminal. Never commit `.env` or `.venv`.
 
+To run the API locally (from the `server` folder, with the venv active):
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Open <http://localhost:8000/docs> to try the endpoints. To run the tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+On Render, set the root directory to `server`, the build command to `pip install -r requirements.txt` and the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+
+### API
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `POST /api/observe` | `{ "image": "<base64>", "mime_type": "image/jpeg" \| "image/png" \| "image/webp" }`, up to 5 MB | `{ "summary", "observations": [...], "device_guess" }` |
+| `POST /api/chat` | `{ "history": [{ "role": "user" \| "assistant", "content": "..." }], "question": "..." }` | `{ "history": [...] }` with the question and reply added |
+| `GET /health` | | `{ "status": "ok" }` |
+
+Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the model fails, `503` while no model is set up. Chat accepts plain text only, so `data:` URIs, long base64 strings and extra fields such as `image` are rejected.
+
 ## 5. Firebase website
 
 ### Project layout
