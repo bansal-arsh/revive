@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "app",
+    "name": "Revive",
     "slug": "app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,6 +25,14 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Revive uses your photos so you can show the problem with your device.",
+          "cameraPermission": "Revive uses the camera so you can show the problem with your device.",
+          "microphonePermission": "Revive records sound with videos so you can show noises your device makes."
+        }
+      ],
       [
         "expo-splash-screen",
         {
