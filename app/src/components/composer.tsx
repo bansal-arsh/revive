@@ -1,10 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
+import { ArrowUp, Camera, Image as ImageIcon, type LucideIcon } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { MediaThumb } from '@/components/media-thumb';
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { IconSize, IconStroke, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Media } from '@/lib/types';
 
@@ -81,8 +81,18 @@ export function Composer({ disabled, onSend }: Props) {
       )}
 
       <View style={styles.row}>
-        <SmallButton label="Camera" onPress={() => pick('camera')} disabled={disabled || roomLeft <= 0} />
-        <SmallButton label="Photo" onPress={() => pick('library')} disabled={disabled || roomLeft <= 0} />
+        <IconButton
+          icon={Camera}
+          label="Take a photo or video"
+          onPress={() => pick('camera')}
+          disabled={disabled || roomLeft <= 0}
+        />
+        <IconButton
+          icon={ImageIcon}
+          label="Add from your photos"
+          onPress={() => pick('library')}
+          disabled={disabled || roomLeft <= 0}
+        />
 
         <TextInput
           value={text}
@@ -100,31 +110,34 @@ export function Composer({ disabled, onSend }: Props) {
           disabled={!canSend}
           onPress={send}
           style={({ pressed }) => [
-            styles.send,
+            styles.button,
             { backgroundColor: theme.tint, opacity: canSend ? (pressed ? 0.7 : 1) : 0.4 },
           ]}>
-          <ThemedText type="smallBold" style={{ color: theme.onTint }}>
-            Send
-          </ThemedText>
+          <ArrowUp size={IconSize} strokeWidth={IconStroke} color={theme.onTint} />
         </Pressable>
       </View>
     </View>
   );
 }
 
-function SmallButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+type IconButtonProps = { icon: LucideIcon; label: string; onPress: () => void; disabled?: boolean };
+
+function IconButton({ icon: Icon, label, onPress, disabled }: IconButtonProps) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Add from ${label.toLowerCase()}`}
+      accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.small,
-        { borderColor: theme.border, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        styles.button,
+        {
+          backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement,
+          opacity: disabled ? 0.4 : 1,
+        },
       ]}>
-      <ThemedText type="small">{label}</ThemedText>
+      <Icon size={IconSize} strokeWidth={IconStroke} color={theme.textSecondary} />
     </Pressable>
   );
 }
@@ -137,23 +150,17 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 40,
     maxHeight: 120,
-    borderRadius: Spacing.three,
+    borderRadius: Radius.control,
     paddingHorizontal: Spacing.three,
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingVertical: Spacing.two,
     fontSize: 16,
+    lineHeight: 24,
   },
-  small: {
+  button: {
+    width: 40,
     height: 40,
-    paddingHorizontal: Spacing.two,
-    borderRadius: Spacing.three,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  send: {
-    height: 40,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
+    borderRadius: Radius.control,
+    alignItems: 'center',
     justifyContent: 'center',
   },
 });

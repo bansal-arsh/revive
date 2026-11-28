@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
+import { Video, X } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { IconSize, IconStroke, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Media } from '@/lib/types';
 
@@ -18,8 +19,12 @@ export function MediaThumb({ media, size = 72, onRemove }: Props) {
         <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : (
         <View style={styles.video}>
-          <ThemedText type="smallBold">Video</ThemedText>
-          {seconds !== null && <ThemedText type="small">{seconds}s</ThemedText>}
+          <Video size={IconSize} strokeWidth={IconStroke} color={theme.textSecondary} />
+          {seconds !== null && (
+            <ThemedText type="small" themeColor="textSecondary" style={styles.seconds}>
+              {seconds}s
+            </ThemedText>
+          )}
         </View>
       )}
       {onRemove && (
@@ -29,9 +34,7 @@ export function MediaThumb({ media, size = 72, onRemove }: Props) {
           onPress={onRemove}
           hitSlop={8}
           style={[styles.remove, { backgroundColor: theme.text }]}>
-          <ThemedText type="smallBold" style={{ color: theme.background, lineHeight: 16 }}>
-            ×
-          </ThemedText>
+          <X size={12} strokeWidth={2} color={theme.background} />
         </Pressable>
       )}
     </View>
@@ -40,7 +43,8 @@ export function MediaThumb({ media, size = 72, onRemove }: Props) {
 
 const styles = StyleSheet.create({
   box: { borderRadius: Spacing.two, overflow: 'hidden' },
-  video: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  video: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.one },
+  seconds: { fontVariant: ['tabular-nums'] },
   remove: {
     position: 'absolute',
     top: Spacing.one,

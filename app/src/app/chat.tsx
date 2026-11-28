@@ -18,7 +18,7 @@ import { MessageBubble } from '@/components/message-bubble';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { deviceLabel, isDeviceType } from '@/constants/devices';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { chat, observe } from '@/lib/api';
 import type { HistoryItem, Media, Message, Status } from '@/lib/types';
@@ -57,7 +57,6 @@ type PendingTurn = {
 };
 
 export default function ChatScreen() {
-  const theme = useTheme();
   const headerHeight = useHeaderHeight();
   const params = useLocalSearchParams<{ device?: string }>();
   const deviceType = isDeviceType(params.device) ? params.device : 'other';
@@ -128,7 +127,7 @@ export default function ChatScreen() {
           title: label,
           headerRight: () => (
             <Pressable accessibilityRole="button" onPress={startOver} hitSlop={8} disabled={!!busy}>
-              <ThemedText type="small" style={{ color: theme.tint }}>
+              <ThemedText type="small" themeColor="textSecondary">
                 Start over
               </ThemedText>
             </Pressable>
@@ -241,7 +240,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  notice: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
+  notice: { padding: Spacing.three, borderRadius: Radius.control, gap: Spacing.one },
   retry: { alignSelf: 'flex-start', paddingVertical: Spacing.one },
   safety: { padding: Spacing.three, gap: Spacing.one, borderTopWidth: 2 },
 });

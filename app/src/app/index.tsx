@@ -6,7 +6,7 @@ import { DemoNotice } from '@/components/demo-notice';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DEVICES } from '@/constants/devices';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { DeviceType } from '@/lib/types';
 
@@ -42,13 +42,11 @@ export default function StartScreen() {
                     styles.chip,
                     {
                       borderColor: selected ? theme.tint : theme.border,
-                      backgroundColor: selected ? theme.tint : theme.backgroundElement,
+                      backgroundColor: selected ? theme.backgroundSelected : theme.surface,
                     },
                     pressed && styles.pressed,
                   ]}>
-                  <ThemedText type="small" style={{ color: selected ? theme.onTint : theme.text }}>
-                    {d.label}
-                  </ThemedText>
+                  <ThemedText type={selected ? 'smallBold' : 'small'}>{d.label}</ThemedText>
                 </Pressable>
               );
             })}
@@ -80,16 +78,18 @@ const styles = StyleSheet.create({
   label: { marginTop: Spacing.two },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: {
-    paddingVertical: Spacing.two,
+    height: 40,
     paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.five,
+    borderRadius: Radius.control,
     borderWidth: 1,
+    justifyContent: 'center',
   },
   start: {
     marginTop: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.three,
+    height: 48,
+    borderRadius: Radius.control,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
 });
