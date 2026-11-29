@@ -910,7 +910,7 @@ const REPAIRABLE = {likely:['Probablemente reparable','Likely repairable'], mayb
 // history[0] is always the hidden opening question built from the form and the photos.
 const API = window.reviveApi || {base:''};
 const ai = {media:[], consent:false, obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null, maxCount:5};
-function resetAi(){ if (ai.ctl) ai.ctl.abort(); ai.media.forEach(m => URL.revokeObjectURL(m.url)); Object.assign(ai, {media:[], consent:false, obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null}); }
+function resetAi(){ if (ai.ctl) ai.ctl.abort(); camClose(); ai.media.forEach(m => URL.revokeObjectURL(m.url)); Object.assign(ai, {media:[], consent:false, obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null}); }
 const signedIn = () => !!(window.__revive && window.__revive.user);
 function aiFieldset(){
   return '<fieldset><legend>2 · ' + esc(L('Fotos o video + revisión con IA (opcional)','Photos or video + AI check (optional)')) + '</legend><div id="ai-box" class="aipanel"></div></fieldset>';
@@ -946,9 +946,10 @@ function renderAi(){
   const box = $('ai-box'); if (!box) return;
   if (!API.base){ box.innerHTML = '<p class="small muted">' + esc(L('La revisión con IA todavía no está conectada a un servidor. Puedes seguir llenando el formulario sin ella.','The AI check isn\'t connected to a server yet. You can keep filling in the form without it.')) + '</p>'; return; }
   let h = '<p class="small">' + esc(L('Saca o sube fotos (o un video corto) del aparato y de la falla. La IA describe lo que ve, te dice qué podría tener y puedes hacerle preguntas.','Take or upload photos (or a short video) of the device and the fault. The AI describes what it sees, tells you what might be wrong, and you can ask it questions.')) + '</p>' +
-    '<div class="aibtns"><button type="button" class="btn ghost sm" data-act="ai-camera">' + camIcon() + esc(L('Tomar foto o video','Take photo or video')) + '</button>' +
-    '<input type="file" id="ai-files" accept="image/*,video/*" multiple class="vh"><label class="btn ghost sm" for="ai-files">' + esc(L('Subir fotos o video','Upload photos or video')) + '</label></div>';
-  if (ai.media.length) h += '<div class="thumbs">' + ai.media.map((m, i) => '<figure><img src="' + m.url + '" alt="' + esc(m.kind === 'frame' ? L('Imagen del video ','Video frame ') + (i+1) : L('Foto ','Photo ') + (i+1)) + '">' + (m.kind === 'frame' ? '<span class="fr">' + esc(L('video','video')) + '</span>' : '') + '<button type="button" class="x" data-act="ai-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button></figure>').join('') + '</div>' +
+    // While a check runs, the photos can't change: the requests in flight belong to this exact set.
+    (ai.busy ? '' : '<div class="aibtns"><button type="button" class="btn ghost sm" data-act="ai-camera">' + camIcon() + esc(L('Tomar foto o video','Take photo or video')) + '</button>' +
+    '<input type="file" id="ai-files" accept="image/*,video/*" multiple class="vh"><label class="btn ghost sm" for="ai-files">' + esc(L('Subir fotos o video','Upload photos or video')) + '</label></div>');
+  if (ai.media.length) h += '<div class="thumbs">' + ai.media.map((m, i) => '<figure><img src="' + m.url + '" alt="' + esc(m.kind === 'frame' ? L('Imagen del video ','Video frame ') + (i+1) : L('Foto ','Photo ') + (i+1)) + '">' + (m.kind === 'frame' ? '<span class="fr">' + esc(L('video','video')) + '</span>' : '') + (ai.busy ? '' : '<button type="button" class="x" data-act="ai-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button>') + '</figure>').join('') + '</div>' +
     '<p class="small muted">' + esc(L(ai.media.length + ' de ' + ai.maxCount + ' imágenes, a ' + IMG_W + ' × ' + IMG_H + ' (16:9). De un video solo usamos algunas imágenes fijas, sin audio.', ai.media.length + ' of ' + ai.maxCount + ' images, at ' + IMG_W + ' × ' + IMG_H + ' (16:9). From a video we only use a few still frames, no audio.')) + '</p>';
   if (ai.status && !ai.busy) h += '<p class="small muted" aria-live="polite">' + esc(ai.status) + '</p>';
   if (ai.media.length && !ai.obs){
@@ -985,7 +986,7 @@ function renderAi(){
 const arr = x => Array.isArray(x) ? x.filter(v => v != null && v !== '') : [];
 function camIcon(){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'; }
 // Every image sent to the AI is exactly IMG_W × IMG_H (16:9). Other shapes are centre-cropped to 16:9,
-// then scaled to that size. The JPEG must stay under the API's 5 MB limit (server/app/validation.py),
+// then scaled to that size. The JPEG must stay under the API's 5 MB limit (api/app/validation.py),
 // so quality steps down until it fits.
 const IMG_W = 4032, IMG_H = 2268, IMG_MAX_BYTES = 5 * 1024 * 1024;
 async function encode169(src, sw, sh){
@@ -996,11 +997,16 @@ async function encode169(src, sw, sh){
   const c = document.createElement('canvas'); c.width = IMG_W; c.height = IMG_H;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(src, cx, cy, cw, ch, 0, 0, IMG_W, IMG_H);
-  for (const q of [0.92, 0.85, 0.75, 0.65, 0.55, 0.45]){
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
-    if (b && b.size <= IMG_MAX_BYTES) return b;
+  try {
+    for (const q of [0.92, 0.85, 0.75, 0.65, 0.55, 0.45]){
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (b && b.size <= IMG_MAX_BYTES) return b;
+    }
+    throw new Error('too_big');
+  } finally {
+    // iPhone Safari caps total canvas memory and frees a canvas late; a 4032 × 2268 one is ~37 MB.
+    c.width = c.height = 0;
   }
-  throw new Error('too_big');
 }
 function toJpeg(src){
   return new Promise((res, rej) => {
@@ -1026,7 +1032,7 @@ async function videoFrames(file, n){
   } finally { URL.revokeObjectURL(url); }
 }
 async function addMedia(files){
-  if (!files || !files.length) return;
+  if (!files || !files.length || ai.busy) return;
   ai.err = ''; const list = Array.from(files);
   for (const file of list){
     const room = ai.maxCount - ai.media.length;
@@ -1061,50 +1067,62 @@ function aiErr(e, imageStep){
   return L('Algo falló al consultar la IA. Intenta de nuevo.','Something went wrong asking the AI. Try again.') + (s ? ' (HTTP ' + s + ')' : '');
 }
 // Step 1: one /api/observe call per image, then the opening question on /api/chat.
+// Each run owns its AbortController. After every await, a run whose controller is no longer
+// ai.ctl was stopped or replaced (Stop, "Start the check again", a new run) and must not touch state.
 async function aiAnalyze(){
   if (ai.busy || !ai.media.length) return;
-  ai.busy = true; ai.err = ''; ai.ctl = new AbortController(); renderAi();
-  const sig = ai.ctl.signal, n = ai.media.length;
+  const ctl = ai.ctl = new AbortController(), live = () => ai.ctl === ctl;
+  ai.busy = true; ai.err = ''; renderAi();
+  const media = ai.media.slice(), n = media.length;
   try {
     const results = []; let lastFail = null;
     for (let i = 0; i < n; i++){
       ai.status = n > 1 ? L('Mirando la imagen ' + (i+1) + ' de ' + n, 'Looking at image ' + (i+1) + ' of ' + n) : L('Mirando la imagen','Looking at the image'); renderAi();
       // A 502 means the vision model failed on this one photo (e.g. its answer wasn't valid JSON):
       // skip it and keep going. Anything else (no server, no model, bad image, Stop) ends the check.
-      try { results.push(await API.observe(ai.media[i].blob, sig)); }
-      catch(e){ if (e && e.status === 502){ lastFail = e; continue; } throw e; }
+      try { results.push(await API.observe(media[i].blob, ctl.signal)); }
+      catch(e){ if (e && e.status === 502 && live()){ lastFail = e; continue; } throw e; }
+      if (!live()) return;
     }
     if (!results.length) throw lastFail;
     ai.skipped = n - results.length;
     ai.obs = mergeObs(results); ai.history = []; ai.applied = null;
     ai.status = L('Pensando qué podría tener','Working out what might be wrong'); renderAi();
-    ai.history = await API.chat([], aiSeedQuestion(), sig);
-  } catch(e){ ai.err = aiErr(e, !ai.obs); }
-  ai.busy = false; ai.status = ''; renderAi();
+    const history = await API.chat([], aiSeedQuestion(), ctl.signal);
+    if (!live()) return;
+    ai.history = history;
+  } catch(e){ if (!live()) return; ai.err = aiErr(e, !ai.obs); }
+  ai.busy = false; ai.status = ''; ai.ctl = null; renderAi();
 }
 // Any later question, including retrying the opening one if it failed.
 async function aiAsk(q){
   q = String(q || '').trim(); if (!q || ai.busy) return;
-  ai.busy = true; ai.err = ''; ai.ctl = new AbortController(); renderAi();
-  try { ai.history = await API.chat(ai.history, q, ai.ctl.signal); ai.draft = ''; ai.applied = null; }
-  catch(e){ ai.err = aiErr(e, false); }
-  ai.busy = false; renderAi();
+  const ctl = ai.ctl = new AbortController(), live = () => ai.ctl === ctl;
+  ai.busy = true; ai.err = ''; renderAi();
+  try {
+    const history = await API.chat(ai.history, q, ctl.signal);
+    if (!live()) return;
+    ai.history = history; ai.draft = ''; ai.applied = null;
+  } catch(e){ if (!live()) return; ai.err = aiErr(e, false); }
+  ai.busy = false; ai.ctl = null; renderAi();
   const input = $('ai-q'); if (input && !ai.err && ai.history.length > 2) input.focus();
 }
+// Stop: cancel the run in flight and hand control back to the person straight away.
+function aiCancel(){ if (ai.ctl) ai.ctl.abort(); ai.ctl = null; ai.busy = false; ai.status = ''; }
 function aiApply(){
   const reply = lastReply(); if (!reply) return;
   ai.applied = {summary:reply.slice(0, 600)};
   renderAi();
 }
 function aiClick(a, t){
-  if (a === 'ai-remove'){ const m = ai.media.splice(Number(t.dataset.i), 1)[0]; if (m) URL.revokeObjectURL(m.url); ai.obs = null; ai.history = []; ai.applied = null; renderAi(); }
-  else if (a === 'ai-camera'){ camOpen(); }
+  if (a === 'ai-remove'){ if (ai.busy) return; const m = ai.media.splice(Number(t.dataset.i), 1)[0]; if (m) URL.revokeObjectURL(m.url); ai.obs = null; ai.history = []; ai.applied = null; renderAi(); }
+  else if (a === 'ai-camera'){ if (!ai.busy) camOpen(); }
   else if (a === 'ai-analyze'){ if (ai.consent && ai.media.length) aiAnalyze(); }
   else if (a === 'ai-first'){ if (ai.obs) aiAsk(aiSeedQuestion()); }
   else if (a === 'ai-send'){ const input = $('ai-q'); aiAsk(input ? input.value : ai.draft); }
   else if (a === 'ai-apply'){ aiApply(); }
-  else if (a === 'ai-stop'){ if (ai.ctl) ai.ctl.abort(); }
-  else if (a === 'ai-reset'){ if (ai.ctl) ai.ctl.abort(); Object.assign(ai, {obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:''}); renderAi(); }
+  else if (a === 'ai-stop'){ aiCancel(); renderAi(); }
+  else if (a === 'ai-reset'){ aiCancel(); Object.assign(ai, {obs:null, skipped:0, history:[], draft:'', applied:null, err:''}); renderAi(); }
 }
 // ---------------- live camera ----------------
 // A file input's `capture` hint only opens the camera on phones; desktop browsers show a file picker.
@@ -1212,6 +1230,8 @@ function camRecord(){
 function camStopRec(){ if (cam.rec) clearTimeout(cam.rec.timer); cam.rec = null; camRender(); }
 function camStopTracks(){ if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; const v = $('cam-video'); if (v) v.srcObject = null; }
 function camStop(){ if (cam.rec) clearTimeout(cam.rec.timer); cam.rec = null; camStopTracks(); }
+// Closing the dialog fires 'close', which runs camStop.
+function camClose(){ if (cam.dlg && cam.dlg.open) cam.dlg.close(); }
 function camAction(k){
   if (k === 'snap'){ if (cam.stream) camSnap('photo'); }
   else if (k === 'record') camRecord();
@@ -1222,7 +1242,8 @@ function camAction(k){
 }
 
 // The AI box sits inside the device form: Enter in the question box sends the question, not the form.
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'ai-q'){ e.preventDefault(); aiClick('ai-send'); } });
+// isComposing: Enter that confirms an accent or predictive-keyboard suggestion must not send.
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target && e.target.id === 'ai-q'){ e.preventDefault(); aiClick('ai-send'); } });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'ai-q') ai.draft = e.target.value; });
 
 // ---------------- plan storage ----------------
