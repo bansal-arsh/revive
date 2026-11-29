@@ -399,8 +399,7 @@ details.acc ul{margin:0;padding-left:18px;display:grid;gap:6px}
 @media (max-width:680px){.gear span{display:none}.gear{padding:7px}.dgin{flex-wrap:wrap}.dgin textarea{flex-basis:100%;order:-1}}
 
 /* ===================== TECHNOZEN THEME =====================
-   Calm technology meets nature: a misty sky over still water, bamboo at the edges, ripples,
-   floating water drops, white frosted glass, smooth pebble-like buttons in water-teal and
+   Calm technology meets nature: a plain calm page colour, white frosted glass, smooth pebble-like buttons in water-teal and
    leaf-green, and rounded Zen Maru Gothic headings. It only overrides colours, surfaces and
    type, so removing this block restores the original look. Always light (data-theme on <html>). */
 :root,:root[data-theme="dark"],:root[data-theme="light"]{
@@ -420,7 +419,7 @@ details.acc ul{margin:0;padding-left:18px;display:grid;gap:6px}
   --leaf-border:#55903f;
   color-scheme:light;
 }
-html{background:#eef6f2}
+html{background:#f2f7f5}
 body{background:transparent;color:var(--ink)}
 h1,h2,h3,h4{font-stretch:normal;letter-spacing:0}
 h1{font-weight:700}
@@ -431,42 +430,6 @@ h1,h2{text-shadow:0 1px 0 rgba(255,255,255,.9)}
 .lead{color:#4f6b67}
 a{color:#2b7f7a}
 
-/* misty sky, still water with ripples, bamboo at the edges, floating water drops */
-.aero-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
-  radial-gradient(ellipse 50% 35% at 80% 6%, rgba(255,255,255,.95), transparent 70%),
-  radial-gradient(ellipse 40% 30% at 12% 14%, rgba(255,255,255,.7), transparent 70%),
-  repeating-radial-gradient(ellipse 120% 26% at 50% 86%, rgba(255,255,255,0) 0 22px, rgba(255,255,255,.45) 23px 24px, rgba(255,255,255,0) 25px 46px),
-  linear-gradient(180deg,#e6f3f4 0%,#f4f8f2 40%,#e2efe6 62%,#cfe6e2 78%,#bcdcd8 100%)}
-/* bamboo stalks on the left, swaying a little */
-.aero-bg::before{content:"";position:absolute;left:-40px;top:-4vh;bottom:-4vh;width:120px;opacity:.42;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite;
-  background:
-    repeating-linear-gradient(180deg,transparent 0 118px,rgba(60,110,70,.7) 118px 121px,transparent 121px 124px) 18px 0/14px 100% no-repeat,
-    linear-gradient(90deg,#6f9e5c,#a6cc84 45%,#7aa868) 18px 0/14px 100% no-repeat,
-    repeating-linear-gradient(180deg,transparent 0 88px,rgba(60,110,70,.7) 88px 91px,transparent 91px 94px) 54px 0/10px 100% no-repeat,
-    linear-gradient(90deg,#7dac68,#b5d895 45%,#86b373) 54px 0/10px 100% no-repeat,
-    repeating-linear-gradient(180deg,transparent 0 140px,rgba(60,110,70,.6) 140px 143px,transparent 143px 146px) 84px 0/8px 100% no-repeat,
-    linear-gradient(90deg,#8ab676,#c3e0a6 45%,#95be80) 84px 0/8px 100% no-repeat}
-/* stacked zen stones resting by the water, bottom right */
-.aero-bg::after{content:"";position:absolute;right:5%;bottom:5vh;width:150px;height:130px;opacity:.85;
-  background:
-    radial-gradient(ellipse 38px 18px at 75px 22px, #9aa7a1 0 96%, transparent 100%),
-    radial-gradient(ellipse 52px 22px at 75px 58px, #87958e 0 96%, transparent 100%),
-    radial-gradient(ellipse 66px 26px at 75px 100px, #76847d 0 96%, transparent 100%);
-  filter:drop-shadow(0 10px 12px rgba(40,80,70,.25))}
-@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.8deg)}}
-.bub{position:absolute;border-radius:50%;
-  background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,.4) 16%, rgba(180,225,220,.12) 46%, rgba(120,190,180,.24) 78%, rgba(255,255,255,.75) 97%, transparent 100%);
-  box-shadow:inset -6px -10px 18px rgba(70,150,140,.2), 0 8px 16px rgba(60,130,120,.12);
-  animation:drift 20s ease-in-out infinite}
-.bub:nth-child(1){width:44px;height:44px;left:14%;top:22%}
-.bub:nth-child(2){width:22px;height:22px;left:26%;top:60%;animation-delay:-5s}
-.bub:nth-child(3){width:16px;height:16px;left:48%;top:14%;animation-delay:-10s}
-.bub:nth-child(4){width:60px;height:60px;right:12%;top:34%;animation-delay:-3s}
-.bub:nth-child(5){width:28px;height:28px;right:24%;top:10%;animation-delay:-12s}
-.bub:nth-child(6){width:14px;height:14px;right:34%;top:68%;animation-delay:-7s}
-.bub:nth-child(7){width:20px;height:20px;left:62%;top:78%;animation-delay:-14s}
-.bub:nth-child(8){width:12px;height:12px;left:38%;top:86%;animation-delay:-2s}
-@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-16px)}}
 
 /* nav: a calm water-glass bar */
 body::before{background:#2b6f6b}
@@ -540,8 +503,6 @@ footer{background:linear-gradient(180deg,rgba(52,130,124,.96),rgba(32,96,92,.98)
 .toast a{color:#2b7f7a}
 .camdlg{background:rgba(255,255,255,.95)}
 .revo > summary .aitag{background:var(--leaf)}
-@media (prefers-reduced-motion:reduce){.bub,.aero-bg::before{animation:none}}
-@media (max-width:680px){.aero-bg::before{width:70px;opacity:.3}.aero-bg::after{width:110px;transform:scale(.7);transform-origin:100% 100%}}
 
 .about-more{display:grid;gap:10px;align-content:start}
 .about-more .btn{justify-self:start;margin-top:4px}
@@ -590,7 +551,6 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 <script src="revive-api.js"></script>
 </head>
 <body>
-<div class="aero-bg" aria-hidden="true"><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span></div>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#drawer" aria-label="Revive">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>
