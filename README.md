@@ -129,27 +129,26 @@ To set it up by hand instead, create a **Web Service** with the root directory l
 
 Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the model fails, `503` while no model is set up. Chat accepts plain text only, so `data:` URIs, long base64 strings and extra fields such as `image` are rejected.
 
-## 5. Firebase website
+## 5. Website and accounts (Supabase)
 
 ### Project layout
 
 | Path | What it is |
 |---|---|
 | `public/index.html` | The whole website: four pages (About, My Drawer, Dashboard, Common Fixes) plus the account page. Plain HTML/CSS/JS, no build step |
-| `public/firebase-app.js` | Connects the page to Firebase Auth (accounts), Firestore (drawer + plans) and the `diagnose` function (AI camera) |
-| `public/firebase-config.js` | Your Firebase web config. **Placeholder until you follow SETUP.md** |
-| `functions/index.js` | Cloud Function `diagnose`: checks the user is signed in, limits use to 40 checks per day, builds the prompt and calls Claude with the photos |
-| `firestore.rules` | Security rules: users see only their own drawer; plans open by exact ID only |
-| `firebase.json`, `.firebaserc` | Firebase Hosting / Firestore / Functions / emulator config |
+| `public/supabase-app.js` | Connects the page to Supabase: accounts (Supabase Auth) and each person's drawer and saved plans (Postgres) |
+| `public/supabase-config.js` | Your Supabase project URL and anon key. **Placeholder until you follow SETUP.md** |
+| `public/revive-api.js` | Connects the AI camera to the API in `api/` |
+| `supabase/schema.sql` | Tables, security rules and functions. Run once in the Supabase SQL Editor. People see only their own drawer; plans open by exact ID only |
 | `claude-artifact/revive.html` | The earlier version published as a Claude page (uses Claude's built-in storage and AI, no accounts) |
 | `claude-artifact/falla.html` | The earlier "damage data for producers" concept page |
 | `scripts/serve.ps1` | Tiny local web server used by the Claude preview (`.claude/launch.json`) |
 
 ### Getting started
 
-Read **[SETUP.md](SETUP.md)**. In short: create a Firebase project, turn on Email/Password sign-in and Firestore, paste the web config into `public/firebase-config.js`, set the `ANTHROPIC_API_KEY` secret, then run `firebase deploy`.
+Read **[SETUP.md](SETUP.md)**. In short: create a Supabase project, run `supabase/schema.sql` in its SQL Editor, add your site's address under **Authentication → URL Configuration**, and paste the project URL and anon key into `public/supabase-config.js`. The website is served by the API (see [Deploy to Render](#deploy-to-render)).
 
-Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work; accounts and the AI camera say they aren't set up yet.
+Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work; accounts say they aren't set up yet.
 
 ### Sample data
 
@@ -165,8 +164,10 @@ All sample households (H-01…H-06), 40 devices, 15 destinations and 4 campaign 
 | Duplicate | Sample H-02, D-0011 and D-0012 | Flagged; both kept; confirm or dismiss |
 | Outdated | Small appliance → repair destinations | "Servicio Técnico Ejemplo Electro" shows "may be out of date" |
 | Save failure | Tick "Simulate offline", press Save plan | "Not saved", Retry button, no false success |
-| Account | Create account, add a device, sign in on a second phone | Same drawer on both phones |
-| AI camera | Signed in, add a photo, analyse | Observations, up to 3 questions, then a result you can apply |
+| Account | Create account, open the confirmation email, add a device, sign in on a second phone | Same drawer on both phones |
+| Password reset | Sign in → "Forgot my password", open the email link | Account page asks for a new password; signing in with it works |
+| Shared plan | Signed in, save a plan, copy its ID; sign out, Dashboard → open plan by ID | The plan opens without signing in |
+| AI camera | Add a photo, tick consent, analyse, then ask a follow-up | What it sees, a first answer, your question and its reply |
 
 ## Troubleshooting
 
