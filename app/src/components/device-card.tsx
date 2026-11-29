@@ -38,7 +38,7 @@ import {
   type Wipe,
 } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
-import { commit, redraw, resetForm, S } from '@/lib/store';
+import { commit, markDelivered, redraw, resetForm, S } from '@/lib/store';
 
 const openUrl = (u: string) => Linking.openURL(u).catch(() => {});
 
@@ -302,6 +302,17 @@ export function DeviceCard({ d, flash }: { d: Device; flash: number }) {
 
         {r !== 'needs_info' && <DestFinder d={d} r={r} />}
         {needsWipe(d) && <WipeList d={d} />}
+
+        {/* Moved here from the removed Dashboard tab. */}
+        {d.status !== 'delivered' && r !== 'needs_info' && (
+          <Btn
+            sm
+            onPress={() => {
+              if (markDelivered(d, L)) toast(L('Marcado como entregado: ', 'Marked as delivered: ') + d.id);
+            }}>
+            {L('Marcar entregado', 'Mark delivered')}
+          </Btn>
+        )}
 
         {d.status === 'delivered' && (
           <Alert kind="ok" title={L('Entregado el ', 'Delivered on ') + fmtDate(d.delivered_on)}>

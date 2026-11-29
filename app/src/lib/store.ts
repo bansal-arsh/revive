@@ -9,7 +9,9 @@ import {
   blankWipe,
   findDup,
   iso,
+  needsWipe,
   TODAY,
+  wipeDone,
   type Category,
   type Condition,
   type Device,
@@ -371,6 +373,24 @@ export function addFromChat(spec: DeviceSpec): Device {
   persistMine();
   commit();
   return d;
+}
+
+// "Mark delivered" on a device card. It needs a destination and, for devices that can
+// hold data, a finished wipe checklist; otherwise the card shows why (blockMsg).
+// Returns true once the device is marked.
+export function markDelivered(d: Device, L: (es: string, en: string) => string) {
+  if (needsWipe(d) && !wipeDone(d)) {
+    d.blockMsg = L('No se puede marcar como entregado: primero completa la lista de borrado de datos de este aparato.', "Can't mark as delivered: first complete this device's data-wipe checklist.");
+  } else if (!d.dest) {
+    d.blockMsg = L('Elige un destino antes de marcarlo como entregado.', 'Choose a destination before marking it as delivered.');
+  } else {
+    d.blockMsg = null;
+    d.status = 'delivered';
+    d.delivered_on = iso(TODAY);
+    persistMine();
+  }
+  commit();
+  return d.status === 'delivered';
 }
 
 // Change something, save the drawer and re-render (the website's redraw()).
