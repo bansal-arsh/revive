@@ -5,7 +5,7 @@ api/.env (a key from Google AI Studio). It tries GEMINI_MODEL first and, when
 Google answers that the model is busy or unavailable, each of
 GEMINI_FALLBACK_MODELS in turn.
 
-Without GEMINI_API_KEY, photos go to Qwen2.5-VL and chat goes to DeepSeek V4,
+Without GEMINI_API_KEY, photos go to Qwen2.5-VL and chat goes to GLM-5.3,
 both on SPUR (ai.spuric.com), which has an OpenAI-compatible API. Each SPUR
 model has its own API key: SPUR_VISION_API_KEY and SPUR_CHAT_API_KEY. An
 endpoint whose key is missing answers "model not configured".
@@ -36,7 +36,7 @@ GEMINI_RETRY_CODES = {404, 429, 500, 503, 504}
 
 SPUR_BASE_URL = "https://ai.spuric.com/v1"
 SPUR_VISION_MODEL = "spur-vision"  # Qwen2.5-VL 7B
-SPUR_CHAT_MODEL = "spur-deepseek-v4"
+SPUR_CHAT_MODEL = "spur-glm-5-3"
 
 OBSERVE_PROMPT = """\
 You look at one photo of an electronic device that someone wants to repair, give away or recycle. \
@@ -70,7 +70,7 @@ When you need more information, ask one short question at a time. When you have 
 what is probably wrong, how sure you are, and whether a repair looks worthwhile. Point out safety \
 risks such as swollen batteries.
 
-Reply in plain text, in the language the owner writes in."""
+Reply in plain text without markdown, in the language the owner writes in."""
 
 # Some reasoning models put their thinking in the reply inside <think> tags.
 THINKING = re.compile(r"^\s*<think>.*?</think>\s*", re.DOTALL)
@@ -131,6 +131,8 @@ class SpurModel:
         try:
             response = self.chat_client.chat.completions.create(
                 model=self.chat_model,
+                # GLM-5.3 reasons for 50+ seconds by default; low effort answers in ~15s.
+                reasoning_effort="low",
                 messages=[
                     {"role": "system", "content": CHAT_PROMPT},
                     *(message.model_dump() for message in history),
@@ -185,6 +187,13 @@ class GeminiModel:
         return reply
 
 
+def clean_guess(guess: object) -> object:
+    """Models sometimes write "null" as text instead of a JSON null."""
+    if isinstance(guess, str) and guess.strip().lower() in ("", "null", "none", "unknown", "n/a"):
+        return None
+    return guess
+
+
 def parse_observation(text: str | None) -> Observation:
     """Read the model's JSON reply, allowing for a ```json code fence around it."""
     text = (text or "").strip()
@@ -198,7 +207,7 @@ def parse_observation(text: str | None) -> Observation:
             summary=data.get("summary"),
             observations=data.get("observations"),
             unclear=data.get("unclear") or [],
-            device_guess=data.get("device_guess") or None,
+            device_guess=clean_guess(data.get("device_guess")),
         )
     except (json.JSONDecodeError, ValidationError) as exc:
         raise ModelError("reply doesn't match the observation format") from exc
@@ -209,10 +218,13 @@ def env(name: str, default: str | None = None) -> str | None:
     return os.environ.get(name) or default
 
 
-def spur_client(api_key: str | None) -> OpenAI | None:
+def spur_client(api_key: str | None, timeout: float) -> OpenAI | None:
     if not api_key:
         return None
-    return OpenAI(api_key=api_key, base_url=env("SPUR_BASE_URL", SPUR_BASE_URL), timeout=60)
+    # No automatic retries, so a slow model can't hold a request for several timeouts.
+    return OpenAI(
+        api_key=api_key, base_url=env("SPUR_BASE_URL", SPUR_BASE_URL), timeout=timeout, max_retries=0
+    )
 
 
 def gemini_models() -> list[str]:
@@ -233,8 +245,9 @@ def get_model() -> Model:
         client = genai.Client(api_key=gemini_key, http_options=http)
         return GeminiModel(client, gemini_models())
     return SpurModel(
-        vision_client=spur_client(env("SPUR_VISION_API_KEY")),
-        chat_client=spur_client(env("SPUR_CHAT_API_KEY")),
+        vision_client=spur_client(env("SPUR_VISION_API_KEY"), timeout=60),
+        # Longer for chat: GLM-5.3 can take a minute or more to wake up.
+        chat_client=spur_client(env("SPUR_CHAT_API_KEY"), timeout=120),
         vision_model=env("SPUR_VISION_MODEL", SPUR_VISION_MODEL),
         chat_model=env("SPUR_CHAT_MODEL", SPUR_CHAT_MODEL),
     )
