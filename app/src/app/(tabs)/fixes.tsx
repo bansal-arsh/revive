@@ -5,6 +5,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 
 import { Band, go, Page } from '@/components/page';
 import { Icon } from '@/components/art';
+import { NearbyRepairers } from '@/components/nearby-repairers';
 import { Btn, Card, Chips, Dot, Link, Pill, pillColors, Row, SearchBar, Seg, T } from '@/components/ui';
 import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -123,9 +124,14 @@ export default function Fixes() {
           <T v="eyebrow">{L('Dónde pedir ayuda', 'Where to get help')}</T>
           <T v="h2" style={{ marginTop: 10 }}>{L('Buscar quién repare', 'Find a repairer')}</T>
           <T muted style={{ marginTop: 10 }}>
+            {L('Técnicos de electrónica cerca de ti, según OpenStreetMap.', 'Electronics repairers near you, from OpenStreetMap.')}
+          </T>
+          <NearbyRepairers />
+          <T bold style={{ marginTop: 24 }}>{L('Otros recursos', 'Other resources')}</T>
+          <T v="small" muted style={{ marginTop: 4 }}>
             {L('Solo mostramos recursos de fuentes publicadas. El equipo debe verificar direcciones y servicios antes de un piloto real.', 'We only list resources from published sources. The team must verify addresses and services before a real pilot.')}
           </T>
-          <View style={{ marginTop: 14 }}>
+          <View style={{ marginTop: 8 }}>
             {[
               ['Fundación Chilenter', L('Reacondiciona computadores y los entrega a escuelas y organizaciones (Quinta Normal).', 'Refurbishes computers for schools and social groups (Quinta Normal).'), 'https://www.latercera.com/practico/noticia/como-reciclar-y-desechar-pilas-baterias-y-residuos-electronicos/BBD3YOTCNVBHDBK6MRP6EUI2OM/', 'La Tercera'],
               [L('Reparatón Universidad de Chile', 'Universidad de Chile repair event'), L('Reparación gratuita en eventos ocasionales.', 'Free repair at occasional events.'), 'https://www.paiscircular.cl/economia-circular/reciclaton-y-reparaton-de-aparatos-electricos-y-electronicos-en-la-universidad-de-chile/', 'País Circular'],
