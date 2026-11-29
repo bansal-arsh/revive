@@ -10,7 +10,6 @@ from app.model import (
     ModelError,
     ModelNotConfigured,
     SpurModel,
-    UnconfiguredModel,
     get_model,
     parse_observation,
 )
@@ -29,10 +28,14 @@ class FakeCompletions:
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=self.reply))])
 
 
-def spur(reply, chat_model="deepseek-v4-test"):
+def fake_client(completions):
+    return SimpleNamespace(chat=SimpleNamespace(completions=completions))
+
+
+def spur(reply):
     completions = FakeCompletions(reply)
-    client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
-    return SpurModel(client, vision_model="spur-vision", chat_model=chat_model), completions
+    model = SpurModel(fake_client(completions), fake_client(completions), "spur-vision", "spur-deepseek-v4")
+    return model, completions
 
 
 REPLY = (
@@ -104,7 +107,7 @@ def test_chat_sends_history_with_prompt():
     model, completions = spur("  Probably a worn charging port.  ")
     assert model.chat(HISTORY) == "Probably a worn charging port."
 
-    assert completions.kwargs["model"] == "deepseek-v4-test"
+    assert completions.kwargs["model"] == "spur-deepseek-v4"
     assert completions.kwargs["messages"] == [
         {"role": "system", "content": CHAT_PROMPT},
         {"role": "user", "content": "What the photos show: cracked screen."},
@@ -125,11 +128,29 @@ def test_chat_bad_reply(reply):
         model.chat(HISTORY)
 
 
-def test_chat_without_chat_model():
-    model, completions = spur("Hi", chat_model=None)
+def test_each_model_uses_its_own_client():
+    vision, chat = FakeCompletions(REPLY), FakeCompletions("Hi")
+    model = SpurModel(fake_client(vision), fake_client(chat))
+    model.observe(b"x", "image/jpeg")
+    model.chat(HISTORY)
+    assert vision.kwargs["model"] == "spur-vision"
+    assert chat.kwargs["model"] == "spur-deepseek-v4"
+
+
+def test_observe_without_vision_key():
+    chat = FakeCompletions("Hi")
+    model = SpurModel(None, fake_client(chat))
+    with pytest.raises(ModelNotConfigured):
+        model.observe(b"x", "image/jpeg")
+    assert model.chat(HISTORY) == "Hi"
+
+
+def test_chat_without_chat_key():
+    vision = FakeCompletions(REPLY)
+    model = SpurModel(fake_client(vision), None)
     with pytest.raises(ModelNotConfigured):
         model.chat(HISTORY)
-    assert completions.kwargs is None
+    assert model.observe(b"x", "image/jpeg").summary == "A laptop with a cracked lid."
 
 
 @pytest.fixture
@@ -139,27 +160,32 @@ def fresh_model():
     get_model.cache_clear()
 
 
-def test_get_model_without_key(monkeypatch, fresh_model):
-    monkeypatch.delenv("SPUR_API_KEY", raising=False)
-    assert isinstance(get_model(), UnconfiguredModel)
-
-
-def test_get_model_with_key(monkeypatch, fresh_model):
-    monkeypatch.setenv("SPUR_API_KEY", "test-key")
-    monkeypatch.setenv("SPUR_VISION_MODEL", "spur-gemma4")
-    monkeypatch.setenv("SPUR_CHAT_MODEL", "deepseek-v4-flash")
+def test_get_model_without_keys(monkeypatch, fresh_model):
+    monkeypatch.delenv("SPUR_VISION_API_KEY", raising=False)
+    monkeypatch.setenv("SPUR_CHAT_API_KEY", "")  # blank in .env counts as missing
     model = get_model()
-    assert isinstance(model, SpurModel)
-    assert model.vision_model == "spur-gemma4"
-    assert model.chat_model == "deepseek-v4-flash"
-    assert str(model.client.base_url).rstrip("/") == "https://ai.spuric.com/v1"
-    assert model.client.api_key == "test-key"
+    assert model.vision_client is None
+    assert model.chat_client is None
 
 
-def test_get_model_without_chat_model(monkeypatch, fresh_model):
-    monkeypatch.setenv("SPUR_API_KEY", "test-key")
-    monkeypatch.delenv("SPUR_CHAT_MODEL", raising=False)
+def test_get_model_with_keys(monkeypatch, fresh_model):
+    monkeypatch.setenv("SPUR_VISION_API_KEY", "vision-key")
+    monkeypatch.setenv("SPUR_CHAT_API_KEY", "chat-key")
     monkeypatch.delenv("SPUR_VISION_MODEL", raising=False)
+    monkeypatch.setenv("SPUR_CHAT_MODEL", "")
     model = get_model()
+    assert model.vision_client.api_key == "vision-key"
+    assert model.chat_client.api_key == "chat-key"
+    assert str(model.vision_client.base_url).rstrip("/") == "https://ai.spuric.com/v1"
+    assert str(model.chat_client.base_url).rstrip("/") == "https://ai.spuric.com/v1"
     assert model.vision_model == "spur-vision"
-    assert model.chat_model is None
+    assert model.chat_model == "spur-deepseek-v4"
+
+
+def test_get_model_overrides(monkeypatch, fresh_model):
+    monkeypatch.setenv("SPUR_VISION_API_KEY", "vision-key")
+    monkeypatch.setenv("SPUR_VISION_MODEL", "spur-gemma4")
+    monkeypatch.setenv("SPUR_CHAT_MODEL", "spur-deepseek-v4-pro")
+    model = get_model()
+    assert model.vision_model == "spur-gemma4"
+    assert model.chat_model == "spur-deepseek-v4-pro"

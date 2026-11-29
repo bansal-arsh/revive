@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.main import app
-from app.model import ModelError, UnconfiguredModel, get_model
+from app.model import ModelError, SpurModel, get_model
 from app.schemas import Observation
 from app.validation import MAX_IMAGE_BYTES, decode_image
 
@@ -58,7 +58,7 @@ def model():
 
 @pytest.fixture
 def unconfigured():
-    app.dependency_overrides[get_model] = UnconfiguredModel
+    app.dependency_overrides[get_model] = lambda: SpurModel(None, None)
     yield
     app.dependency_overrides.clear()
 
