@@ -1,4 +1,4 @@
-// My Drawer: the AI chat, your devices and a search with route filters.
+// My Drawer: the Revo AI chat, your devices with a search and route filters, and My impact.
 // "+ Add device" opens the form as its own screen.
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { EmptyDrawerIcon } from '@/components/art';
 import { DeviceCard } from '@/components/device-card';
 import { DiagnoseChat } from '@/components/diagnose-chat';
+import { MyImpact } from '@/components/impact';
 import { go, Page, usePage } from '@/components/page';
 import { Chips, Fab, SearchBar, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
@@ -95,6 +96,11 @@ function DrawerBody() {
           <T muted style={{ textAlign: 'center', paddingVertical: 24 }}>{L('Ningún aparato coincide con la búsqueda.', 'No device matches the search.')}</T>
         )}
       </View>
+      {all.length > 0 && (
+        <View style={{ marginTop: 24 }}>
+          <MyImpact />
+        </View>
+      )}
     </View>
   );
 }
