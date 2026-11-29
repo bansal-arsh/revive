@@ -1,0 +1,51 @@
+# Supabase settings for Revive. `npx supabase config push` sends the [auth]
+# part to the hosted project; `npx supabase db push` applies migrations/.
+# Secrets come from environment variables (env(...)), never from this file.
+# See SETUP.md, "Supabase".
+
+project_id = "revive"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[auth]
+enabled = true
+# Where people land after signing in on the website.
+site_url = "https://revive-santiago.web.app"
+# The website (hosted and local) and the app: "revive://" in a build,
+# "exp://" in Expo Go and localhost:8081 for the app's web version.
+additional_redirect_urls = [
+  "https://revive-santiago.web.app/**",
+  "http://localhost:5000/**",
+  "revive://**",
+  "exp://**",
+  "http://localhost:8081/**",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+minimum_password_length = 8
+
+# Accounts are a username and password. Supabase needs an email, so the app and
+# website use "<username>@users.revive.invalid"; confirmation is off, so no email
+# is ever sent. No Google, Apple or Microsoft sign-in.
+[auth.email]
+enabled = true
+enable_confirmations = false
+double_confirm_changes = false
+secure_password_change = false
