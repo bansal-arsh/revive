@@ -1,9 +1,9 @@
 """The AI model behind the API.
 
-Photos go to a vision model and chat goes to DeepSeek V4 Pro, both on SPUR
-(ai.spuric.com), which has an OpenAI-compatible API. Set SPUR_API_KEY and
-SPUR_CHAT_MODEL in api/.env; without them the endpoints answer
-"model not configured".
+Photos go to Qwen2.5-VL and chat goes to DeepSeek V4, both on SPUR
+(ai.spuric.com), which has an OpenAI-compatible API. Each model has its own
+API key: set SPUR_VISION_API_KEY and SPUR_CHAT_API_KEY in api/.env. An endpoint
+whose key is missing answers "model not configured".
 """
 
 import base64
@@ -20,6 +20,7 @@ from app.schemas import Message, Observation
 
 SPUR_BASE_URL = "https://ai.spuric.com/v1"
 SPUR_VISION_MODEL = "spur-vision"  # Qwen2.5-VL 7B
+SPUR_CHAT_MODEL = "spur-deepseek-v4"
 
 OBSERVE_PROMPT = """\
 You look at one photo of an electronic device that someone wants to repair, give away or recycle. \
@@ -77,24 +78,27 @@ class Model(Protocol):
         ...
 
 
-class UnconfiguredModel:
-    def observe(self, image: bytes, mime_type: str) -> Observation:
-        raise ModelNotConfigured
-
-    def chat(self, history: list[Message]) -> str:
-        raise ModelNotConfigured
-
-
 class SpurModel:
-    def __init__(self, client: OpenAI, vision_model: str, chat_model: str | None):
-        self.client = client
+    """Each client is None when its API key isn't set."""
+
+    def __init__(
+        self,
+        vision_client: OpenAI | None,
+        chat_client: OpenAI | None,
+        vision_model: str = SPUR_VISION_MODEL,
+        chat_model: str = SPUR_CHAT_MODEL,
+    ):
+        self.vision_client = vision_client
+        self.chat_client = chat_client
         self.vision_model = vision_model
         self.chat_model = chat_model
 
     def observe(self, image: bytes, mime_type: str) -> Observation:
+        if not self.vision_client:
+            raise ModelNotConfigured
         url = f"data:{mime_type};base64,{base64.b64encode(image).decode()}"
         try:
-            response = self.client.chat.completions.create(
+            response = self.vision_client.chat.completions.create(
                 model=self.vision_model,
                 messages=[
                     {"role": "system", "content": OBSERVE_PROMPT},
@@ -106,10 +110,10 @@ class SpurModel:
             raise ModelError from exc
 
     def chat(self, history: list[Message]) -> str:
-        if not self.chat_model:
+        if not self.chat_client:
             raise ModelNotConfigured
         try:
-            response = self.client.chat.completions.create(
+            response = self.chat_client.chat.completions.create(
                 model=self.chat_model,
                 messages=[
                     {"role": "system", "content": CHAT_PROMPT},
@@ -143,18 +147,22 @@ def parse_observation(text: str | None) -> Observation:
         raise ModelError("reply doesn't match the observation format") from exc
 
 
+def env(name: str, default: str | None = None) -> str | None:
+    """Read a setting, treating a blank value in .env the same as a missing one."""
+    return os.environ.get(name) or default
+
+
+def spur_client(api_key: str | None) -> OpenAI | None:
+    if not api_key:
+        return None
+    return OpenAI(api_key=api_key, base_url=env("SPUR_BASE_URL", SPUR_BASE_URL), timeout=60)
+
+
 @cache
 def get_model() -> Model:
-    api_key = os.environ.get("SPUR_API_KEY")
-    if not api_key:
-        return UnconfiguredModel()
-    client = OpenAI(
-        api_key=api_key,
-        base_url=os.environ.get("SPUR_BASE_URL", SPUR_BASE_URL),
-        timeout=60,
-    )
     return SpurModel(
-        client,
-        vision_model=os.environ.get("SPUR_VISION_MODEL", SPUR_VISION_MODEL),
-        chat_model=os.environ.get("SPUR_CHAT_MODEL"),
+        vision_client=spur_client(env("SPUR_VISION_API_KEY")),
+        chat_client=spur_client(env("SPUR_CHAT_API_KEY")),
+        vision_model=env("SPUR_VISION_MODEL", SPUR_VISION_MODEL),
+        chat_model=env("SPUR_CHAT_MODEL", SPUR_CHAT_MODEL),
     )
