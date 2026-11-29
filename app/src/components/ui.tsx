@@ -127,7 +127,9 @@ export function Btn({
 }
 
 // ---------------- pills, banners, alerts ----------------
-export type PillKind = Route | 'grey' | 'danger';
+// Route colors, plus three Technozen tones (leaf green, turquoise, deep teal) for
+// scales that aren't routes, like the guides' difficulty on Fixes.
+export type PillKind = Route | 'grey' | 'danger' | 'leaf' | 'teal' | 'deep';
 export function pillColors(c: Palette, kind: PillKind) {
   return {
     repair: { bg: c.repairSoft, fg: c.repair },
@@ -136,6 +138,9 @@ export function pillColors(c: Palette, kind: PillKind) {
     needs_info: { bg: c.warnSoft, fg: c.warn },
     grey: { bg: c.sageSoft, fg: c.muted },
     danger: { bg: c.dangerSoft, fg: c.danger },
+    leaf: { bg: '#E2F1D8EB', fg: '#4A8A3A' },
+    teal: { bg: '#D4EDE9EB', fg: c.forest },
+    deep: { bg: '#D2E3E1EB', fg: '#1F5F5B' },
   }[kind];
 }
 

@@ -138,8 +138,9 @@ export const S = {
   form: null as unknown as FormDraft,
   ai: blankAi(),
   diag: blankDiag(),
-  // Share anonymous fault reports: null until the person answers (lib/reports.ts).
-  shareIssues: null as 'yes' | 'no' | null,
+  // Share anonymous fault reports: on by default; 'no' once the person turns it off
+  // (in the chat or Settings > Privacy; lib/reports.ts keeps the choice).
+  shareIssues: 'yes' as 'yes' | 'no',
   authBusy: false,
   syncError: false,
   user: null as User | null,
