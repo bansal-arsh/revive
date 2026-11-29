@@ -62,24 +62,24 @@ Scan the QR code with Expo Go (Android) or the camera (iPhone). On iPhone, sign 
 
 Press `Ctrl+C` to stop, then run `cd ..`.
 
-## 4. Set up the server
+## 4. Set up the API
 
 From the `revive` folder (the `apt` lines are for Ubuntu):
 
 ```bash
 sudo apt update
 sudo apt install python3-venv
-cd server
+cd api
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The `pip install` line installs all the server packages listed in `requirements.txt`. Make sure it finishes without errors. To check what is installed, run `pip list`.
+The `pip install` line installs all the API packages listed in `requirements.txt`. Make sure it finishes without errors. To check what is installed, run `pip list`.
 
 Run the `source` line again in each new terminal. Never commit `.env` or `.venv`.
 
-To run the API locally (from the `server` folder, with the venv active):
+To run the API locally (from the `api` folder, with the venv active):
 
 ```bash
 uvicorn app.main:app --reload
@@ -92,13 +92,28 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-On Render, set the root directory to `server`, the build command to `pip install -r requirements.txt` and the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+The AI camera uses models hosted on SPUR: Qwen2.5-VL (`spur-vision`) for `/api/observe` and DeepSeek V4 Pro for `/api/chat`. Copy the settings template (from the `api` folder):
+
+```bash
+cp .env.example .env
+```
+
+Then put your SPUR API key and the DeepSeek V4 Pro model ID in `api/.env`:
+
+```bash
+SPUR_API_KEY=your-key-here
+SPUR_CHAT_MODEL=deepseek-v4-pro-model-id
+```
+
+To find the exact model IDs, run `curl -s https://ai.spuric.com/v1/models -H "Authorization: Bearer <your key>"`. Until the key is set, both endpoints answer `503 model not configured`; without `SPUR_CHAT_MODEL`, only `/api/chat` does. To try another SPUR vision model, set `SPUR_VISION_MODEL` (for example `spur-gemma4`).
+
+On Render, set the root directory to `api`, the build command to `pip install -r requirements.txt` and the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Add `SPUR_API_KEY` and `SPUR_CHAT_MODEL` under **Environment**.
 
 ### API
 
 | Endpoint | Request | Response |
 |---|---|---|
-| `POST /api/observe` | `{ "image": "<base64>", "mime_type": "image/jpeg" \| "image/png" \| "image/webp" }`, up to 5 MB | `{ "summary", "observations": [...], "device_guess" }` |
+| `POST /api/observe` | `{ "image": "<base64>", "mime_type": "image/jpeg" \| "image/png" \| "image/webp" }`, up to 5 MB. Photos larger than 4032 × 2268 are shrunk to fit before they reach the model | `{ "summary", "observations": [...], "unclear": [...], "device_guess" }` |
 | `POST /api/chat` | `{ "history": [{ "role": "user" \| "assistant", "content": "..." }], "question": "..." }` | `{ "history": [...] }` with the question and reply added |
 | `GET /health` | | `{ "status": "ok" }` |
 

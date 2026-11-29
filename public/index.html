@@ -905,7 +905,7 @@ function savedMsg(p){
 
 // ---------------- AI photo / video check ----------------
 const REPAIRABLE = {likely:['Probablemente reparable','Likely repairable'], maybe:['Quizás reparable','Maybe repairable'], unlikely:['Difícil de reparar','Unlikely to be repairable'], unknown:['Reparabilidad incierta','Repairability unclear']};
-// The AI camera talks to the Revive API (server/ in the repo) through revive-api.js:
+// The AI camera talks to the Revive API (api/ in the repo) through revive-api.js:
 // each photo goes to /api/observe, then the conversation runs on /api/chat.
 // history[0] is always the hidden opening question built from the form and the photos.
 const API = window.reviveApi || {base:''};

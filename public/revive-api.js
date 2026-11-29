@@ -1,4 +1,4 @@
-// Revive <-> Revive API (the FastAPI server in server/).
+// Revive <-> Revive API (the FastAPI server in api/).
 // Exposes window.reviveApi, which the AI camera in index.html uses:
 //   observe(blob)            -> POST /api/observe, one photo per call
 //   chat(history, question)  -> POST /api/chat, returns the updated history
@@ -6,7 +6,7 @@
   "use strict";
 
   // Where the API runs once deployed, e.g. "https://revive-api.onrender.com".
-  // Leave empty until server/ is deployed; the AI camera then says it isn't connected.
+  // Leave empty until api/ is deployed; the AI camera then says it isn't connected.
   const PRODUCTION_API = "";
   // `uvicorn app.main:app --reload` serves the API here (see README, step 4).
   const LOCAL_API = "http://localhost:8000";

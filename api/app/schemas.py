@@ -22,6 +22,9 @@ class ObserveRequest(StrictModel):
 class Observation(StrictModel):
     summary: str
     observations: list[str]
+    unclear: list[str] = Field(
+        default_factory=list, description="Things the model couldn't make out in the photo"
+    )
     device_guess: str | None = Field(
         default=None, description="Best guess at what the device is, if the model can tell"
     )
