@@ -1,4 +1,4 @@
-// The bottom tab bar: the website's five pages as app tabs.
+// The bottom tab bar: the website's five pages as app tabs, plus Chat (app only).
 import { Tabs } from 'expo-router';
 import { Text, View } from 'react-native';
 
@@ -48,6 +48,7 @@ export default function TabLayout() {
         options={{ title: L('Acerca de', 'About'), headerTitle: () => <Brand />, tabBarIcon: icon('home') }}
       />
       <Tabs.Screen name="drawer" options={{ title: L('Mi cajón', 'My Drawer'), tabBarIcon: icon('drawer') }} />
+      <Tabs.Screen name="chat" options={{ title: L('Diagnosticar con IA', 'Diagnose with AI'), tabBarLabel: 'Chat', tabBarIcon: icon('chat') }} />
       <Tabs.Screen name="dashboard" options={{ title: L('Mi panel', 'Dashboard'), tabBarIcon: icon('chart') }} />
       <Tabs.Screen
         name="fixes"

@@ -65,6 +65,44 @@ export const blankAi = (): AiState => ({
   maxCount: 5,
 });
 
+// ---------------- Chat tab (lib/diagnose.ts) ----------------
+export type Turn =
+  | { role: 'user'; text: string; images: string[]; obs: Observation | null }
+  | { role: 'assistant'; text: string };
+
+export type DiagState = {
+  type: DeviceType | null;
+  turns: Turn[];
+  history: ChatMessage[];
+  // Photos waiting to go with the next message.
+  pending: Media[];
+  draft: string;
+  consent: boolean;
+  // Sticky once anything points to a swollen, hot, smoking or wet device.
+  unsafe: boolean;
+  busy: boolean;
+  status: string;
+  err: string;
+  ctl: AbortController | null;
+};
+
+// Images per message. A video becomes up to 4 stills.
+export const MAX_PENDING = 4;
+
+export const blankDiag = (): DiagState => ({
+  type: null,
+  turns: [],
+  history: [],
+  pending: [],
+  draft: '',
+  consent: false,
+  unsafe: false,
+  busy: false,
+  status: '',
+  err: '',
+  ctl: null,
+});
+
 export type Rvr = Record<string, 'yes' | 'no' | 'unk'>;
 
 export const S = {
@@ -82,6 +120,7 @@ export const S = {
   rvr: {} as Rvr,
   form: null as unknown as FormDraft,
   ai: blankAi(),
+  diag: blankDiag(),
   authBusy: false,
   syncError: false,
   user: null as { uid: string; email: string | null } | null,

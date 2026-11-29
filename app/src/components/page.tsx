@@ -8,7 +8,7 @@ import { Fonts, Gutter, MaxWidth, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLang, type Lang } from '@/lib/i18n';
 
-export type Tab = '/' | '/drawer' | '/dashboard' | '/fixes' | '/account';
+export type Tab = '/' | '/drawer' | '/chat' | '/dashboard' | '/fixes' | '/account';
 
 // Cast: the generated route types only refresh when the dev server runs.
 export const go = (path: Tab | '/device', params?: Record<string, string>) => router.navigate({ pathname: path as never, params });

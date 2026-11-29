@@ -10,8 +10,8 @@ import { ActionSheet, toast } from '@/components/sheet';
 import { AiTag, Alert, AlertText, Btn, Checkbox, Field, Input, Link, Row, Skeleton, T } from '@/components/ui';
 import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addMedia, aiAnalyze, aiApply, aiAsk, aiRemove, aiReset, aiSeedQuestion, aiStop, lastReply, limitMsg } from '@/lib/ai';
-import { API_BASE } from '@/lib/api';
+import { addCameraShot, addMedia, aiAnalyze, aiApply, aiAsk, aiRemove, aiReset, aiSeedQuestion, aiStop, lastReply, limitMsg } from '@/lib/ai';
+import { API_BASE, type Observation } from '@/lib/api';
 import { useLang } from '@/lib/i18n';
 import { commit, useStore } from '@/lib/store';
 
@@ -24,13 +24,7 @@ export function AiBox() {
   const [sheet, setSheet] = useState(false);
 
   if (!API_BASE) {
-    return (
-      <View style={[styles.panel, { backgroundColor: c.sageSoft }]}>
-        <T v="small" muted>
-          {L('La revisión con IA todavía no está conectada a un servidor. Puedes seguir llenando el formulario sin ella.', "The AI check isn't connected to a server yet. You can keep filling in the form without it.")}
-        </T>
-      </View>
-    );
+    return <AiBoxNote extra={L(' Puedes seguir llenando el formulario sin ella.', ' You can keep filling in the form without it.')} />;
   }
 
   const openCamera = () => {
@@ -148,32 +142,7 @@ export function AiBox() {
         </>
       )}
 
-      {o &&
-        bubble(
-          <>
-            <Row>
-              <AiTag />
-              <T v="small" bold>{L('Esto es lo que veo', 'Here is what I can see')}</T>
-            </Row>
-            {!!o.device_guess && (
-              <T v="small">
-                <T v="small" bold>{L('Parece ser: ', 'Looks like: ')}</T>
-                {o.device_guess}
-              </T>
-            )}
-            {!!o.summary && <T style={{ fontSize: 14.4, lineHeight: 22 }}>{o.summary}</T>}
-            {o.observations.length > 0 && (
-              <View style={{ gap: 4 }}>
-                {o.observations.map((x, i) => (
-                  <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-                    <T style={{ fontSize: 14.4 }}>•</T>
-                    <T style={{ flex: 1, fontSize: 14.4, lineHeight: 22 }}>{x}</T>
-                  </View>
-                ))}
-              </View>
-            )}
-          </>,
-        )}
+      {o && bubble(<ObsView o={o} />)}
 
       {/* history[0] is the opening question built by aiSeedQuestion(); the person never typed it. */}
       {o &&
@@ -271,8 +240,62 @@ export function AiBox() {
         </T>
       )}
 
-      <CameraModal visible={camOpen} onClose={() => setCamOpen(false)} />
+      <CameraModal
+        visible={camOpen}
+        onClose={() => setCamOpen(false)}
+        target={{ count: () => S.ai.media.length, max: ai.maxCount, onShot: addCameraShot }}
+      />
     </View>
+  );
+}
+
+// Shown while EXPO_PUBLIC_API_URL isn't set. Also used by the Chat tab.
+export function AiBoxNote({ extra = '' }: { extra?: string }) {
+  const c = useTheme();
+  const { L } = useLang();
+  return (
+    <View style={[styles.panel, { backgroundColor: c.sageSoft }]}>
+      <T v="small" muted>
+        {L('La revisión con IA todavía no está conectada a un servidor.', "The AI check isn't connected to a server yet.") + extra}
+      </T>
+    </View>
+  );
+}
+
+// What /api/observe saw in the photos. Also shown in the Chat tab.
+export function ObsView({ o }: { o: Observation }) {
+  const { L } = useLang();
+  const list = (items: string[]) => (
+    <View style={{ gap: 4 }}>
+      {items.map((x, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
+          <T style={{ fontSize: 14.4 }}>•</T>
+          <T style={{ flex: 1, fontSize: 14.4, lineHeight: 22 }}>{x}</T>
+        </View>
+      ))}
+    </View>
+  );
+  return (
+    <>
+      <Row>
+        <AiTag />
+        <T v="small" bold>{L('Esto es lo que veo', 'Here is what I can see')}</T>
+      </Row>
+      {!!o.device_guess && (
+        <T v="small">
+          <T v="small" bold>{L('Parece ser: ', 'Looks like: ')}</T>
+          {o.device_guess}
+        </T>
+      )}
+      {!!o.summary && <T style={{ fontSize: 14.4, lineHeight: 22 }}>{o.summary}</T>}
+      {o.observations.length > 0 && list(o.observations)}
+      {o.unclear.length > 0 && (
+        <>
+          <T v="small" bold>{L('No alcanzo a ver bien', "What I can't make out")}</T>
+          {list(o.unclear)}
+        </>
+      )}
+    </>
   );
 }
 

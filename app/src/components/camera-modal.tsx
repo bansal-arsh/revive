@@ -1,5 +1,6 @@
 // The live camera dialog from the website ("Take photo or video"). "Record video"
 // keeps a still every 1.5 s, like an uploaded video: no recording file, no audio.
+// Used by the device form's AI check and by the Chat tab; each passes where shots go.
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, StyleSheet, Text, View } from 'react-native';
@@ -8,15 +9,23 @@ import { CamIcon } from '@/components/art';
 import { Btn, Row, T } from '@/components/ui';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addCameraShot } from '@/lib/ai';
 import { useLang } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 
-export function CameraModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export type CameraTarget = {
+  // Images already added; read on every shot so "Record video" stops at the limit.
+  count: () => number;
+  max: number;
+  // Adds one photo; resolves false if it couldn't be used.
+  onShot: (uri: string, kind: 'photo' | 'frame') => Promise<boolean>;
+};
+
+export function CameraModal({ visible, onClose, target }: { visible: boolean; onClose: () => void; target: CameraTarget }) {
   const c = useTheme();
   const { L } = useLang();
-  const S = useStore();
-  const ai = S.ai;
+  useStore();
+  const count = target.count();
+  const max = target.max;
   const [perm, requestPerm] = useCameraPermissions();
   const cam = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
@@ -25,7 +34,7 @@ export function CameraModal({ visible, onClose }: { visible: boolean; onClose: (
   const recRef = useRef<{ room: number; taken: number; tries: number; timer: ReturnType<typeof setTimeout> | null } | null>(null);
   const [failed, setFailed] = useState('');
 
-  const full = ai.media.length >= ai.maxCount;
+  const full = count >= max;
 
   useEffect(() => {
     if (visible && perm && !perm.granted && perm.canAskAgain) requestPerm();
@@ -52,14 +61,14 @@ export function CameraModal({ visible, onClose }: { visible: boolean; onClose: (
   }
 
   async function snap(kind: 'photo' | 'frame') {
-    if (ai.media.length >= ai.maxCount) return false;
+    if (target.count() >= target.max) return false;
     const uri = await grab();
     if (!uri) return false;
-    return addCameraShot(uri, kind);
+    return target.onShot(uri, kind);
   }
 
   function record() {
-    const room = Math.min(4, ai.maxCount - ai.media.length);
+    const room = Math.min(4, target.max - target.count());
     if (room <= 0 || !ready) return;
     recRef.current = { room, taken: 0, tries: 0, timer: null };
     setRec({ room, taken: 0 });
@@ -69,7 +78,7 @@ export function CameraModal({ visible, onClose }: { visible: boolean; onClose: (
       if ((await snap('frame')) && recRef.current) r.taken++;
       if (!recRef.current) return;
       if (++r.tries > room + 6) return stopRec(); // the camera stopped giving frames
-      if (r.taken >= r.room || S.ai.media.length >= S.ai.maxCount) return stopRec();
+      if (r.taken >= r.room || target.count() >= target.max) return stopRec();
       setRec({ room: r.room, taken: r.taken });
       r.timer = setTimeout(tick, 1500);
     };
@@ -92,9 +101,9 @@ export function CameraModal({ visible, onClose }: { visible: boolean; onClose: (
         );
   else if (failed) msg = failed;
   else if (!ready) msg = L('Abriendo la cámara…', 'Opening the camera…');
-  else if (full) msg = L('Llegaste al máximo de ' + ai.maxCount + ' imágenes.', 'You reached the limit of ' + ai.maxCount + ' images.');
+  else if (full) msg = L('Llegaste al máximo de ' + max + ' imágenes.', 'You reached the limit of ' + max + ' images.');
   else if (rec) msg = L('Mueve la cámara despacio alrededor del aparato y de la falla. Guardamos una imagen cada 1,5 s, sin audio.', 'Move slowly around the device and the fault. We keep a still every 1.5 s, no audio.');
-  else msg = L(ai.media.length + ' de ' + ai.maxCount + ' imágenes. Enfoca el aparato y la falla.', ai.media.length + ' of ' + ai.maxCount + ' images. Point the camera at the device and the fault.');
+  else msg = L(count + ' de ' + max + ' imágenes. Enfoca el aparato y la falla.', count + ' of ' + max + ' images. Point the camera at the device and the fault.');
 
   const blocked = !!perm && !perm.granted && !perm.canAskAgain;
 
@@ -169,7 +178,7 @@ export function CameraModal({ visible, onClose }: { visible: boolean; onClose: (
                   {L('Cambiar cámara', 'Switch camera')}
                 </Btn>
                 <Btn sm kind={full ? 'forest' : 'ghost'} onPress={close}>
-                  {ai.media.length ? L('Listo', 'Done') : L('Cerrar', 'Close')}
+                  {count ? L('Listo', 'Done') : L('Cerrar', 'Close')}
                 </Btn>
               </>
             )}

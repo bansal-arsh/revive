@@ -1,4 +1,4 @@
-// Revive <-> Revive API (the FastAPI server in server/). Port of the website's
+// Revive <-> Revive API (the FastAPI server in api/). Port of the website's
 // public/revive-api.js, with the same calls and error codes:
 //   observe(image)           -> POST /api/observe, one photo per call
 //   chat(history, question)  -> POST /api/chat, returns the updated history
@@ -19,7 +19,8 @@ export class ApiError extends Error {
 }
 
 export type ChatMessage = { role: 'user' | 'assistant'; content: string };
-export type Observation = { summary: string; observations: string[]; device_guess: string | null };
+// `unclear`: what the model couldn't make out in the photo (too blurry, out of frame...).
+export type Observation = { summary: string; observations: string[]; unclear: string[]; device_guess: string | null };
 
 async function post(path: string, data: unknown, signal?: AbortSignal) {
   if (!API_BASE) throw new ApiError('not_configured');
@@ -55,9 +56,11 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export async function observe(image: { base64: string; mimeType: string }, signal?: AbortSignal): Promise<Observation> {
   const mime = IMAGE_TYPES.includes(image.mimeType) ? image.mimeType : 'image/jpeg';
   const b = await post('/api/observe', { image: image.base64, mime_type: mime }, signal);
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((o): o is string => typeof o === 'string') : []);
   return {
     summary: typeof b.summary === 'string' ? b.summary : '',
-    observations: Array.isArray(b.observations) ? b.observations.filter((o): o is string => typeof o === 'string') : [],
+    observations: strings(b.observations),
+    unclear: strings(b.unclear),
     device_guess: typeof b.device_guess === 'string' && b.device_guess ? b.device_guess : null,
   };
 }

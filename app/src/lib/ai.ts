@@ -21,9 +21,7 @@ export function aiSeedQuestion(L: Translate) {
       L('Edad: ', 'Age: ') + (f.age.trim() ? f.age.trim() + L(' años', ' years') : unk) + '. ' +
       L('Estado según el dueño: ', 'Condition reported by the owner: ') + L(CONDS[f.condition][0], CONDS[f.condition][1]) + '.',
     f.cause.trim() ? L('Notas del dueño: ', 'Owner notes: ') + f.cause.trim() : '',
-    L('Lo que se ve en las fotos: ', 'What the photos show: ') +
-      [o.summary].concat(o.observations).filter(Boolean).join('; ') +
-      (o.device_guess ? ' (' + L('parece ser ', 'looks like ') + o.device_guess + ')' : ''),
+    L('Lo que se ve en las fotos: ', 'What the photos show: ') + obsText(o, L),
     L(
       '¿Qué es lo más probable que tenga? ¿Conviene repararlo, regalarlo o reciclarlo? Avisa si hay algún riesgo de seguridad, como una batería hinchada. No des instrucciones para abrir baterías ni aparatos conectados a la corriente. Responde en español, en pocas frases.',
       'What is most likely wrong with it? Is it better to repair, give it away or recycle it? Warn about any safety risk, such as a swollen battery. Do not give instructions for opening batteries or mains-powered devices. Answer in English, in a few sentences.',
@@ -34,24 +32,37 @@ export function aiSeedQuestion(L: Translate) {
 }
 
 // /api/observe takes one image per call; combine the answers for all photos.
-function mergeObs(list: Observation[]): Observation {
-  const seen = new Set<string>();
-  const add = (out: string[], s: string) => {
-    const t = String(s || '').trim();
-    const k = t.toLowerCase();
-    if (t && !seen.has(k)) {
-      seen.add(k);
-      out.push(t);
+// Also used by the Chat tab (lib/diagnose.ts).
+export function mergeObs(list: Observation[]): Observation {
+  // Each list drops repeats, ignoring case.
+  const unique = (items: string[], max: number) => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const s of items) {
+      const t = String(s || '').trim();
+      if (t && !seen.has(t.toLowerCase())) {
+        seen.add(t.toLowerCase());
+        out.push(t);
+      }
     }
-    return out;
+    return out.slice(0, max);
   };
-  const summaries = list.reduce((out, r) => add(out, r.summary), [] as string[]);
-  const observations = list.reduce((out, r) => r.observations.reduce(add, out), [] as string[]);
   return {
-    summary: summaries.join(' '),
-    observations: observations.slice(0, 12),
-    device_guess: (list.find((r) => r.device_guess) || ({} as Observation)).device_guess || null,
+    summary: unique(list.map((r) => r.summary), 99).join(' '),
+    observations: unique(list.flatMap((r) => r.observations), 12),
+    unclear: unique(list.flatMap((r) => r.unclear), 6),
+    device_guess: list.find((r) => r.device_guess)?.device_guess || null,
   };
+}
+
+// The photo descriptions as plain text for /api/chat, including what the model couldn't see,
+// so the chat model doesn't assume it. Also used by the Chat tab.
+export function obsText(o: Observation, L: Translate) {
+  return (
+    [o.summary].concat(o.observations).filter(Boolean).join('; ') +
+    (o.device_guess ? ' (' + L('parece ser ', 'looks like ') + o.device_guess + ')' : '') +
+    (o.unclear.length ? '. ' + L('No se distingue bien en las fotos: ', 'Not clear from the photos: ') + o.unclear.join('; ') : '')
+  );
 }
 
 export function lastReply() {
@@ -60,7 +71,7 @@ export function lastReply() {
 }
 
 // Errors from lib/api.ts: {code, status, message}. `message` is the API's own (English) error text.
-function aiErr(e: unknown, imageStep: boolean, L: Translate) {
+export function aiErr(e: unknown, imageStep: boolean, L: Translate) {
   const err = e instanceof ApiError ? e : null;
   const c = err?.code;
   const s = err?.status;
