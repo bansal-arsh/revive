@@ -50,7 +50,7 @@ export function DeviceForm({ startStep = 1, onDone }: { startStep?: number; onDo
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.screen }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.top, { borderBottomColor: c.line, backgroundColor: c.surface }]}>
         <ProgressBar step={step} total={4} label={L('Paso ' + step + ' de 4', 'Step ' + step + ' of 4') + ' · ' + titles[step - 1]} />
       </View>

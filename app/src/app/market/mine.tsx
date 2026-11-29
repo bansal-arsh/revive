@@ -27,7 +27,7 @@ export default function Mine() {
 
   if (!uid)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter, paddingTop: 20 }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter, paddingTop: 20 }}>
         <Stack.Screen options={{ title: L('Mis publicaciones', 'My listings') }} />
         <SignInPrompt why={L('Inicia sesión para ver tus publicaciones.', 'Sign in to see your listings.')} />
       </View>
@@ -36,7 +36,7 @@ export default function Mine() {
   const tile = (Math.min(width, MaxWidth) - Gutter * 2 - 12) / 2;
   return (
     <FlatList
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.screen }}
       contentContainerStyle={{ padding: Gutter, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }}
       data={list || []}
       keyExtractor={(l) => l.id}

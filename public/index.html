@@ -849,7 +849,7 @@ function renderAbout(){
     '<div class="hero-art">' + heroArt() + '</div>' +
   '</section>' +
 
-  '<section class="band aicam" id="ai-camera"><div><p class="eyebrow"><span class="aitag">IA</span> Revo IA</p>' +
+  '<section class="band aicam" id="ai-camera"><div><p class="eyebrow"><span class="aitag">' + esc(L('IA','AI')) + '</span> ' + esc(L('Revo IA','Revo AI')) + '</p>' +
     '<h2 style="margin-top:10px">' + esc(L('¿No sabes qué tiene? Pregúntale a Revo IA.','Not sure what\'s wrong with it? Ask Revo AI.')) + '</h2>' +
     '<p class="lead" style="margin-top:14px">' + esc(L('Cuéntale qué pasa o muéstrale fotos o un video corto. Te hace algunas preguntas y te explica las causas probables, cada una con una revisión segura, y si conviene repararlo, regalarlo o reciclarlo.','Tell it what is happening, or show it photos or a short video. It asks a few questions and explains the likely causes, each with a safe check, and whether to repair, give away or recycle it.')) + '</p>' +
     '<ol class="aisteps">' + [
@@ -918,7 +918,7 @@ function renderAbout(){
     '<div class="sdg">' +
       '<span class="code primary">12.5</span><p>' + esc(L('Reducir la generación de residuos mediante prevención, reducción, reciclaje y reutilización.','Reduce waste through prevention, reduction, recycling and reuse.')) + ' <a href="https://sdgs.un.org/goals/goal12">ONU</a></p>' +
     '</div>' +
-    '<p class="small muted" style="margin-top:18px">' + esc(L('Contacto: [EQUIPO — agregar] · Proyecto para un evento sobre los ODS','Contact: [TEAM — add] · Project for an SDG event')) + '</p></div></section>' +
+    '<p class="small muted" style="margin-top:18px">' + esc(L('Prototipo para K-Dub Hacks 2026, un evento sobre los ODS','Prototype for K-Dub Hacks 2026, an SDG event')) + '</p></div></section>' +
 
   '<section class="band" id="sources"><h2 style="font-size:1.4rem">' + esc(L('Fuentes','Sources')) + '</h2>' +
     '<ul class="sources small" style="margin-top:14px;padding-left:18px">' + SOURCES.map(([u, t]) => src(u, t)).join('') + '</ul></section>';
@@ -1511,10 +1511,9 @@ function renderDiag(){
                  : '<button type="button" class="btn sm" data-act="dg-add" data-i="' + i + '">' + esc(L('Agregar a Mi cajón','Add to My Drawer')) + '</button>') + '</div>';
       }).join('') + '</div>';
       if (t.report){
-        if (t.reportSent) h += '<p class="small muted">' + esc(L('Compartiste este caso de forma anónima.','You shared this case anonymously.')) + '</p>';
-        else if (shareIssues === null) h += '<div class="dgshare"><b class="small">' + esc(L('¿Compartir este caso de forma anónima?','Share this case anonymously?')) + '</b><p class="small muted">' +
-          esc(L('Revive guarda reportes anónimos de fallas (el aparato, los síntomas y las causas probables) y puede compartirlos o venderlos a fabricantes para que vean dónde fallan sus productos. Nunca incluye tu cuenta, tu comuna, tus fotos ni lo que escribiste. Puedes cambiarlo en Ajustes.','Revive keeps anonymous fault reports (the device, its symptoms and likely causes) and may share or sell them to manufacturers so they can see where their products break. They never include your account, comuna, photos or what you typed. You can change this in Settings.')) +
-          '</p><div class="aibtns"><button type="button" class="btn sm" data-act="dg-share" data-i="' + i + '">' + esc(L('Compartir','Share')) + '</button><button type="button" class="btn ghost sm" data-act="dg-noshare">' + esc(L('No compartir','Don\'t share')) + '</button></div></div>';
+        // Sharing is on by default: say so under the shared report, with a way to stop.
+        if (t.reportSent) h += '<p class="small muted">' + esc(L('Compartido de forma anónima como reporte de falla','Shared anonymously as a fault report')) +
+          (shareIssues === 'yes' ? ' · <button type="button" class="linkbtn" data-act="dg-noshare">' + esc(L('Dejar de compartir','Stop sharing')) + '</button>' : '') + '</p>';
       }
     }
   });
@@ -2010,25 +2009,48 @@ const SOURCES = [
 ];
 function generalSettings(){
   const li = t => '<li>' + esc(t) + '</li>';
+  // A small heading inside the Privacy section.
+  const h = (es, en) => '<p class="small" style="margin:12px 0 4px"><b>' + esc(en === undefined ? es : L(es, en)) + '</b></p>';
   return '<p class="eyebrow" style="margin-top:36px">' + esc(L('General','General')) + '</p>' +
     '<div class="card setrow" style="margin-top:12px"><span>' + esc(L('Idioma','Language')) + '</span><div class="seg" role="group" aria-label="' + esc(L('Idioma','Language')) + '">' +
       '<button type="button" data-act="set-lang" data-v="es" aria-pressed="' + (lang === 'es') + '">Español</button><button type="button" data-act="set-lang" data-v="en" aria-pressed="' + (lang === 'en') + '">English</button></div></div>' +
-    '<details class="card acc" style="margin-top:12px"><summary>' + esc(L('Privacidad','Privacy')) + '</summary><ul class="small">' +
-      li(L('Solo pedimos la comuna.','We only ask for your comuna.')) +
-      li(L('Fotos y videos: solo se envían a Revo IA para la revisión y no se guardan.','Photos and videos: only sent to Revo AI for the check, never saved.')) +
-      li(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) +
-      li(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) +
-      li(L('Reportes anónimos de fallas (solo si aceptas): el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.','Anonymous fault reports (only if you agree): the device type, brand, model, age and condition, and Revo AI\'s summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.')) +
-      '</ul><label class="consent" style="margin-top:10px"><input type="checkbox" id="set-share"' + (shareIssues === 'yes' ? ' checked' : '') + '><span>' + esc(L('Compartir reportes anónimos de fallas','Share anonymous fault reports')) + '</span></label></details>' +
+    '<details class="card acc" style="margin-top:12px"><summary>' + esc(L('Privacidad','Privacy')) + '</summary>' +
+      h(L('Lo que Revive guarda','What Revive collects')) + '<ul class="small">' +
+      li(L('Tu comuna y los aparatos que agregas a Mi cajón: tipo, marca, modelo, edad, estado y tus notas.','Your comuna and the devices you add to My Drawer: type, brand, model, age, condition and your notes.')) +
+      li(L('La cuenta es opcional: solo un nombre de usuario y una contraseña. No pedimos correo ni teléfono, así que una contraseña perdida no se puede recuperar. En el mercado también eliges si eres un hogar o un revendedor.','An account is optional: just a username and a password. We don\'t ask for an email or phone number, so a lost password can\'t be recovered. For the marketplace you also choose whether you\'re a household or a reseller.')) + '</ul>' +
+      h('Revo IA','Revo AI') + '<ul class="small">' +
+      li(L('Las fotos, las imágenes de video y lo que le escribes a Revo IA van al servidor de Revive, que las pasa a un modelo de IA (Google Gemini, o SPUR como respaldo) para la revisión. Revive no las guarda; el proveedor de IA las trata según sus propios términos.','Photos, video stills and what you type to Revo AI go to Revive\'s server, which passes them to an AI model (Google Gemini, or SPUR as a backup) for the check. Revive doesn\'t keep them; the AI provider handles them under its own terms.')) +
+      li(L('Los videos nunca se suben: la página toma algunas imágenes fijas, sin audio. Al guardar un aparato, se guarda con él el resumen de Revo IA.','Videos are never uploaded: the page takes a few still frames, without audio. When you save a device, Revo AI\'s summary is saved with it.')) + '</ul>' +
+      h(L('Tu cuenta y este navegador','Your account and this browser')) + '<ul class="small">' +
+      li(L('Con sesión iniciada, tu cajón, planes, publicaciones, mensajes y proyectos se guardan en Supabase, para verlos en cualquier dispositivo. Sin sesión, tu cajón queda solo en este navegador.','Signed in, your drawer, plans, listings, messages and projects are stored with Supabase, so you see them on any device. Signed out, your drawer stays only in this browser.')) +
+      li(L('Este navegador también guarda tu idioma, tu respuesta sobre los reportes de fallas y una copia de tus planes.','This browser also keeps your language, your answer about fault reports and a copy of your plans.')) +
+      li(L('Planes guardados: cualquiera que tenga el ID de un plan puede abrirlo, así que compártelo con cuidado. "Borrar mi plan" lo elimina del servidor.','Saved plans: anyone who has a plan\'s ID can open it, so share the ID with care. "Delete my plan" removes it from the server.')) + '</ul>' +
+      h(L('Lo que otros ven','What other people see')) + '<ul class="small">' +
+      li(L('En el Mercado y la Comunidad son públicos tu nombre, tu nombre de usuario, tu comuna, si eres hogar o revendedor, tus publicaciones y sus fotos, y tus proyectos, comentarios y me gusta.','On the Marketplace and in the Community, your name, username, comuna, whether you\'re a household or reseller, your listings and their photos, and your projects, comments and likes are public.')) +
+      li(L('Tus mensajes solo los ven tú y la otra persona de la conversación.','Your messages are only visible to you and the other person in the conversation.')) + '</ul>' +
+      h(L('Reportes anónimos de fallas','Anonymous fault reports')) + '<ul class="small">' +
+      li(L('Activados por defecto; puedes apagarlos aquí cuando quieras. Incluyen el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.','On by default; you can turn them off here at any time. They contain the device type, brand, model, age and condition, and Revo AI\'s summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.')) +
+      '</ul><label class="consent" style="margin-top:10px"><input type="checkbox" id="set-share"' + (shareIssues === 'yes' ? ' checked' : '') + '><span>' + esc(L('Compartir reportes anónimos de fallas','Share anonymous fault reports')) + '</span></label>' +
+      h(L('Borrar tus datos','Deleting your data')) + '<ul class="small">' +
+      li(L('Borrar tu cuenta (en Cuenta, arriba) elimina tu perfil, cajón, planes, publicaciones, mensajes y proyectos, comentarios, me gusta y fotos. Los reportes anónimos no se pueden borrar, porque nada los une a ti.','Deleting your account (Account, above) erases your profile, drawer, plans, listings, messages, and your projects, comments, likes and photos. Anonymous fault reports can\'t be removed, because nothing links them to you.')) +
+      li(L('Revive es un prototipo. Los datos se guardan en Supabase y el servidor de Revo IA funciona en Render.','Revive is a prototype. Data is stored with Supabase and the Revo AI server runs on Render.')) + '</ul></details>' +
     '<details class="card acc" id="set-about" style="margin-top:12px"><summary>' + esc(L('Acerca de Revive','About Revive')) + '</summary>' +
-      '<p class="small">' + esc(L('Una herramienta para que los hogares de Santiago, La Florida y San Bernardo decidan qué hacer con cada aparato en desuso: repararlo, regalarlo o reciclarlo, con el reciclaje al final. Alineada con el ODS 12.5.','A tool for households in Santiago, La Florida and San Bernardo to decide what to do with every unused device: repair it, give it away or recycle it, with recycling last. Aligned with SDG 12.5.')) + '</p>' +
-      '<ul class="small">' + li(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + li(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</ul>' +
+      '<p class="small">' + esc(L('Revive ayuda a los hogares de Santiago, La Florida y San Bernardo a decidir qué hacer con los aparatos que ya no usan: repararlos, regalarlos o reciclarlos, con el reciclaje al final. Alineado con el ODS 12.5.','Revive helps households in Santiago, La Florida and San Bernardo decide what to do with devices they no longer use: repair, give away or recycle, with recycling last. Aligned with SDG 12.5.')) + '</p>' +
+      '<ul class="small">' +
+      li(L('Mi cajón: anota tus aparatos, conversa con Revo IA sobre lo que les pasa, recibe un camino sugerido, borra tus datos con la lista guiada, ve adónde llevarlos y guarda un plan con fecha.','My Drawer: list your devices, talk through faults with Revo AI, get a suggested route, wipe your data with the guided checklist, see where to take them and save a dated plan.')) +
+      li(L('Comunidad: proyectos que la gente hizo con tecnología vieja, y los tuyos.','Community: projects people made from old tech, and yours.')) +
+      li(L('Mercado: vende, regala o encuentra aparatos y repuestos, conversando sin compartir tu número.','Marketplace: sell, give away or find devices and parts, messaging without sharing your number.')) +
+      li(L('Mi panel: tus planes, recordatorios y tu impacto.','Dashboard: your plans, reminders and impact.')) +
+      li(L('Reparaciones comunes: guías de fallas frecuentes, cinco preguntas antes de decidir y dónde pedir ayuda.','Common Fixes: guides to frequent faults, five questions before you decide, and where to get help.')) + '</ul>' +
+      '<p class="small muted">' + esc(L('Revo IA da estimaciones, no diagnósticos técnicos: revisa primero la seguridad y solo sugiere revisiones sin abrir el aparato.','Revo AI gives estimates, not technical diagnoses: it checks safety first and only suggests checks that don\'t need the device opened.')) + '</p>' +
+      '<ul class="small">' + li(L('Prototipo para K-Dub Hacks 2026, un evento sobre los ODS','Prototype for K-Dub Hacks 2026, an SDG event')) + '</ul>' +
       '<p class="small" style="margin-top:10px"><a href="#about">' + esc(L('Ver la página Acerca de Revive','Read the full About page')) + ' →</a></p>' +
       '<p class="small" style="margin-top:10px"><b>' + esc(L('Fuentes e investigación','Sources and research')) + '</b></p>' +
       '<ul class="small">' + SOURCES.map(([u, t]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul></details>';
 }
-// Anonymous fault reports: 'yes' / 'no' once the person has answered, null = ask in the chat.
-let shareIssues = null;
+// Anonymous fault reports: 'yes' (the default) or 'no', kept in this browser once changed.
+// On by default; 'no' once the person turns it off (in the chat or Settings > Privacy).
+let shareIssues = 'yes';
 try { const v = localStorage.getItem('revive-share-issues'); if (v === 'yes' || v === 'no') shareIssues = v; } catch(e){}
 function setShareIssues(v){ shareIssues = v; try { localStorage.setItem('revive-share-issues', v); } catch(e){} }
 async function acctClick(a, t){
@@ -2042,7 +2064,7 @@ async function acctClick(a, t){
     renderSettings();
   }
   else if (a === 'acct-del'){
-    if (!confirm(L('¿Borrar tu cuenta? Se borran tu cuenta, tu cajón, tus planes, tus publicaciones y tus mensajes. No se puede deshacer.','Delete your account? This deletes your account, drawer, plans, listings and messages. It can\'t be undone.'))) return;
+    if (!confirm(L('¿Borrar tu cuenta? Se borran tu cuenta, tu cajón, tus planes, tus publicaciones del mercado, tus mensajes y tus publicaciones, comentarios y fotos de la comunidad. No se puede deshacer.','Delete your account? This deletes your account, drawer, plans, marketplace listings, messages, and your community posts, comments and photos. It can\'t be undone.'))) return;
     authBusy = true; acctMsg = null; renderSettings();
     try { await R.deleteAccount(); acctProfile = null; acctMsg = ['ok', L('Tu cuenta y tus datos se borraron.','Your account and data were deleted.')]; }
     catch(err){ acctMsg = ['danger', authErr(err)]; }
@@ -2532,13 +2554,13 @@ document.addEventListener('change', e => {
 // ================= FOOTER =================
 function renderFooter(){
   $('footer').innerHTML = '<div class="wrap">' +
-    '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.','A tool for Santiago households to decide what to do with every unused device.')) + '</p>' +
+    '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Ayuda a los hogares de Santiago, La Florida y San Bernardo a decidir qué hacer con cada aparato en desuso.','Helps households in Santiago, La Florida and San Bernardo decide what to do with every unused device.')) + '</p>' +
       '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
     '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
-    '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
-    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) + '</li><li>' + esc(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
+    '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Prototipo para K-Dub Hacks 2026, un evento sobre los ODS','Prototype for K-Dub Hacks 2026, an SDG event')) + '</li></ul></div>' +
+    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos tu comuna; la cuenta es un usuario y una contraseña.','We only ask for your comuna; an account is just a username and password.')) + '</li><li>' + esc(L('Revo IA no guarda tus fotos.','Revo AI doesn\'t keep your photos.')) + '</li><li>' + esc(L('Reportes anónimos de fallas activados por defecto; puedes apagarlos en Ajustes.','Anonymous fault reports are on by default; turn them off in Settings.')) + '</li><li><a href="#settings">' + esc(L('Toda la privacidad, en Ajustes','Full privacy details in Settings')) + ' →</a></li></ul>' +
       '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
-    '<p class="fine">' + esc(L('Prototipo. Los destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. The sample destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
+    '<p class="fine">' + esc(L('Prototipo para K-Dub Hacks 2026.','Prototype for K-Dub Hacks 2026.')) + '</p></div>';
   $('footer').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 }
 

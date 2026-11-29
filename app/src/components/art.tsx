@@ -1,12 +1,18 @@
 // The website's drawings and icons, using the same SVG source. Colors written as
 // var(--name) are filled in from the theme, so they follow light and dark mode.
-import { SvgXml } from 'react-native-svg';
+import { memo } from 'react';
+import { SvgXml as RawSvgXml } from 'react-native-svg';
 
 import type { Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { DeviceType } from '@/lib/data';
 
 // var(--repair-soft) -> c.repairSoft
+// SvgXml parses its whole XML string on every render. Memoized, an icon or drawing
+// whose string and size haven't changed isn't parsed again when its screen
+// re-renders (every store commit re-renders the screens).
+const SvgXml = memo(RawSvgXml);
+
 function fill(xml: string, c: Palette) {
   return xml.replace(/var\(--([a-z-]+)\)/g, (_, name: string) => {
     const key = name.replace(/-([a-z])/g, (_m: string, ch: string) => ch.toUpperCase()) as keyof Palette;

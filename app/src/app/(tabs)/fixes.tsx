@@ -1,18 +1,21 @@
 // Common Fixes (the website's #fixes page).
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Band, go, Page } from '@/components/page';
 import { Icon } from '@/components/art';
-import { Btn, Card, Chips, Dot, Link, Pill, pillColors, Row, SearchBar, Seg, T } from '@/components/ui';
+import { NearbyRepairers } from '@/components/nearby-repairers';
+import { Btn, Card, Chips, Pill, pillColors, Row, SearchBar, Seg, T, type PillKind } from '@/components/ui';
 import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CATS, DIFF, GUIDES, TYPES, type Category, type Route } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
 import { commit, findDevice, useStore } from '@/lib/store';
 
-const open = (u: string) => Linking.openURL(u).catch(() => {});
+// Fixes uses Technozen tones instead of the route colors (blue, green, yellow):
+// easy/give away -> leaf green, repair -> turquoise, specialist/recycle -> deep teal.
+const TONE: Record<Route, PillKind> = { give_away: 'leaf', repair: 'teal', recycle: 'deep', needs_info: 'grey' };
 
 export default function Fixes() {
   const c = useTheme();
@@ -37,13 +40,8 @@ export default function Fixes() {
 
   return (
     <Page>
-      <T v="h2" style={{ fontSize: 24, lineHeight: 26 }}>{L('¿Se puede arreglar en vez de botarlo?', 'Can it be fixed instead of thrown away?')}</T>
-      <T v="lead" style={{ marginTop: 8, fontSize: 16, lineHeight: 24 }}>
-        {L('Fallas comunes, qué las suele causar y cuáles necesitan un técnico. No es un manual de reparación.', 'Common faults, what usually causes them, and which ones need a repairer. Not a repair manual.')}
-      </T>
-
       {back && (
-        <View style={{ backgroundColor: c.sageSoft, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, marginTop: 16, gap: 10 }}>
+        <View style={{ backgroundColor: c.sageSoft, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
           <T>
             {L('Estás revisando opciones para tu ', 'You are checking options for your ') + L(TYPES[back.type][0], TYPES[back.type][1]).toLowerCase() + ' (' + back.id + ').'}
           </T>
@@ -60,7 +58,7 @@ export default function Fixes() {
         </View>
       )}
 
-      <View style={{ gap: 10, marginVertical: 18 }}>
+      <View style={{ gap: 10, marginTop: back ? 18 : 0, marginBottom: 18 }}>
         <SearchBar
           value={S.fixQuery}
           onChange={(t) => {
@@ -95,7 +93,7 @@ export default function Fixes() {
                 summary={L(g.sym[0], g.sym[1])}
                 pills={
                   <Row gap={6}>
-                    <Pill kind={DIFF[g.diff][2]}>{L(DIFF[g.diff][0], DIFF[g.diff][1])}</Pill>
+                    <Pill kind={TONE[DIFF[g.diff][2]]}>{L(DIFF[g.diff][0], DIFF[g.diff][1])}</Pill>
                     {g.cat.map((x) => (
                       <Pill key={x} kind="grey">{L(CATS[x][0], CATS[x][1])}</Pill>
                     ))}
@@ -128,29 +126,9 @@ export default function Fixes() {
           <T v="eyebrow">{L('Dónde pedir ayuda', 'Where to get help')}</T>
           <T v="h2" style={{ marginTop: 10 }}>{L('Buscar quién repare', 'Find a repairer')}</T>
           <T muted style={{ marginTop: 10 }}>
-            {L('Solo mostramos recursos de fuentes publicadas. El equipo debe verificar direcciones y servicios antes de un piloto real.', 'We only list resources from published sources. The team must verify addresses and services before a real pilot.')}
+            {L('Técnicos de electrónica cerca de ti, según OpenStreetMap.', 'Electronics repairers near you, from OpenStreetMap.')}
           </T>
-          <View style={{ marginTop: 14 }}>
-            {[
-              ['Fundación Chilenter', L('Reacondiciona computadores y los entrega a escuelas y organizaciones (Quinta Normal).', 'Refurbishes computers for schools and social groups (Quinta Normal).'), 'https://www.latercera.com/practico/noticia/como-reciclar-y-desechar-pilas-baterias-y-residuos-electronicos/BBD3YOTCNVBHDBK6MRP6EUI2OM/', 'La Tercera'],
-              [L('Reparatón Universidad de Chile', 'Universidad de Chile repair event'), L('Reparación gratuita en eventos ocasionales.', 'Free repair at occasional events.'), 'https://www.paiscircular.cl/economia-circular/reciclaton-y-reparaton-de-aparatos-electricos-y-electronicos-en-la-universidad-de-chile/', 'País Circular'],
-              ['Santiago Recicla', L('Mapa oficial de puntos de reciclaje de la Región Metropolitana.', 'Official recycling-point map for the Metropolitan Region.'), 'https://santiagorecicla.mma.gob.cl/mapa/', 'MMA'],
-            ].map(([n, d, u, s], i, all) => (
-              <View
-                key={n}
-                style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 8, borderBottomWidth: i < all.length - 1 ? 1 : 0, borderBottomColor: c.line }}>
-                <Dot color={c.give} />
-                <View style={{ flex: 1 }}>
-                  <T bold style={{ fontSize: 14.4 }}>{n}</T>
-                  <T v="small" muted>{d}</T>
-                </View>
-                <T v="small">
-                  <Link onPress={() => open(u)}>{s}</Link>
-                </T>
-              </View>
-            ))}
-          </View>
-          <T v="small" muted style={{ marginTop: 12 }}>{L('Costos en CLP: aún no verificados localmente, por eso no los mostramos.', "CLP costs: not yet verified locally, so we don't show them.")}</T>
+          <NearbyRepairers />
         </View>
       </Band>
     </Page>
@@ -236,7 +214,7 @@ function RepairOrReplace() {
           />
         </View>
       ))}
-      <View style={{ backgroundColor: pillColors(c, cls).bg, borderRadius: 11, paddingVertical: 12, paddingHorizontal: 14, gap: 6 }}>
+      <View style={{ backgroundColor: pillColors(c, TONE[cls]).bg, borderRadius: 11, paddingVertical: 12, paddingHorizontal: 14, gap: 6 }}>
         <T bold style={{ fontSize: 14.4 }}>{L('Orientación', 'Guidance')}</T>
         <T style={{ fontSize: 14.4, lineHeight: 22 }}>{out}</T>
         <T v="small" muted>{L('Esto no confirma que el aparato se pueda reparar.', 'This does not confirm the device can be repaired.')}</T>

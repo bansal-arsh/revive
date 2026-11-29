@@ -1,7 +1,7 @@
 // Anonymous fault reports (supabase/migrations/20261129040000_issue_reports.sql).
 // When Revo AI gives its conclusion in the chat it also writes a [[REPORT {...}]] tag
-// (lib/diagnose.ts). If the person has agreed to share, the app sends it, once per
-// chat. If they haven't been asked yet, the chat asks under that reply.
+// (lib/diagnose.ts). Sharing is on by default: the app sends it, once per chat, unless
+// the person has turned sharing off (in the chat or Settings > Privacy).
 //
 // What goes out: device type, brand, model, age, condition, whether it looked
 // unsafe, and Revo AI's English lists of symptoms, visible signs and likely causes.
@@ -26,7 +26,7 @@ export type IssueReport = {
 };
 
 // ---------------- the person's choice ----------------
-// 'yes' / 'no' once they've answered; null means ask in the chat.
+// 'yes' (the default) or 'no', kept on the phone once the person changes it.
 const KEY = 'revive-share-issues';
 AsyncStorage.getItem(KEY)
   .then((v) => {
