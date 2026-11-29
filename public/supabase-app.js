@@ -1,5 +1,5 @@
 // Revive <-> Supabase. Replaces firebase-app.js and keeps its window.__revive API
-// (accounts, the signed-in person's drawer, saved plans) for the page script in
+// (accounts, the signed-in person's drawer, saved plans, anonymous fault reports) for the page script in
 // index.html, with username + password accounts, and adds the marketplace.
 // Same tables as the app (app/src/lib/backend.ts and market.ts); see supabase/migrations.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
@@ -144,6 +144,28 @@ if (!configured) {
         .subscribe();
       return () => sb.removeChannel(ch);
     },
+  };
+
+  // ---------- anonymous fault reports ----------
+  // Same as the app (lib/reports.ts; supabase/migrations/20261129040000_issue_reports.sql).
+  // Insert only, signed in or not; no account, comuna, photos or the person's own words.
+  // Fire and forget: a report that fails to send is simply dropped.
+  api.sendReport = async (r, session, lang) => {
+    const { error } = await sb.from("issue_reports").insert({
+      session,
+      device_type: r.type,
+      brand: r.brand || null,
+      model: r.model || null,
+      age_years: r.age,
+      condition: r.condition,
+      hazard: r.hazard,
+      symptoms: r.symptoms,
+      visible_signs: r.visible,
+      likely_causes: r.causes,
+      recommended_route: r.route,
+      lang,
+    });
+    if (error) console.warn("[Revive] fault report not sent", error.message);
   };
 
   // ---------- auth state ----------
