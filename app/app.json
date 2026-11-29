@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.revivehackathon.app"
     },
     "web": {
       "output": "server",
@@ -71,6 +72,6 @@
         "projectId": "f43b92dd-0734-4d16-be96-a6fbf320b0bd"
       }
     },
-    "owner": "s1s6c"
+    "owner": "revive-hackathon"
   }
 }
