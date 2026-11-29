@@ -551,7 +551,7 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 </head>
 <body>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="#drawer" aria-label="Revive">
+  <a class="brand" href="#about" aria-label="Revive">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>
     REVIVE</a>
   <nav id="mainnav" aria-label="Main"></nav>
@@ -563,12 +563,12 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 </div></header>
 
 <main>
-  <div class="page wrap" id="pg-drawer"></div>
+  <div class="page wrap" id="pg-drawer" hidden></div>
   <div class="page wrap" id="pg-dashboard" hidden></div>
   <div class="page wrap" id="pg-community" hidden></div>
   <div class="page wrap" id="pg-market" hidden></div>
   <div class="page wrap" id="pg-fixes" hidden></div>
-  <div class="page wrap" id="pg-about" hidden></div>
+  <div class="page wrap" id="pg-about"></div>
   <div class="page wrap" id="pg-settings" hidden></div>
 </main>
 <footer id="footer"></footer>
@@ -741,7 +741,7 @@ function icon(type){
 const PAGES = ['drawer','community','market','dashboard','fixes','about','settings'];
 let fixCat = 'all';
 function route(){
-  let h = (location.hash || '#drawer').slice(1);
+  let h = (location.hash || '#about').slice(1);
   let anchor = null;
   if (h === 'how' || h === 'sources') { anchor = h; h = 'about'; }
   if (h === 'account') h = 'settings';
@@ -752,7 +752,7 @@ function route(){
   if (h === 'community' || h.startsWith('community/')) { cmRoute = h.slice(10); h = 'community'; }
   if (h.startsWith('fixes-')) { fixCat = h.slice(6); if (!CATS[fixCat]) fixCat = 'all'; h = 'fixes'; }
   else if (h === 'fixes') fixCat = 'all';
-  if (!PAGES.includes(h)) h = 'drawer';
+  if (!PAGES.includes(h)) h = 'about';
   PAGES.forEach(p => $('pg-' + p).hidden = p !== h);
   document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   renderPage(h);
@@ -843,7 +843,7 @@ function renderAbout(){
     '<div><p class="eyebrow">Santiago · La Florida · San Bernardo</p>' +
     '<h1 style="margin-top:14px">' + esc(L('Ese celular viejo en el cajón: ¿reparar, regalar o reciclar?','That old phone in your drawer: repair, give away or recycle?')) + '</h1>' +
     '<p class="lead" style="margin-top:18px">' + esc(L('Anota los aparatos que ya no usas. Revive sugiere un camino para cada uno, muestra qué lugares de tu comuna lo reciben y guarda un plan con fecha para la entrega.','List the devices you no longer use. Revive suggests a route for each one, shows which places in your comuna take it, and keeps a dated plan for the handover.')) + '</p>' +
-    '<div class="cta"><a class="btn lime" href="/revive.apk" download="revive.apk">' + esc(L('Descargar la app','Get the app')) + '</a><a class="btn" href="#camera">' + camIcon() + esc(L('Probar Revo IA','Try Revo AI')) + '</a><a class="btn ghost" href="#how">' + esc(L('Cómo funciona','How it works')) + '</a></div></div>' +
+    '<div class="cta"><a class="btn lime" href="https://expo.dev/artifacts/eas/CZonpACZ5-CC9m763d8Wi-EzOJXRc3PVRKoKkl9FutI.apk" rel="noopener">' + esc(L('Descargar la app','Get the app')) + '</a><a class="btn" href="#camera">' + camIcon() + esc(L('Probar Revo IA','Try Revo AI')) + '</a><a class="btn ghost" href="#how">' + esc(L('Cómo funciona','How it works')) + '</a></div></div>' +
     '<div class="hero-art">' + heroArt() + '</div>' +
   '</section>' +
 
