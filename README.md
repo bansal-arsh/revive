@@ -134,8 +134,8 @@ Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the mode
 
 | Path | What it is |
 |---|---|
-| `public/index.html` | The whole website, laid out like the app: My Drawer (with the Revo AI chat and My impact), Marketplace, Dashboard and Common Fixes, plus Settings (account, language, privacy, About) behind the gear. Frutiger Aero look. Plain HTML/CSS/JS, no build step |
-| `public/supabase-app.js` | Connects the page to Supabase: username and password accounts, the drawer, saved plans, the marketplace and anonymous fault reports. Same tables as the app |
+| `public/index.html` | The whole website, laid out like the app: My Drawer (with the Revo AI chat and My impact), Community, Marketplace, Dashboard, Common Fixes and About, plus Settings (account, language, privacy, About) behind the gear. Technozen look. Plain HTML/CSS/JS, no build step |
+| `public/supabase-app.js` | Connects the page to Supabase: username and password accounts, the drawer, saved plans, the marketplace and the community and anonymous fault reports. Same tables as the app |
 | `public/supabase-config.js` | Your Supabase URL and anon key. **Placeholder until you follow SETUP.md** |
 | `supabase/` | Database tables, security rules and auth settings (`migrations/`, `config.toml`) |
 | `functions/index.js` | Cloud Function `diagnose`: checks the user is signed in, limits use to 40 checks per day, builds the prompt and calls Claude with the photos |
@@ -166,6 +166,7 @@ The 15 destinations and 4 campaign dates are **fictional** and marked as such. L
 | Save failure | Tick "Simulate offline", press Save plan | "Not saved", Retry button, no false success |
 | Account | Create account, add a device, sign in on a second phone | Same drawer on both phones |
 | Revo AI | My Drawer → Diagnose with Revo AI: pick a device, describe the fault (and/or add a photo) | Up to 3 questions, then likely causes; buttons to add the device, open Common Fixes or the Marketplace; asks once to share an anonymous fault report |
+| Community | Signed in, Community → Share a project with a photo; like it and comment | The post opens, then leads the feed above the 5 examples with its counts; you can delete your comment and post |
 | AI check in the form | Add a photo in the device form, analyse | Observations, then a result you can save with the device |
 
 ## Troubleshooting
