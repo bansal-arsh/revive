@@ -373,8 +373,7 @@ footer .fine{grid-column:1/-1;font-size:.8rem;opacity:.8;border-top:1px solid co
 }
 
 /* Settings gear in the bar (the app has one in every header) */
-.gear{display:inline-flex;align-items:center;gap:8px;color:var(--navink);text-decoration:none;font-weight:650;font-size:.9rem;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navink) 40%,transparent)}
-.gear svg{width:20px;height:20px;flex:none}
+.gear{display:inline-flex;align-items:center;gap:8px;color:var(--navink);text-decoration:none;font-weight:650;font-size:.9rem;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navink) 40%,transparent)}
 .gear:hover,.gear[aria-current="page"]{background:color-mix(in srgb,var(--navink) 16%,transparent)}
 .btn svg{width:18px;height:18px;flex:none}
 /* Settings: rows and accordions, like the app */
@@ -396,7 +395,7 @@ details.acc ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .dfind{display:grid;gap:10px;margin-bottom:14px}
 .dfind input{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
 .impact.two .row{grid-template-columns:130px 1fr}
-@media (max-width:680px){.gear span{display:none}.gear{padding:7px}.dgin{flex-wrap:wrap}.dgin textarea{flex-basis:100%;order:-1}}
+@media (max-width:680px){.gear{padding:6px 12px;font-size:.85rem}.dgin{flex-wrap:wrap}.dgin textarea{flex-basis:100%;order:-1}}
 
 /* ===================== TECHNOZEN THEME =====================
    Calm technology meets nature: a plain calm page colour, white frosted glass, smooth pebble-like buttons in water-teal and
@@ -560,7 +559,7 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
     <button type="button" id="lang-es" aria-pressed="true">ES</button>
     <button type="button" id="lang-en" aria-pressed="false">EN</button>
   </div>
-  <a class="gear" id="navgear" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="navgear-t"></span></a>
+  <a class="gear" id="navgear" href="#settings"><span id="navgear-t"></span></a>
 </div></header>
 
 <main>
@@ -771,7 +770,6 @@ function renderNav(){
     .map(([k,t]) => '<a href="#' + k + '">' + esc(t) + '</a>').join('');
   const h = curPage(); document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h && a.setAttribute('aria-current','page'));
   const R = window.__revive || {}, g = $('navgear');
-  g.setAttribute('aria-label', L('Ajustes','Settings')); g.title = L('Ajustes','Settings');
   $('navgear-t').textContent = R.user ? '@' + R.user.name : L('Iniciar sesión','Sign in');
   if (h === 'settings') g.setAttribute('aria-current','page'); else g.removeAttribute('aria-current');
   $('lang-es').setAttribute('aria-pressed', lang === 'es'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
