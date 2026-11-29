@@ -38,14 +38,16 @@ if (!configured) {
     if (error) throw fail(/invalid/i.test(error.message) ? "bad_login" : "server", error.message);
   };
   api.logOut = () => sb.auth.signOut();
-  // Listing photos go through Storage (SQL can't delete them), then delete_me()
-  // removes the account and, by cascade, everything else.
+  // Listing and community photos go through Storage (SQL can't delete them), then
+  // delete_me() removes the account and, by cascade, everything else.
   api.deleteAccount = async () => {
     const me = uid();
     if (!me) throw fail("auth/no-current-user");
-    const bucket = sb.storage.from(BUCKET);
-    const { data: files } = await bucket.list(me, { limit: 1000 });
-    if (files && files.length) await bucket.remove(files.map((f) => me + "/" + f.name));
+    for (const name of [BUCKET, "post-photos"]) {
+      const bucket = sb.storage.from(name);
+      const { data: files } = await bucket.list(me, { limit: 1000 });
+      if (files && files.length) await bucket.remove(files.map((f) => me + "/" + f.name));
+    }
     check(await sb.rpc("delete_me"));
     await sb.auth.signOut();
   };
@@ -144,6 +146,63 @@ if (!configured) {
         .subscribe();
       return () => sb.removeChannel(ch);
     },
+  };
+
+  // ---------- community ----------
+  // Same tables as the app (lib/community.ts; supabase/migrations/20261129050000_community.sql):
+  // anyone reads posts, likes and comments; signed-in people post, like and comment, and
+  // delete only their own. Photos go to the public "post-photos" bucket, "<uid>/<file>.jpg".
+  const POST_BUCKET = "post-photos";
+  const AUTHOR = "author:profiles!posts_author_id_fkey(id, username, display_name, comuna)";
+  const COMMENT_AUTHOR = "author:profiles!post_comments_author_id_fkey(id, username, display_name, comuna)";
+  const POST_SELECT = `*, ${AUTHOR}, post_likes(count), post_comments(count)`;
+  // Adds the like and comment counts, and whether you liked each post.
+  async function withLikes(rows) {
+    let mine = new Set();
+    if (uid() && rows.length) {
+      const liked = check(await sb.from("post_likes").select("post_id").eq("user_id", uid()).in("post_id", rows.map((r) => r.id)));
+      mine = new Set(liked.map((l) => l.post_id));
+    }
+    return rows.map(({ post_likes, post_comments, ...r }) => ({
+      ...r,
+      likes: (post_likes && post_likes[0] && post_likes[0].count) || 0,
+      comments: (post_comments && post_comments[0] && post_comments[0].count) || 0,
+      liked: mine.has(r.id),
+    }));
+  }
+  api.community = {
+    photoUrl: (path) => sb.storage.from(POST_BUCKET).getPublicUrl(path).data.publicUrl,
+    feed: async () => withLikes(check(await sb.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(50))),
+    async get(id) {
+      const row = check(await sb.from("posts").select(POST_SELECT).eq("id", id).maybeSingle());
+      return row ? (await withLikes([row]))[0] : null;
+    },
+    // fields: {title, device_type, body}; photos: JPEG blobs (up to 4).
+    async create(fields, photos) {
+      const bucket = sb.storage.from(POST_BUCKET), paths = [];
+      try {
+        for (const blob of photos.slice(0, 4)) {
+          const path = uid() + "/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+          check(await bucket.upload(path, blob, { contentType: "image/jpeg" }));
+          paths.push(path);
+        }
+        return check(await sb.from("posts").insert({ ...fields, photos: paths }).select("id").single()).id;
+      } catch (e) {
+        if (paths.length) await bucket.remove(paths); // don't leave photos without a post
+        throw e;
+      }
+    },
+    async remove(post) {
+      check(await sb.from("posts").delete().eq("id", post.id));
+      if (post.photos && post.photos.length) await sb.storage.from(POST_BUCKET).remove(post.photos);
+    },
+    async setLiked(postId, like) {
+      if (like) check(await sb.from("post_likes").insert({ post_id: postId, user_id: uid() }));
+      else check(await sb.from("post_likes").delete().eq("post_id", postId).eq("user_id", uid()));
+    },
+    comments: async (postId) => check(await sb.from("post_comments").select(`*, ${COMMENT_AUTHOR}`).eq("post_id", postId).order("created_at").limit(200)),
+    addComment: async (postId, body) => check(await sb.from("post_comments").insert({ post_id: postId, body: String(body).trim() }).select(`*, ${COMMENT_AUTHOR}`).single()),
+    deleteComment: async (id) => { check(await sb.from("post_comments").delete().eq("id", id)); },
   };
 
   // ---------- anonymous fault reports ----------

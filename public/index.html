@@ -7,7 +7,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Revive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Open+Sans:wght@400;600;700;800&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
 /* Layout: four hash-routed pages under one sticky nav. A drawer that splits into three paths (repair / give away / recycle) is the recurring motif; cards are rounded objects only where they are things you act on (devices, destinations, guides). */
 :root{
@@ -398,163 +398,188 @@ details.acc ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .impact.two .row{grid-template-columns:130px 1fr}
 @media (max-width:680px){.gear span{display:none}.gear{padding:7px}.dgin{flex-wrap:wrap}.dgin textarea{flex-basis:100%;order:-1}}
 
-/* ===================== FRUTIGER AERO THEME =====================
-   A bright sky-and-water skin over the layout above: frosted glass, glossy "aqua" buttons, bubbles,
-   humanist type. It only overrides colours, surfaces and type, so removing this block restores the
-   original look. The page is always light in this theme (see data-theme on <html>). */
-:root,:root[data-theme="light"]{
-  --bg:rgba(255,255,255,.86); --surface:rgba(255,255,255,.62); --ink:#0a2a46; --muted:#46657e; --line:rgba(24,98,160,.18);
-  --forest:#1477d0; --forest-ink:#fff; --sage:#7ab6dc; --sage-soft:rgba(214,238,253,.75); --lime:#5cc82e; --lime-ink:#fff;
-  --repair:#0f6dbf; --repair-soft:rgba(206,232,255,.9); --give:#23923a; --give-soft:rgba(214,244,204,.92); --recycle:#a06a06; --recycle-soft:rgba(253,238,196,.92);
-  --navbg:#0f63ad; --navink:#fff; --warn:#a35a00; --warn-soft:rgba(255,236,200,.92); --danger:#c42a1c; --danger-soft:rgba(255,222,216,.92);
-  --display:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
-  --body:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
-  --r:18px;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.58));
+/* ===================== TECHNOZEN THEME =====================
+   Calm technology meets nature: a misty sky over still water, bamboo at the edges, ripples,
+   floating water drops, white frosted glass, smooth pebble-like buttons in water-teal and
+   leaf-green, and rounded Zen Maru Gothic headings. It only overrides colours, surfaces and
+   type, so removing this block restores the original look. Always light (data-theme on <html>). */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+  --bg:rgba(255,255,255,.82); --surface:rgba(255,255,255,.66); --ink:#1f3a3a; --muted:#5d7774; --line:rgba(70,120,110,.18);
+  --forest:#2b8a85; --forest-ink:#fff; --sage:#9cbfae; --sage-soft:rgba(214,234,224,.75); --lime:#7cb46a; --lime-ink:#fff;
+  --repair:#2d7aa0; --repair-soft:rgba(214,234,244,.9); --give:#4f8f45; --give-soft:rgba(224,240,214,.92); --recycle:#94732c; --recycle-soft:rgba(245,236,210,.92);
+  --navbg:#2b6f6b; --navink:#fff; --warn:#9a6214; --warn-soft:rgba(252,238,210,.92); --danger:#b3392d; --danger-soft:rgba(250,224,220,.92);
+  --display:"Zen Maru Gothic","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI","Frutiger","Nunito Sans","Open Sans",system-ui,sans-serif;
+  --r:22px;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.6));
   --glass-edge:rgba(255,255,255,.95);
-  --glass-shadow:0 14px 34px -16px rgba(16,86,150,.45), inset 0 1px 0 #fff;
-  --aqua:linear-gradient(180deg,#7fd0ff 0%,#2c97ea 48%,#0e72cf 52%,#3aa7f5 100%);
-  --aqua-border:#0b5fae;
-  --grass:linear-gradient(180deg,#b6f28c 0%,#5fc22f 48%,#3fa318 52%,#7dd84b 100%);
-  --grass-border:#2f8512;
+  --glass-shadow:0 18px 40px -22px rgba(40,90,85,.45), inset 0 1px 0 #fff;
+  --water:linear-gradient(180deg,#a9e4dd 0%,#4fb3aa 48%,#2b8a85 52%,#5cbdb3 100%);
+  --water-border:#24736f;
+  --leaf:linear-gradient(180deg,#d3efb8 0%,#8cc76f 48%,#6aa955 52%,#98cf7c 100%);
+  --leaf-border:#55903f;
   color-scheme:light;
 }
-html{background:#bfe6ff}
+html{background:#eef6f2}
 body{background:transparent;color:var(--ink)}
-h1,h2,h3,h4{font-stretch:normal;letter-spacing:-.01em;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-h1{font-weight:700} h2{font-weight:700} h3{font-weight:650}
-.eyebrow{font-family:var(--body);font-weight:700;color:#1569b3;letter-spacing:.12em}
-.lead{color:#3a5d78}
-a{color:#0f6fc6}
+h1,h2,h3,h4{font-stretch:normal;letter-spacing:0}
+h1{font-weight:700}
+h2{font-weight:700}
+h3{font-weight:700}
+h1,h2{text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.eyebrow{font-family:var(--body);font-weight:600;color:#3f8f86;letter-spacing:.28em}
+.lead{color:#4f6b67}
+a{color:#2b7f7a}
 
-/* sky, hills and floating bubbles behind everything */
+/* misty sky, still water with ripples, bamboo at the edges, floating water drops */
 .aero-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
-    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 45% 30% at 8% 12%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
-    linear-gradient(180deg,#8fd0ff 0%,#c8ebff 28%,#eef9ff 55%,#e6f8dc 78%,#c4eca8 100%)}
-.aero-bg::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-38vh;height:62vh;border-radius:50%;
-  background:radial-gradient(ellipse at 50% 0%, #a8e57a 0%, #6cc843 40%, #3f9e2a 80%);box-shadow:0 -18px 60px rgba(120,210,90,.45);opacity:.85}
-.aero-bg::after{content:"";position:absolute;left:-10%;right:-30%;top:34%;height:28vh;border-radius:50%;
-  border-top:3px solid rgba(255,255,255,.7);transform:rotate(-6deg);filter:blur(1px);
-  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
+  radial-gradient(ellipse 50% 35% at 80% 6%, rgba(255,255,255,.95), transparent 70%),
+  radial-gradient(ellipse 40% 30% at 12% 14%, rgba(255,255,255,.7), transparent 70%),
+  repeating-radial-gradient(ellipse 120% 26% at 50% 86%, rgba(255,255,255,0) 0 22px, rgba(255,255,255,.45) 23px 24px, rgba(255,255,255,0) 25px 46px),
+  linear-gradient(180deg,#e6f3f4 0%,#f4f8f2 40%,#e2efe6 62%,#cfe6e2 78%,#bcdcd8 100%)}
+/* bamboo stalks on the left, swaying a little */
+.aero-bg::before{content:"";position:absolute;left:-40px;top:-4vh;bottom:-4vh;width:120px;opacity:.42;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 118px,rgba(60,110,70,.7) 118px 121px,transparent 121px 124px) 18px 0/14px 100% no-repeat,
+    linear-gradient(90deg,#6f9e5c,#a6cc84 45%,#7aa868) 18px 0/14px 100% no-repeat,
+    repeating-linear-gradient(180deg,transparent 0 88px,rgba(60,110,70,.7) 88px 91px,transparent 91px 94px) 54px 0/10px 100% no-repeat,
+    linear-gradient(90deg,#7dac68,#b5d895 45%,#86b373) 54px 0/10px 100% no-repeat,
+    repeating-linear-gradient(180deg,transparent 0 140px,rgba(60,110,70,.6) 140px 143px,transparent 143px 146px) 84px 0/8px 100% no-repeat,
+    linear-gradient(90deg,#8ab676,#c3e0a6 45%,#95be80) 84px 0/8px 100% no-repeat}
+/* stacked zen stones resting by the water, bottom right */
+.aero-bg::after{content:"";position:absolute;right:5%;bottom:5vh;width:150px;height:130px;opacity:.85;
+  background:
+    radial-gradient(ellipse 38px 18px at 75px 22px, #9aa7a1 0 96%, transparent 100%),
+    radial-gradient(ellipse 52px 22px at 75px 58px, #87958e 0 96%, transparent 100%),
+    radial-gradient(ellipse 66px 26px at 75px 100px, #76847d 0 96%, transparent 100%);
+  filter:drop-shadow(0 10px 12px rgba(40,80,70,.25))}
+@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.8deg)}}
 .bub{position:absolute;border-radius:50%;
-  background:radial-gradient(circle at 32% 27%, rgba(255,255,255,.98) 0 7%, rgba(255,255,255,.35) 15%, rgba(255,255,255,.06) 42%, rgba(140,210,255,.22) 74%, rgba(255,255,255,.78) 97%, rgba(255,255,255,0) 100%);
-  box-shadow:inset -8px -12px 26px rgba(70,160,240,.22), 0 6px 18px rgba(40,140,220,.12);
-  animation:aerofloat 16s ease-in-out infinite}
-.bub:nth-child(1){width:150px;height:150px;left:4%;top:16%}
-.bub:nth-child(2){width:70px;height:70px;left:20%;top:62%;animation-delay:-4s}
-.bub:nth-child(3){width:46px;height:46px;left:44%;top:10%;animation-delay:-9s}
-.bub:nth-child(4){width:210px;height:210px;right:-40px;top:40%;animation-delay:-2s}
-.bub:nth-child(5){width:90px;height:90px;right:18%;top:8%;animation-delay:-11s}
-.bub:nth-child(6){width:34px;height:34px;right:30%;top:72%;animation-delay:-6s}
-.bub:nth-child(7){width:58px;height:58px;left:62%;top:82%;animation-delay:-13s}
-.bub:nth-child(8){width:26px;height:26px;left:10%;top:86%;animation-delay:-3s}
-@keyframes aerofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+  background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.98) 0 8%, rgba(255,255,255,.4) 16%, rgba(180,225,220,.12) 46%, rgba(120,190,180,.24) 78%, rgba(255,255,255,.75) 97%, transparent 100%);
+  box-shadow:inset -6px -10px 18px rgba(70,150,140,.2), 0 8px 16px rgba(60,130,120,.12);
+  animation:drift 20s ease-in-out infinite}
+.bub:nth-child(1){width:44px;height:44px;left:14%;top:22%}
+.bub:nth-child(2){width:22px;height:22px;left:26%;top:60%;animation-delay:-5s}
+.bub:nth-child(3){width:16px;height:16px;left:48%;top:14%;animation-delay:-10s}
+.bub:nth-child(4){width:60px;height:60px;right:12%;top:34%;animation-delay:-3s}
+.bub:nth-child(5){width:28px;height:28px;right:24%;top:10%;animation-delay:-12s}
+.bub:nth-child(6){width:14px;height:14px;right:34%;top:68%;animation-delay:-7s}
+.bub:nth-child(7){width:20px;height:20px;left:62%;top:78%;animation-delay:-14s}
+.bub:nth-child(8){width:12px;height:12px;left:38%;top:86%;animation-delay:-2s}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-16px)}}
 
-/* glossy glass bar */
-body::before{background:#2a8fe6}
-.nav{background:linear-gradient(180deg,rgba(130,205,255,.92) 0%,rgba(34,136,226,.92) 48%,rgba(12,104,196,.94) 52%,rgba(46,150,236,.94) 100%);
-  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
-  border-bottom:1px solid rgba(255,255,255,.65);box-shadow:0 6px 24px -8px rgba(0,70,140,.5), inset 0 1px 0 rgba(255,255,255,.8)}
-.brand{text-shadow:0 1px 2px rgba(0,50,110,.45);font-stretch:normal;letter-spacing:.08em}
-.nav nav a{opacity:1;text-shadow:0 1px 1px rgba(0,50,110,.4)}
-.nav nav a:hover{background:rgba(255,255,255,.22)}
-.nav nav a[aria-current="page"]{background:var(--grass);color:#fff;border:1px solid var(--grass-border);text-shadow:0 1px 1px rgba(0,60,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(0,60,0,.25)}
-.lang{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-.lang button[aria-pressed="true"]{background:linear-gradient(#fff,#d9eeff);color:#0b5aa3}
-.avbtn{border-color:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,50,110,.35)}
+/* nav: a calm water-glass bar */
+body::before{background:#2b6f6b}
+.nav{background:linear-gradient(180deg,rgba(120,196,186,.9) 0%,rgba(52,140,132,.92) 50%,rgba(38,118,112,.94) 51%,rgba(60,150,140,.92) 100%);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  border-bottom:1px solid rgba(255,255,255,.6);box-shadow:0 8px 26px -14px rgba(30,80,75,.55), inset 0 1px 0 rgba(255,255,255,.65)}
+.brand{font-family:var(--display);font-weight:700;letter-spacing:.2em;text-shadow:0 1px 2px rgba(20,60,55,.35)}
+.nav nav a{opacity:.95;text-shadow:0 1px 1px rgba(20,60,55,.3)}
+.nav nav a:hover{background:rgba(255,255,255,.18)}
+.nav nav a[aria-current="page"]{background:var(--leaf);color:#fff;border:1px solid var(--leaf-border);text-shadow:0 1px 1px rgba(30,70,20,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px rgba(30,70,20,.2)}
+.lang{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.14)}
+.lang button[aria-pressed="true"]{background:linear-gradient(#fff,#e2f2ee);color:#24736f}
+.gear{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.7)}
+.gear:hover{background:rgba(255,255,255,.26)}
+.gear[aria-current="page"]{background:var(--leaf);border-color:var(--leaf-border)}
 
-/* glossy aqua buttons */
-.btn{position:relative;overflow:hidden;background:var(--aqua);border:1px solid var(--aqua-border);color:#fff;
-  text-shadow:0 1px 1px rgba(0,40,90,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px -2px rgba(14,100,190,.45)}
-.btn::after{content:"";position:absolute;left:7%;right:7%;top:1px;height:46%;border-radius:999px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.08))}
-.btn:not([disabled]):hover{filter:brightness(1.08) saturate(1.1)}
-.btn:not([disabled]):active{filter:brightness(.95);box-shadow:inset 0 2px 6px rgba(0,40,90,.35)}
-.btn.lime,.btn.auth-go:not(.ghost),.next .btn{background:var(--grass);border-color:var(--grass-border);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.45)}
-.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,242,255,.75));border-color:rgba(70,150,215,.45);color:#0b4f8f;text-shadow:0 1px 0 #fff;box-shadow:inset 0 1px 0 #fff,0 3px 10px -4px rgba(14,100,190,.35)}
+/* smooth, pebble-like glossy buttons */
+.btn{position:relative;overflow:hidden;background:var(--water);border:1px solid var(--water-border);color:#fff;
+  text-shadow:0 1px 1px rgba(10,60,55,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 14px -8px rgba(30,100,95,.55)}
+.btn::after{content:"";position:absolute;left:8%;right:8%;top:1px;height:42%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.04))}
+.btn:not([disabled]):hover{filter:brightness(1.06)}
+.btn:not([disabled]):active{filter:brightness(.96)}
+.btn.lime,.next .btn{background:var(--leaf);border-color:var(--leaf-border);color:#fff;text-shadow:0 1px 1px rgba(30,70,20,.4)}
+.btn.ghost{background:linear-gradient(180deg,#fff,rgba(232,244,239,.85));border-color:rgba(80,140,130,.35);color:#24605c;text-shadow:none;box-shadow:inset 0 1px 0 #fff,0 4px 10px -8px rgba(30,100,95,.45)}
 .btn.ghost::after{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0))}
-.btn.danger{background:linear-gradient(180deg,#ff9b8f 0%,#e24a3a 48%,#c42a1c 52%,#ea5b4a 100%);border-color:#9c1f13;color:#fff}
-.btn.ghost.danger{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,232,228,.8));color:var(--danger);border-color:rgba(196,42,28,.4)}
-.btn.sso{background:linear-gradient(180deg,#fff,#eaf5ff);border-color:rgba(70,150,215,.4);color:#0a2a46;text-shadow:none}
-.btn.sso::after{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
-.linkbtn{color:#0f6fc6}
-.acctnav .btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,60,0,.3)}
+.btn.danger{background:linear-gradient(180deg,#f2b2a8 0%,#d6604f 48%,#b3392d 52%,#da6d5c 100%);border-color:#8f2b21}
+.linkbtn{color:#2b7f7a}
 
-/* frosted glass surfaces */
-.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li,.convs .conv:hover,.mk-search input,.mk-tools select,.cats button,.snav button:hover,.toast{
-  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
-.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
-.lcard:hover{box-shadow:0 20px 40px -18px rgba(16,86,150,.55), inset 0 1px 0 #fff}
-.lc-media,.gallery .main,.phgrid figure,.conv .th,.chat-hd .th,.dev-ico{background:linear-gradient(180deg,#e7f5ff,#cfe9fb)}
-.ph{color:#6fb0dc}
-.empty{background:rgba(255,255,255,.45);border-color:rgba(60,140,210,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.why li{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(214,238,253,.7));border:1px solid #fff;box-shadow:var(--glass-shadow)}
-.route,.why-box,.alert,.banner,.aipanel,.backbar{border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px -14px rgba(16,86,150,.4)}
-.route.repair{background:linear-gradient(180deg,rgba(236,247,255,.95),rgba(190,225,252,.85))}
-.route.give{background:linear-gradient(180deg,rgba(240,252,234,.95),rgba(196,236,176,.85))}
-.route.recycle{background:linear-gradient(180deg,rgba(255,250,232,.95),rgba(250,228,170,.85))}
-.stat{border-top-color:#2a93e8}
-section.band{border-top-color:rgba(255,255,255,.8);box-shadow:0 -1px 0 rgba(24,98,160,.12)}
-.chat-log{background:rgba(240,249,255,.6)}
-.msg.me{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.msg.them{background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(16,86,150,.12)}
-
-/* glossy pills, tags and toggles */
-.pill,.ktag{border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(16,86,150,.15)}
-.ktag{background:linear-gradient(180deg,#fff,#e3f2ff)}
-.cats button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(224,241,255,.8));border-color:rgba(70,150,215,.35)}
-.cats button[aria-pressed="true"],.seg button[aria-pressed="true"],.routepick button[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua-border);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-.seg{background:linear-gradient(180deg,#fff,#e9f5ff);border-color:rgba(70,150,215,.4)}
-.mk-tabs a[aria-current="page"]{border-bottom-color:#2a93e8}
-.switch input:checked + span{background:var(--grass)}
-.switch span{background:linear-gradient(180deg,#c9d9e6,#e9f1f7);box-shadow:inset 0 1px 3px rgba(0,40,90,.25)}
-.fav{background:linear-gradient(180deg,#fff,#e6f3ff);border:1px solid #fff}
-.avatar.ini{background:var(--grass);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.4)}
-.badge{border-color:#2a8fe6}
-
-/* inputs: white with a soft inner shadow */
-select,input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],input[type=search],textarea{
-  background:linear-gradient(180deg,#fff,#f4faff);border:1px solid rgba(60,140,210,.4);box-shadow:inset 0 1px 3px rgba(0,50,110,.12)}
-.auth .inwrap input{background:linear-gradient(180deg,#fff,#f4faff);border-color:rgba(60,140,210,.4)}
-.auth .inwrap input:focus,select:focus,input:focus,textarea:focus{border-color:#2a93e8;box-shadow:0 0 0 4px rgba(64,160,240,.25), inset 0 1px 3px rgba(0,50,110,.1);outline:none}
-input[readonly]{background:rgba(214,238,253,.6)}
-.prefix span{background:linear-gradient(180deg,#f4faff,#d8ecfb)}
-.cond span{background:rgba(255,255,255,.7)}
-.cond input:checked + span{border-color:#2a93e8;background:linear-gradient(180deg,rgba(236,247,255,.98),rgba(200,230,252,.9));box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(14,100,190,.5)}
-:focus-visible{outline-color:#5cc82e}
-
-/* sign-in panel, dashboard callout, footer, toasts */
-.auth-visual{background:
-    radial-gradient(circle at 80% 18%, rgba(255,255,255,.55) 0 3%, rgba(255,255,255,0) 18%),
-    radial-gradient(ellipse 120% 60% at 50% 115%, #69c93c 0%, rgba(105,201,60,.0) 60%),
-    linear-gradient(165deg,#5cc0ff 0%,#1d86de 50%,#0f62b0 100%);
-  text-shadow:0 1px 2px rgba(0,40,90,.4)}
-.auth-logo .mark{background:var(--aqua);border:1px solid var(--aqua-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-.auth-visual .pk{background:var(--grass);color:#fff}
-.next{background:linear-gradient(165deg,#4fb6ff,#1572cc 60%,#0f5fae);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-shadow)}
-footer{background:linear-gradient(180deg,rgba(25,120,205,.95),rgba(11,80,150,.97));border-top:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);text-shadow:0 1px 1px rgba(0,40,90,.35)}
-.toast{background:linear-gradient(180deg,rgba(60,150,230,.95),rgba(14,95,180,.96));border:1px solid rgba(255,255,255,.7)}
-.toast a{color:#d6ffb8}
-.skel{background:linear-gradient(90deg,rgba(214,238,253,.8),rgba(255,255,255,.95),rgba(214,238,253,.8));background-size:200% 100%}
-.camdlg{background:rgba(255,255,255,.92)}
-@media (prefers-reduced-motion:reduce){.bub{animation:none}}
-@media (max-width:680px){.bub:nth-child(4){width:120px;height:120px}}
-.mk-search svg{z-index:1;color:#3d84bf}
-/* main's marketplace (mk-*) and the new pieces, in glass */
-.mk-side,.mk-tile,.mk-chat,.mk-inbox a,.mk-form,.mk-info,.dgadd,.dgshare{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
-.mk-tile{border-radius:var(--r);overflow:hidden}
+/* white frosted glass, soft and rounded */
+.card,.kpi,.chat,.menu,.aisteps li,.mk-side,.mk-tile,.mk-chat,.mk-inbox a,.mk-form,.mk-info,.dgadd,.dgshare,.cm-card,.cm-post,.toast{
+  background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
 .mk-side{padding:16px;border-radius:var(--r)}
-.mk-search input,.mk-search input:focus{border:0;box-shadow:none;background:transparent}
-#set-about{scroll-margin-top:90px}
-.mk-ph{background:linear-gradient(180deg,#e7f5ff,#cfe9fb)}
-.mk-nav a[aria-current="page"]{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-.mk-msg.me p{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.35)}
-.mk-price{color:#0b4f8f}
-.gear{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.75);text-shadow:0 1px 1px rgba(0,50,110,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-.gear[aria-current="page"]{background:var(--grass);border-color:var(--grass-border)}
-.revo > summary .aitag{background:var(--grass);color:#fff}
-.dgin textarea,.dfind input{background:linear-gradient(180deg,#fff,#f4faff);border:1px solid rgba(60,140,210,.4);box-shadow:inset 0 1px 3px rgba(0,50,110,.12)}
+.mk-tile{border-radius:var(--r);overflow:hidden;padding-bottom:12px}
+.mk-tile > span{padding-inline:12px}
+.mk-side .btn{box-sizing:border-box;max-width:100%}
+.mk-tile:hover,.cm-card:hover{box-shadow:0 22px 40px -20px rgba(40,90,85,.55), inset 0 1px 0 #fff}
+.mk-ph,.dev-ico,.cm-cover.ph{background:linear-gradient(180deg,#eef7f4,#d6ebe4);color:#5aa198}
+.empty{background:rgba(255,255,255,.5);border-color:rgba(80,140,130,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.why li{background:var(--glass);border:1px solid #fff;box-shadow:var(--glass-shadow)}
+.route,.why-box,.alert,.banner,.aipanel,.backbar{border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px -16px rgba(40,90,85,.4)}
+.stat{border-top-color:#2b8a85}
+section.band{border-top-color:rgba(255,255,255,.85)}
+.next{background:linear-gradient(160deg,#5cbdb3,#2b7f7a);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-shadow)}
+.msg.me,.mk-msg.me p,.aiuser{background:var(--water);color:#fff;text-shadow:0 1px 1px rgba(10,60,55,.3)}
+.aibubble,.aibox{background:rgba(255,255,255,.8);border-color:rgba(255,255,255,.95)}
+.aitag{background:var(--leaf);color:#fff}
+.mk-nav a[aria-current="page"]{background:var(--water);color:#fff;text-shadow:0 1px 1px rgba(10,60,55,.35)}
+.mk-price{color:#24736f}
+
+/* pills, chips, toggles */
+.pill{border:1px solid rgba(255,255,255,.8)}
+.cats button{background:linear-gradient(180deg,#fff,rgba(232,244,239,.85));border-color:rgba(80,140,130,.3)}
+.cats button[aria-pressed="true"],.seg button[aria-pressed="true"],.routepick button[aria-pressed="true"]{background:var(--water);border-color:var(--water-border);color:#fff;text-shadow:0 1px 1px rgba(10,60,55,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.seg{background:linear-gradient(180deg,#fff,#eef7f3);border-color:rgba(80,140,130,.35)}
+.mk-tabs a[aria-current="page"]{border-bottom-color:#2b8a85}
+
+/* inputs: white, soft inner shadow, water-teal focus */
+select,input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],input[type=search],textarea{
+  background:linear-gradient(180deg,#fff,#f6fbf8);border:1px solid rgba(80,140,130,.35);color:var(--ink);box-shadow:inset 0 1px 3px rgba(30,80,75,.1)}
+select:focus,input:focus,textarea:focus{border-color:#2b8a85;box-shadow:0 0 0 4px rgba(79,179,170,.22);outline:none}
+.mk-search{background:linear-gradient(180deg,#fff,#f6fbf8);border-color:rgba(80,140,130,.35)}
+.mk-search input,.mk-search input:focus,.dfind .mk-search input{border:0;box-shadow:none;background:transparent}
+.mk-search svg{z-index:1;color:#3f8f86}
+.cond span{background:rgba(255,255,255,.75)}
+.cond input:checked + span{border-color:#2b8a85;background:linear-gradient(180deg,#fff,rgba(214,236,232,.9));box-shadow:0 6px 14px -10px rgba(30,100,95,.6)}
+:focus-visible{outline-color:#7cb46a}
+
+footer{background:linear-gradient(180deg,rgba(52,130,124,.96),rgba(32,96,92,.98));border-top:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.toast{color:var(--ink)}
+.toast a{color:#2b7f7a}
+.camdlg{background:rgba(255,255,255,.95)}
+.revo > summary .aitag{background:var(--leaf)}
+@media (prefers-reduced-motion:reduce){.bub,.aero-bg::before{animation:none}}
+@media (max-width:680px){.aero-bg::before{width:70px;opacity:.3}.aero-bg::after{width:110px;transform:scale(.7);transform-origin:100% 100%}}
+
+.about-more{display:grid;gap:10px;align-content:start}
+.about-more .btn{justify-self:start;margin-top:4px}
+/* COMMUNITY (like the app's Community tab) */
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:18px}
+.cm-card{padding:0;overflow:hidden;display:grid;grid-template-rows:1fr auto;border-radius:var(--r)}
+.cm-open{color:inherit;text-decoration:none;display:grid}
+.cm-head{padding:14px}
+.cm-author{display:flex;align-items:center;gap:10px}
+.cm-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--forest);color:var(--forest-ink);flex:none}
+.cm-av.ex{background:var(--lime);color:var(--lime-ink)}
+.cm-who{display:grid;flex:1;min-width:0}
+.cm-cover{aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center}
+.cm-cover img,.cm-cover svg{width:100%;height:100%;object-fit:cover;display:block}
+.cm-cover.ph svg{width:30%;height:auto}
+.cm-text{padding:14px 14px 8px;display:grid;gap:6px}
+.cm-text h3{font-size:1.05rem;line-height:1.3}
+.cm-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.cm-foot{display:flex;align-items:center;gap:14px;padding:4px 14px 14px}
+.cm-stat{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--muted);font:600 .86rem var(--body);cursor:pointer;text-decoration:none;min-height:32px;padding:0}
+.cm-stat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.cm-stat.on{color:var(--danger)}
+.cm-stat.on svg{fill:currentColor}
+.cm-post{padding:0;overflow:hidden;max-width:760px;margin-top:12px;border-radius:var(--r)}
+.cm-post .cm-cover{aspect-ratio:4/3}
+.cm-photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.cm-photos img{flex:none;width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start}
+.cm-body{padding:18px;display:grid;gap:14px}
+.cm-body h1{font-size:clamp(1.5rem,3vw,2rem)}
+.cm-story{white-space:pre-line;font-size:1rem;line-height:1.6}
+.cm-comments{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.cm-cmt{display:grid;gap:2px}
+.phgrid{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.phgrid figure{position:relative;margin:0;width:92px;height:92px;border-radius:11px;overflow:hidden;background:var(--sage-soft)}
+.phgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.phgrid .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:var(--navbg);color:var(--navink);cursor:pointer;line-height:1}
+.phadd{display:flex;gap:8px;flex-wrap:wrap}
+#cm-form{display:grid;gap:14px}
 </style>
 
 <script>
@@ -581,8 +606,10 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 <main>
   <div class="page wrap" id="pg-drawer"></div>
   <div class="page wrap" id="pg-dashboard" hidden></div>
+  <div class="page wrap" id="pg-community" hidden></div>
   <div class="page wrap" id="pg-market" hidden></div>
   <div class="page wrap" id="pg-fixes" hidden></div>
+  <div class="page wrap" id="pg-about" hidden></div>
   <div class="page wrap" id="pg-settings" hidden></div>
 </main>
 <footer id="footer"></footer>
@@ -692,6 +719,7 @@ window.__reviveApp = {
     } else {
       loadMine(null); // never leave the previous user's drawer on screen
     }
+    cm.posts = null; cm.post = undefined;
     authBusy = false; rerender();
   },
   onSyncError(){ syncError = true; rerender(); }
@@ -751,17 +779,18 @@ function icon(type){
 }
 
 // ---------------- routing ----------------
-const PAGES = ['drawer','market','dashboard','fixes','settings'];
+const PAGES = ['drawer','community','market','dashboard','fixes','about','settings'];
 let fixCat = 'all';
 function route(){
   let h = (location.hash || '#drawer').slice(1);
   let anchor = null;
-  // Like the app: no About page. Its content (and the old account page) live in Settings.
-  if (h === 'about' || h === 'how' || h === 'account') h = 'settings';
-  if (h === 'sources') { anchor = 'set-about'; h = 'settings'; }
+  if (h === 'how' || h === 'sources') { anchor = h; h = 'about'; }
+  if (h === 'account') h = 'settings';
   if (h === 'camera') { anchor = 'revo'; h = 'drawer'; }
   // #market, #market/new, #market/inbox, #market/mine, #market/chat/<id> or #market/<listing id>
   if (h === 'market' || h.startsWith('market/')) { mkRoute = h.slice(7); h = 'market'; }
+  // #community, #community/new or #community/<post id>
+  if (h === 'community' || h.startsWith('community/')) { cmRoute = h.slice(10); h = 'community'; }
   if (h.startsWith('fixes-')) { fixCat = h.slice(6); if (!CATS[fixCat]) fixCat = 'all'; h = 'fixes'; }
   else if (h === 'fixes') fixCat = 'all';
   if (!PAGES.includes(h)) h = 'drawer';
@@ -771,14 +800,14 @@ function route(){
   const el = anchor && document.getElementById(anchor);
   if (el) el.scrollIntoView(); else window.scrollTo(0,0);
 }
-function renderPage(h){ if (h !== 'market') mkLeave(); ({drawer:renderDrawer, market:renderMarket, dashboard:renderDashboard, fixes:renderFixes, settings:renderSettings})[h](); }
+function renderPage(h){ if (h !== 'market') mkLeave(); ({about:renderAbout, drawer:renderDrawer, community:renderCommunity, market:renderMarket, dashboard:renderDashboard, fixes:renderFixes, settings:renderSettings})[h](); }
 function curPage(){ return PAGES.find(p => !$('pg-' + p).hidden); }
 function rerender(){ renderNav(); renderFooter(); renderPage(curPage()); }
 window.addEventListener('hashchange', route);
 
 function renderNav(){
   // Same tabs, in the same order, as the app. The gear opens Settings.
-  $('mainnav').innerHTML = [['drawer',L('Mi cajón','My Drawer')],['market',L('Mercado','Marketplace')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')]]
+  $('mainnav').innerHTML = [['about',L('Acerca de','About')],['drawer',L('Mi cajón','My Drawer')],['community',L('Comunidad','Community')],['market',L('Mercado','Marketplace')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')]]
     .map(([k,t]) => '<a href="#' + k + '">' + esc(t) + '</a>').join('');
   const h = curPage(); document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h && a.setAttribute('aria-current','page'));
   const R = window.__revive || {}, g = $('navgear');
@@ -790,6 +819,150 @@ function renderNav(){
 }
 function setLang(l){ lang = l; try { localStorage.setItem('revive-lang', l); } catch(e){} rerender(); }
 $('lang-es').onclick = () => setLang('es'); $('lang-en').onclick = () => setLang('en');
+
+// ================= ABOUT =================
+// The About page is back (the app keeps About inside Settings). My Drawer stays the home page.
+function heroArt(){
+  return '<svg viewBox="0 0 520 420" role="img" aria-label="' + esc(L('Un cajón con aparatos en desuso y tres caminos: reparar, regalar o reciclar','A drawer of unused devices with three paths: repair, give away or recycle')) + '">' +
+  '<defs><clipPath id="dr"><rect x="60" y="250" width="230" height="110" rx="10"/></clipPath></defs>' +
+  // paths
+  '<path d="M290 280 C 360 280, 370 120, 440 110" fill="none" stroke="var(--repair)" stroke-width="3" class="flow"/>' +
+  '<path d="M290 300 C 370 300, 380 230, 440 225" fill="none" stroke="var(--give)" stroke-width="3" class="flow"/>' +
+  '<path d="M290 325 C 370 325, 380 340, 440 340" fill="none" stroke="var(--recycle)" stroke-width="3" class="flow"/>' +
+  // destination tags
+  '<g font-family="Figtree, sans-serif" font-weight="700" font-size="15">' +
+  '<rect x="400" y="86" width="112" height="46" rx="23" fill="var(--repair-soft)" stroke="var(--repair)" stroke-width="1.5"/><text x="456" y="114" text-anchor="middle" fill="var(--repair)">' + esc(L('Reparar','Repair')) + '</text>' +
+  '<rect x="400" y="202" width="112" height="46" rx="23" fill="var(--give-soft)" stroke="var(--give)" stroke-width="1.5"/><text x="456" y="230" text-anchor="middle" fill="var(--give)">' + esc(L('Regalar','Give away')) + '</text>' +
+  '<rect x="400" y="317" width="112" height="46" rx="23" fill="var(--recycle-soft)" stroke="var(--recycle)" stroke-width="1.5"/><text x="456" y="345" text-anchor="middle" fill="var(--recycle)">' + esc(L('Reciclar','Recycle')) + '</text></g>' +
+  // devices peeking out of the drawer
+  '<g fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round">' +
+  '<rect x="80" y="150" width="120" height="80" rx="6" transform="rotate(-6 140 190)"/><path d="M68 236 L214 222" />' +
+  '<rect x="200" y="120" width="44" height="86" rx="8" transform="rotate(10 222 163)"/>' +
+  '<rect x="150" y="196" width="70" height="56" rx="6" transform="rotate(4 185 224)"/>' +
+  '</g>' +
+  '<path d="M110 205 c20 -30 40 10 60 -12" fill="none" stroke="var(--sage)" stroke-width="3"/>' +
+  '<path d="M238 212 c 20 10 10 30 30 34" fill="none" stroke="var(--ink)" stroke-width="2"/>' +
+  // drawer box
+  '<rect x="40" y="240" width="270" height="140" rx="14" fill="var(--navbg)"/>' +
+  '<rect x="60" y="250" width="230" height="110" rx="10" fill="var(--sage-soft)"/>' +
+  '<rect x="140" y="345" width="70" height="12" rx="6" fill="var(--navbg)"/>' +
+  '<text x="175" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--muted)">' + esc(L('mi cajón','my drawer')) + '</text>' +
+  '</svg>';
+}
+function stepIcon(i){
+  const s = [
+    '<rect x="8" y="22" width="40" height="26" rx="4"/><path d="M20 22v-8h16v8M22 35h12"/>',
+    '<path d="M28 8v14"/><path d="M28 22 L12 40M28 22v20M28 22l16 18"/><circle cx="12" cy="44" r="4"/><circle cx="28" cy="46" r="4"/><circle cx="44" cy="44" r="4"/>',
+    '<path d="M28 50s-14-13-14-24a14 14 0 0 1 28 0c0 11-14 24-14 24z"/><circle cx="28" cy="26" r="5"/>',
+    '<rect x="9" y="12" width="38" height="36" rx="4"/><path d="M9 22h38M19 8v8M37 8v8M18 32l6 6 12-12"/>'
+  ][i];
+  return '<svg viewBox="0 0 56 56" fill="none" stroke="var(--forest)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + s + '</svg>';
+}
+function aiCamArt(){
+  return '<svg viewBox="0 0 360 440" role="img" aria-label="' + esc(L('Un celular apunta su cámara a una tablet con la pantalla rota y la IA responde','A phone points its camera at a tablet with a cracked screen and the AI replies')) + '">' +
+  '<rect x="70" y="20" width="220" height="400" rx="30" fill="var(--navbg)"/>' +
+  '<rect x="84" y="54" width="192" height="250" rx="12" fill="var(--sage-soft)"/>' +
+  // tablet in viewfinder
+  '<g transform="rotate(-8 180 180)"><rect x="118" y="110" width="124" height="150" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>' +
+  '<path d="M140 128 L170 170 L158 196 L196 232 L188 250" fill="none" stroke="var(--danger)" stroke-width="2"/><path d="M170 170 L214 160" fill="none" stroke="var(--danger)" stroke-width="1.6"/></g>' +
+  // focus corners
+  '<g fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"><path d="M104 84v-18h18"/><path d="M256 84v-18h-18"/><path d="M104 274v18h18"/><path d="M256 274v18h-18"/></g>' +
+  '<line x1="100" x2="260" y1="150" y2="150" stroke="var(--lime)" stroke-width="2" opacity=".8" class="scan"/>' +
+  // AI bubble
+  '<rect x="96" y="316" width="168" height="64" rx="14" fill="var(--surface)"/>' +
+  '<rect x="108" y="328" width="26" height="16" rx="4" fill="var(--lime)"/><text x="121" y="340" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="var(--lime-ink)">IA</text>' +
+  '<text x="142" y="341" font-family="Figtree, sans-serif" font-size="12" font-weight="700" fill="var(--ink)">' + esc(L('Pantalla rota','Cracked screen')) + '</text>' +
+  '<text x="108" y="365" font-family="Figtree, sans-serif" font-size="11.5" fill="var(--muted)">' + esc(L('¿El táctil responde?','Does touch still work?')) + '</text>' +
+  '<circle cx="180" cy="400" r="9" fill="none" stroke="var(--navink)" stroke-width="2.5"/>' +
+  '</svg>';
+}
+const stat = (n, l, s) => '<div class="stat"><span class="n tnum">' + esc(n) + '</span><span>' + esc(l) + '</span><span class="src">' + esc(s) + '</span></div>';
+const src = (u, t) => '<li><a href="' + u + '">' + esc(t) + '</a></li>';
+
+function renderAbout(){
+  $('pg-about').innerHTML =
+  '<section class="hero">' +
+    '<div><p class="eyebrow">Santiago · La Florida · San Bernardo</p>' +
+    '<h1 style="margin-top:14px">' + esc(L('Ese celular viejo en el cajón: ¿reparar, regalar o reciclar?','That old phone in your drawer: repair, give away or recycle?')) + '</h1>' +
+    '<p class="lead" style="margin-top:18px">' + esc(L('Anota los aparatos que ya no usas. Revive sugiere un camino para cada uno, muestra qué lugares de tu comuna lo reciben y guarda un plan con fecha para la entrega.','List the devices you no longer use. Revive suggests a route for each one, shows which places in your comuna take it, and keeps a dated plan for the handover.')) + '</p>' +
+    '<div class="cta"><a class="btn lime" href="#drawer">' + esc(L('Ordenar mi cajón','Organise my drawer')) + '</a><a class="btn" href="#camera">' + camIcon() + esc(L('Probar Revo IA','Try Revo AI')) + '</a><a class="btn ghost" href="#how">' + esc(L('Cómo funciona','How it works')) + '</a></div></div>' +
+    '<div class="hero-art">' + heroArt() + '</div>' +
+  '</section>' +
+
+  '<section class="band aicam" id="ai-camera"><div><p class="eyebrow"><span class="aitag">IA</span> Revo IA</p>' +
+    '<h2 style="margin-top:10px">' + esc(L('¿No sabes qué tiene? Pregúntale a Revo IA.','Not sure what\'s wrong with it? Ask Revo AI.')) + '</h2>' +
+    '<p class="lead" style="margin-top:14px">' + esc(L('Cuéntale qué pasa o muéstrale fotos o un video corto. Te hace algunas preguntas y te explica las causas probables, cada una con una revisión segura, y si conviene repararlo, regalarlo o reciclarlo.','Tell it what is happening, or show it photos or a short video. It asks a few questions and explains the likely causes, each with a safe check, and whether to repair, give away or recycle it.')) + '</p>' +
+    '<ol class="aisteps">' + [
+      [L('Cuéntale o muéstralo','Tell or show it'), L('Describe la falla, o agrega fotos o un video corto del aparato.','Describe the fault, or add photos or a short video of the device.')],
+      [L('Responde','Answer'), L('Revo IA hace como máximo tres preguntas, una a la vez, y revisa primero la seguridad.','Revo AI asks at most three questions, one at a time, and checks safety first.')],
+      [L('Decide','Decide'), L('Recibe las causas probables y un camino. Agrega el aparato a tu cajón con un toque.','Get the likely causes and a route. Add the device to your drawer in one tap.')]
+    ].map(s => '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>').join('') + '</ol>' +
+    '<div class="cta" style="margin-top:22px"><a class="btn lime" href="#camera">' + camIcon() + esc(L('Diagnosticar con Revo IA','Diagnose with Revo AI')) + '</a></div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('Las imágenes solo se usan para la revisión y no se guardan; de un video solo se usan algunas imágenes fijas, sin audio. Es una estimación de IA, no un diagnóstico técnico, y nunca da instrucciones caseras para baterías o electricidad.','Images are only used for the check and are not saved; from a video only a few still frames are used, no audio. It is an AI estimate, not a technical diagnosis, and never gives DIY steps for batteries or mains electricity.')) + '</p></div>' +
+    '<div class="aicam-art">' + aiCamArt() + '</div></section>' +
+
+  '<section class="band">' +
+    '<h2>' + esc(L('Los residuos electrónicos en Chile','Electronic waste in Chile')) + '</h2>' +
+    '<div class="stats">' +
+      stat('220.000 t', L('residuos electrónicos generados al año en Chile (aprox.)','e-waste generated in Chile each year (approx.)'), 'MMA 2026') +
+      stat('4,1–4,9%', L('se recicla formalmente (según la fuente)','formally recycled (depends on source)'), 'MMA 2026 · Decreto 22') +
+      stat('58%', L('de quienes guardan aparatos no ha encontrado dónde llevarlos','of people keeping devices haven\'t found where to take them'), 'IPP UNAB 2024') +
+      stat('94%', L('los llevaría si hubiera un punto cerca de su casa','would take them to a drop-off point near home'), 'IPP UNAB 2024') +
+    '</div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('Estimaciones nacionales y resultados de encuestas, no cifras propias de las tres comunas. El 94% es una intención declarada, no una conducta medida.','National estimates and survey results, not figures for the three comunas. The 94% is stated intent, not measured behaviour.')) + '</p>' +
+    '<h3 style="margin-top:32px">' + esc(L('Por qué los aparatos se quedan en el cajón','Why devices stay in the drawer')) + '</h3>' +
+    '<ul class="why">' + [
+      L('No sabemos si se pueden reparar.','We don\'t know whether they can be repaired.'),
+      L('No sabemos dónde donarlos o reciclarlos.','We don\'t know where to donate or recycle them.'),
+      L('Nos preocupan los datos personales que quedan dentro.','We worry about the personal data left on them.'),
+      L('Desconfiamos de lo que pasa después de entregarlos.','We doubt what happens after we hand them over.')
+    ].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>' +
+
+  '<section class="band" id="how">' +
+    '<h2>' + esc(L('Cómo funciona','How it works')) + '</h2>' +
+    '<ol class="steps">' + [
+      [L('Anota tus aparatos','List your devices'), L('Agrega los celulares, notebooks, cargadores y otros aparatos que tienes guardados, o deja que Revo IA los agregue por ti.','Add the unused phones, laptops, chargers and other electronics sitting around your home, or let Revo AI add them for you.')],
+      [L('Recibe una recomendación','Get a recommendation'), L('Revive sugiere si reparar, regalar o reciclar cada aparato, y explica por qué.','Revive suggests whether each device should be repaired, given away or recycled, and explains why.')],
+      [L('Encuentra dónde va','Find where it belongs'), L('Ve talleres, reacondicionadores, lugares de donación y puntos de reciclaje que aceptan ese aparato.','See repairers, refurbishers, donation places and recycling points that accept that device.')],
+      [L('Arma un plan','Make a plan'), L('Elige destinos, junta tus aparatos en un solo viaje y fija un recordatorio.','Choose destinations, group your devices into one trip and set a reminder.')]
+    ].map((s,i) => '<li>' + stepIcon(i) + '<h3>' + esc(s[0]) + '</h3><p class="muted">' + esc(s[1]) + '</p></li>').join('') + '</ol>' +
+    '<p class="muted" style="margin-top:20px;max-width:70ch">' + esc(L('Santiago Recicla ya tiene un mapa de puntos de reciclaje. Revive sirve para el paso anterior: decidir si un aparato debería reciclarse, y adónde llevarlo si no.','Santiago Recicla already maps recycling points. Revive is for the step before that: deciding whether a device should be recycled at all, and where it should go if not.')) + ' <a href="https://santiagorecicla.mma.gob.cl/mapa/">Santiago Recicla</a></p></section>' +
+
+  '<section class="band">' +
+    '<h2>' + esc(L('Reciclar va al final','Recycling comes last')) + '</h2>' +
+    '<div class="routes">' +
+      '<div class="route repair"><span class="ord">1</span><h3>' + esc(L('Reparar','Repair')) + '</h3><p>' + esc(L('Muchas veces una pantalla, batería o puerto que falla se puede cambiar, y el aparato sigue en uso.','A failing screen, battery or port can often be replaced, and the device stays in use.')) + '</p></div>' +
+      '<div class="route give"><span class="ord">2</span><h3>' + esc(L('Regalar o donar','Give away or donate')) + '</h3><p>' + esc(L('Otra persona puede reutilizar un aparato que aún funciona.','Someone else can reuse a device that still works.')) + '</p></div>' +
+      '<div class="route recycle"><span class="ord">3</span><h3>' + esc(L('Reciclar','Recycle')) + '</h3><p>' + esc(L('Lo que ya no se puede reutilizar va a un punto de recolección o reciclaje formal.','What can\'t reasonably be reused goes to a formal collection or recycling point.')) + '</p></div>' +
+    '</div>' +
+    '<p class="small muted" style="margin-top:14px">' + esc(L('El decreto de la ley REP para aparatos electrónicos (2026) también cuenta la preparación para la reutilización.','Chile\'s 2026 REP decree for electronics also counts preparation for reuse.')) + '</p></section>' +
+
+  '<section class="band">' +
+    '<h2>' + esc(L('Más que un cajón','More than a drawer')) + '</h2>' +
+    '<div class="routes">' +
+      '<div class="card about-more"><h3>' + esc(L('Mercado','Marketplace')) + '</h3><p class="muted">' + esc(L('Vende o regala lo que aún sirve, o encuentra aparatos y repuestos cerca de ti. Conversa con quien publica sin compartir tu número.','Sell or give away what still works, or find devices and parts near you. Message sellers without sharing your number.')) + '</p><a class="btn sm" href="#market">' + esc(L('Ver el mercado','Browse the marketplace')) + ' →</a></div>' +
+      '<div class="card about-more"><h3>' + esc(L('Comunidad','Community')) + '</h3><p class="muted">' + esc(L('Mira lo que otros hicieron con tecnología vieja (servidores caseros, cámaras, pantallas nuevas) y comparte tu proyecto.','See what people made from old tech (home servers, cameras, new screens) and share your own project.')) + '</p><a class="btn sm" href="#community">' + esc(L('Ver la comunidad','See the community')) + ' →</a></div>' +
+      '<div class="card about-more"><h3>' + esc(L('Reparaciones comunes','Common fixes')) + '</h3><p class="muted">' + esc(L('Guías para las fallas más frecuentes, cuánto cuesta en tiempo y dificultad, y cuándo conviene llamar a un técnico.','Guides to the most frequent faults, how hard they are, and when it\'s better to call a repairer.')) + '</p><a class="btn sm" href="#fixes">' + esc(L('Ver las guías','See the guides')) + ' →</a></div>' +
+    '</div></section>' +
+
+  '<section class="band grid2"><div>' +
+    '<h2>' + esc(L('A quién ayuda','Who it helps')) + '</h2>' +
+    '<div class="benefit" style="grid-template-columns:1fr 1fr">' + [
+      [L('Hogares','Households'), L('Saben qué hacer con cada aparato y adónde llevarlo.','Know what to do with each device and where to take it.')],
+      [L('Técnicos','Repairers'), L('Podrían recibir aparatos reparables.','Could receive repairable devices.')],
+      [L('Reacondicionadores','Refurbishers'), L('Encuentran aparatos aptos para reutilizar.','Find devices suitable for reuse.')],
+      [L('Municipios y sistemas de gestión','Municipalities and collection systems'), L('Podrían aumentar la participación de los hogares.','Could raise household participation.')]
+    ].map(b => '<div><h4>' + esc(b[0]) + '</h4><p class="muted small">' + esc(b[1]) + '</p></div>').join('') + '</div></div>' +
+    '<div>' +
+    '<h2>' + esc(L('ODS 12.5','SDG 12.5')) + '</h2>' +
+    '<div class="sdg">' +
+      '<span class="code primary">12.5</span><p>' + esc(L('Reducir la generación de residuos mediante prevención, reducción, reciclaje y reutilización.','Reduce waste through prevention, reduction, recycling and reuse.')) + ' <a href="https://sdgs.un.org/goals/goal12">ONU</a></p>' +
+    '</div>' +
+    '<p class="small muted" style="margin-top:18px">' + esc(L('Contacto: [EQUIPO — agregar] · Proyecto para un evento sobre los ODS','Contact: [TEAM — add] · Project for an SDG event')) + '</p></div></section>' +
+
+  '<section class="band" id="sources"><h2 style="font-size:1.4rem">' + esc(L('Fuentes','Sources')) + '</h2>' +
+    '<ul class="sources small" style="margin-top:14px;padding-left:18px">' + SOURCES.map(([u, t]) => src(u, t)).join('') + '</ul></section>';
+}
 
 // ================= DRAWER =================
 // Like the app's My Drawer: the Revo AI chat on top, your devices with a search and route
@@ -1613,6 +1786,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('ai-')){ aiClick(a, t); }
   else if (a.startsWith('acct-')){ acctClick(a, t); }
   else if (a.startsWith('dg-')){ dgClick(a, t); }
+  else if (a.startsWith('cm-')){ cmClick(a, t); }
   else if (a === 'set-lang'){ setLang(t.dataset.v); }
   else if (a === 'drawer-filter'){ drawerFilter = t.dataset.v; renderDevList(); }
   else if (a.startsWith('mk-')){ mkClick(a, t, e); }
@@ -1886,9 +2060,10 @@ function generalSettings(){
       li(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) +
       li(L('Reportes anónimos de fallas (solo si aceptas): el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.','Anonymous fault reports (only if you agree): the device type, brand, model, age and condition, and Revo AI\'s summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.')) +
       '</ul><label class="consent" style="margin-top:10px"><input type="checkbox" id="set-share"' + (shareIssues === 'yes' ? ' checked' : '') + '><span>' + esc(L('Compartir reportes anónimos de fallas','Share anonymous fault reports')) + '</span></label></details>' +
-    '<details class="card acc" id="set-about" style="margin-top:12px"' + (location.hash === '#sources' ? ' open' : '') + '><summary>' + esc(L('Acerca de Revive','About Revive')) + '</summary>' +
+    '<details class="card acc" id="set-about" style="margin-top:12px"><summary>' + esc(L('Acerca de Revive','About Revive')) + '</summary>' +
       '<p class="small">' + esc(L('Una herramienta para que los hogares de Santiago, La Florida y San Bernardo decidan qué hacer con cada aparato en desuso: repararlo, regalarlo o reciclarlo, con el reciclaje al final. Alineada con el ODS 12.5.','A tool for households in Santiago, La Florida and San Bernardo to decide what to do with every unused device: repair it, give it away or recycle it, with recycling last. Aligned with SDG 12.5.')) + '</p>' +
       '<ul class="small">' + li(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + li(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</ul>' +
+      '<p class="small" style="margin-top:10px"><a href="#about">' + esc(L('Ver la página Acerca de Revive','Read the full About page')) + ' →</a></p>' +
       '<p class="small" style="margin-top:10px"><b>' + esc(L('Fuentes e investigación','Sources and research')) + '</b></p>' +
       '<ul class="small">' + SOURCES.map(([u, t]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul></details>';
 }
@@ -2167,12 +2342,239 @@ async function mkClick(a, t, e){
   else if (a === 'mk-list-device'){ mk.fromDevice = t.dataset.id; location.hash = '#market/new'; }
 }
 
+// ================= COMMUNITY =================
+// Like the app's Community tab (app/src/app/(tabs)/community.tsx, community/[id].tsx and
+// community/new.tsx): what people made from old tech, with photos, likes and comments.
+// Newest posts first, then example posts by the Revive team (always tagged "Example"),
+// so the feed is never empty. Routes: #community, #community/new, #community/<id>.
+let cmRoute = '';
+const cm = {posts:null, err:false, post:undefined, comments:[], draft:'', busy:false, msg:'', photos:[], title:'', type:'laptop', body:''};
+const CM = () => (window.__revive || {}).community;
+const CM_MAX = 4;
+const CM_ART = {
+  homelab: `<rect width="320" height="240" fill="var(--sage-soft)"/><circle cx="250" cy="62" r="34" fill="var(--surface)" opacity=".7"/><path d="M60 150 L260 150 L280 190 L40 190 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 190 L280 190 L280 198 L40 198 Z" fill="var(--sage)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="var(--sage-soft)" stroke="var(--ink)" stroke-width="2"><rect x="78" y="158" width="18" height="8" rx="2"/><rect x="100" y="158" width="18" height="8" rx="2"/><rect x="122" y="158" width="18" height="8" rx="2"/><rect x="144" y="158" width="18" height="8" rx="2"/><rect x="166" y="158" width="18" height="8" rx="2"/><rect x="188" y="158" width="18" height="8" rx="2"/><rect x="210" y="158" width="18" height="8" rx="2"/><rect x="72" y="170" width="18" height="8" rx="2"/><rect x="94" y="170" width="130" height="8" rx="2"/><rect x="228" y="170" width="18" height="8" rx="2"/></g><path d="M92 150 v-10 h20 v10 M208 150 v-10 h20 v10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="182" r="4" fill="var(--lime)" stroke="var(--ink)" stroke-width="1.5"/><path d="M280 180 C300 180 300 140 300 120" fill="none" stroke="var(--repair)" stroke-width="4" stroke-linecap="round"/><rect x="292" y="104" width="16" height="16" rx="3" fill="var(--repair)"/><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="var(--surface)"><rect x="44" y="54" width="62" height="44" rx="10"/><rect x="122" y="40" width="62" height="44" rx="10"/><rect x="200" y="78" width="62" height="44" rx="10" fill="var(--surface)"/></g><path d="M70 66 l16 10 l-16 10 z" fill="var(--repair)"/><path d="M153 50 l14 6 v9 c0 8 -6 12 -14 15 c-8 -3 -14 -7 -14 -15 v-9 z" fill="var(--give-soft)" stroke="var(--give)" stroke-width="2.5" stroke-linejoin="round"/><path d="M218 106 a9 9 0 0 1 3 -17 a12 12 0 0 1 22 2 a8 8 0 0 1 1 15 z" fill="var(--recycle-soft)" stroke="var(--recycle)" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 98 L100 150 M153 84 L160 150 M231 122 L220 150" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 5" fill="none"/>`,
+  phonecam: `<rect width="320" height="240" fill="var(--repair-soft)"/><rect x="40" y="26" width="240" height="190" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 26 v190 M40 121 h240" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 200 l40 -40 M70 210 l60 -60 M190 110 l40 -40 M205 112 l50 -50" stroke="var(--sage)" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="121" r="14" fill="var(--sage)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 121 L160 96" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="124" y="70" width="72" height="34" rx="8" fill="var(--sage)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="48" width="112" height="60" rx="10" fill="var(--ink)" stroke="var(--ink)" stroke-width="3"/><rect x="114" y="56" width="92" height="44" rx="5" fill="var(--repair)"/><circle cx="200" cy="64" r="5" fill="var(--danger)"/><path d="M126 92 l18 -18 l12 12 l10 -8 l20 14" fill="none" stroke="var(--repair-soft)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="var(--repair)" stroke-width="4" stroke-linecap="round"><path d="M232 168 a16 16 0 0 1 22 0"/><path d="M224 158 a28 28 0 0 1 38 0"/><path d="M216 148 a40 40 0 0 1 54 0"/></g><circle cx="243" cy="178" r="4" fill="var(--repair)"/>`,
+  dashboard: `<rect width="320" height="240" fill="var(--recycle-soft)"/><path d="M0 196 H320" stroke="var(--sage)" stroke-width="3"/><rect x="70" y="40" width="180" height="128" rx="14" fill="var(--ink)" stroke="var(--ink)" stroke-width="3"/><rect x="82" y="52" width="156" height="104" rx="6" fill="var(--surface)"/><rect x="92" y="62" width="64" height="40" rx="5" fill="var(--warn-soft)"/><circle cx="112" cy="82" r="9" fill="var(--lime)" stroke="var(--warn)" stroke-width="2"/><path d="M130 76 h18 M130 86 h12" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"/><rect x="164" y="62" width="64" height="84" rx="5" fill="var(--sage-soft)"/><g stroke="var(--give)" stroke-width="3" stroke-linecap="round"><path d="M174 76 h44 M174 90 h36 M174 104 h40 M174 118 h28 M174 132 h34"/></g><rect x="92" y="110" width="64" height="36" rx="5" fill="var(--repair-soft)"/><g fill="var(--repair)"><rect x="100" y="118" width="8" height="8" rx="1"/><rect x="112" y="118" width="8" height="8" rx="1"/><rect x="124" y="118" width="8" height="8" rx="1"/><rect x="136" y="118" width="8" height="8" rx="1"/><rect x="100" y="130" width="8" height="8" rx="1"/><rect x="112" y="130" width="8" height="8" rx="1" fill="var(--danger)"/><rect x="124" y="130" width="8" height="8" rx="1"/></g><path d="M160 168 C160 182 150 190 150 196" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M240 196 v-22 h30 v22" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M270 180 h8 a6 6 0 0 1 0 10 h-8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M248 166 c0 -6 6 -6 6 -12 M260 166 c0 -6 6 -6 6 -12" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"/>`,
+  nas: `<rect width="320" height="240" fill="var(--give-soft)"/><rect x="150" y="34" width="110" height="176" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="56" width="78" height="26" rx="4" fill="var(--sage-soft)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="90" width="78" height="26" rx="4" fill="var(--sage-soft)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="232" cy="69" r="4" fill="var(--lime)"/><circle cx="232" cy="103" r="4" fill="var(--lime)"/><path d="M176 69 h36 M176 103 h36" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><g stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"><path d="M170 140 h70 M170 150 h70 M170 160 h70"/></g><circle cx="205" cy="190" r="7" fill="var(--sage)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="70" width="52" height="92" rx="9" fill="var(--ink)" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="80" width="40" height="66" rx="3" fill="var(--surface)"/><path d="M44 140 l10 -14 l8 9 l6 -6 l8 11 z" fill="var(--give)"/><circle cx="70" cy="96" r="5" fill="var(--lime)"/><g fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="96" y="58" width="34" height="28" rx="4" transform="rotate(-8 113 72)"/><rect x="100" y="100" width="34" height="28" rx="4" transform="rotate(6 117 114)"/></g><path d="M103 80 l7 -9 l5 6 l4 -4 l6 8 z" fill="var(--repair)" transform="rotate(-8 113 72)"/><path d="M107 122 l7 -9 l5 6 l4 -4 l6 8 z" fill="var(--recycle)" transform="rotate(6 117 114)"/><path d="M92 160 C118 170 128 150 142 150" fill="none" stroke="var(--give)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 7"/><path d="M136 144 l8 6 l-8 6" fill="none" stroke="var(--give)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  monitor: `<rect width="320" height="240" fill="var(--warn-soft)"/><path d="M30 196 H290" stroke="var(--recycle)" stroke-width="3" stroke-linecap="round" opacity=".4"/><rect x="36" y="128" width="96" height="62" rx="5" fill="var(--sage)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 190 h112 l-6 8 h-100 z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="136" width="80" height="46" rx="2" fill="var(--repair)"/><path d="M150 70 L286 70 L286 168 L150 168 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><rect x="158" y="78" width="120" height="82" rx="2" fill="var(--repair)"/><path d="M166 92 h56 M166 104 h80 M166 116 h40" stroke="var(--repair-soft)" stroke-width="5" stroke-linecap="round"/><path d="M262 168 L274 196 M174 168 L166 196" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 168 v10" stroke="var(--muted)" stroke-width="5"/><rect x="192" y="178" width="46" height="16" rx="3" fill="var(--give)" stroke="var(--ink)" stroke-width="2"/><g fill="var(--lime)"><rect x="198" y="182" width="7" height="7" rx="1"/><rect x="209" y="182" width="12" height="8" rx="1"/></g><circle cx="230" cy="186" r="2.5" fill="var(--warn-soft)"/><path d="M132 176 C160 176 170 186 192 186" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"><path d="M110 40 l8 12 M132 32 v14 M154 40 l-8 12"/></g>`,
+};
+
+// Written by the Revive team to show what kind of thing to share (same as the app's EXAMPLES).
+const CM_EXAMPLES = [
+  {id:'example-homelab', art:'homelab', device_type:'laptop',
+    title:['Un notebook con la pantalla rota, ahora servidor de la casa','Cracked-screen laptop, now our 24/7 home server'],
+    body:['Cambiar la pantalla costaba más que el notebook, así que se la saqué: desatornillé las bisagras y desconecté el cable de video antes de tirar. Le instalé Linux y ahora corre todo el día: un servidor de películas para la tele, un bloqueador de anuncios para el wifi y respaldos automáticos de los computadores de la casa. Gasta unos 10 W y la batería sirve de respaldo cuando se corta la luz.\n\nConsejos: déjalo donde le entre aire, y si la batería está hinchada, sácala y recíclala antes de dejarlo enchufado.',
+      'A new screen cost more than the laptop was worth, so I took it off: unscrewed the hinges and unplugged the display cable before pulling. I put Linux on it and now it runs all day: a movie server for the TV, an ad blocker for the whole Wi-Fi, and automatic backups of the family computers. It draws about 10 W, and the battery works as a backup when the power cuts out.\n\nTips: keep it somewhere with airflow, and if the battery is swollen, take it out and recycle it before leaving it plugged in.']},
+  {id:'example-phonecam', art:'phonecam', device_type:'phone',
+    title:['Mi celular viejo vigila la entrada','My old phone now watches the front door'],
+    body:['Tenía un Android de 2018 con la batería cansada. Lo restablecí de fábrica, le instalé una app de cámara IP gratuita y lo pegué a la ventana con un soporte de auto. Me avisa cuando detecta movimiento y puedo ver la entrada desde mi celular nuevo.\n\nConsejo: queda enchufado todo el día, así que limita la carga al 80 % si el teléfono lo permite y revisa de vez en cuando que la batería no se hinche.',
+      'I had a 2018 Android with a tired battery. I factory-reset it, installed a free IP camera app and stuck it to the window with a car mount. It alerts me when it sees movement, and I can check the front door from my new phone.\n\nTip: it\'s plugged in all day, so cap charging at 80% if the phone allows it, and check now and then that the battery isn\'t swelling.']},
+  {id:'example-dashboard', art:'dashboard', device_type:'tablet',
+    title:['Tablet olvidada → panel de la cocina','Forgotten tablet → kitchen wall dashboard'],
+    body:['La tablet ya no daba para juegos, pero para esto sobra. Está colgada en la pared de la cocina con el calendario de la familia, el clima, la lista de compras y las recetas. La pantalla se apaga sola de noche.\n\nLe pasé un cable largo por detrás de un mueble para que se vea ordenado.',
+      'The tablet was too slow for games, but it\'s plenty for this. It hangs on the kitchen wall showing the family calendar, the weather, the shopping list and recipes. The screen turns itself off at night.\n\nI ran a long cable behind a cupboard so it looks tidy.']},
+  {id:'example-nas', art:'nas', device_type:'desktop',
+    title:['El PC de la oficina ahora guarda las fotos de la familia','Old office PC now keeps the family photos'],
+    body:['Un PC de escritorio que nadie usaba, dos discos duros y un sistema gratuito para servidores de archivos. Los celulares de la familia respaldan sus fotos solos cada noche, y si un disco falla, el otro tiene una copia. Ya no pagamos almacenamiento en la nube.',
+      'A desktop nobody used, two hard drives and a free file-server system. Everyone\'s phones back up their photos automatically every night, and if one drive fails the other has a copy. We stopped paying for cloud storage.']},
+  {id:'example-monitor', art:'monitor', device_type:'monitor',
+    title:['La pantalla de un notebook muerto, ahora segundo monitor','A dead laptop\'s screen, now a portable second monitor'],
+    body:['La placa del notebook murió pero la pantalla estaba perfecta. Busqué el número de modelo en la etiqueta de atrás del panel y compré una placa controladora compatible. Le hice un marco de madera con una patita, y ahora la uso como segunda pantalla.\n\nConsejo: la placa tiene que coincidir exactamente con el modelo del panel; revisa bien antes de comprar.',
+      'The laptop\'s motherboard died but the screen was perfect. I looked up the model number on the label behind the panel and bought a matching controller board. I built a wooden frame with a little stand, and now it\'s my second screen.\n\nTip: the board has to match the panel\'s exact model number, so double-check before buying.']}
+];
+const cmArt = name => '<svg viewBox="0 0 320 240" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' + CM_ART[name] + '</svg>';
+const cmWas = type => '<span class="pill grey">' + esc(L('Antes: ','Was: ') + L(TYPES[type][0], TYPES[type][1]).toLowerCase()) + '</span>';
+const CM_ICO = {
+  heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>'
+};
+// "Ana · 3 h ago", or "Revive · Example" on example posts.
+function cmAuthor(post, example){
+  const name = example ? 'Revive' : personName(post && post.author);
+  return '<div class="cm-author"><span class="cm-av' + (example ? ' ex' : '') + '">' + esc(name.replace('@','').slice(0,1).toUpperCase()) + '</span>' +
+    '<span class="cm-who"><b>' + esc(name) + '</b>' + (!example && post ? '<span class="small muted">' + esc(ago(post.created_at)) + '</span>' : '') + '</span>' +
+    (example ? '<span class="pill grey">' + esc(L('Ejemplo','Example')) + '</span>' : '') + '</div>';
+}
+function cmLike(post){
+  return '<button type="button" class="cm-stat' + (post.liked ? ' on' : '') + '" data-act="cm-like" data-id="' + esc(post.id) + '" aria-pressed="' + post.liked + '" aria-label="' + esc(post.liked ? L('Quitar me gusta','Unlike') : L('Me gusta','Like')) + '">' + CM_ICO.heart + '<span>' + post.likes + '</span></button>';
+}
+function cmCard(post, example){
+  const t = example ? {title:L(example.title[0], example.title[1]), body:L(example.body[0], example.body[1])} : {title:post.title, body:post.body};
+  const type = example ? example.device_type : post.device_type, href = '#community/' + (example ? example.id : post.id);
+  const cover = example ? cmArt(example.art) : post.photos[0] ? '<img src="' + esc(CM().photoUrl(post.photos[0])) + '" alt="" loading="lazy">' : icon(type);
+  return '<article class="card cm-card"><a class="cm-open" href="' + href + '">' +
+      '<div class="cm-head">' + cmAuthor(post, example) + '</div>' +
+      '<div class="cm-cover' + (example || (post && post.photos[0]) ? '' : ' ph') + '">' + cover + '</div>' +
+      '<div class="cm-text"><h3>' + esc(t.title) + '</h3>' + (t.body ? '<p class="small muted cm-clamp">' + esc(t.body) + '</p>' : '') + '</div></a>' +
+    '<div class="cm-foot">' + cmWas(type) + '<span style="flex:1"></span>' +
+      (post ? cmLike(post) + '<a class="cm-stat" href="' + href + '" aria-label="' + esc(L('Comentarios','Comments')) + '">' + CM_ICO.chat + '<span>' + post.comments + '</span></a>' : '') + '</div></article>';
+}
+function renderCommunity(){
+  const R = window.__revive || {}, el = $('pg-community');
+  if (cmRoute === 'new') return cmNewPage(el, R);
+  if (cmRoute) return cmPostPage(el, R);
+  if (R.configured && cm.posts === null && !cm.err && !cm.loading) cmLoadFeed();
+  const posts = cm.posts || [];
+  el.innerHTML = '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Comunidad','Community')) + '</p>' +
+      '<h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Hecho con tecnología vieja','Made from old tech')) + '</h1>' +
+      '<p class="lead" style="margin-top:10px">' + esc(L('Lo que la gente hizo con tecnología vieja: servidores caseros, cámaras, pantallas nuevas. Comparte el tuyo.','What people made from old tech: home servers, cameras, new screens. Share yours.')) + '</p></div>' +
+      (R.user ? '<a class="btn lime" href="#community/new">' + esc(L('Compartir un proyecto','Share a project')) + '</a>' : '<a class="btn lime" href="#settings">' + esc(L('Inicia sesión para compartir','Sign in to share')) + '</a>') + '</div>' +
+    (!R.configured ? '<div class="banner" role="note"><b>' + esc(L('Sin conexión','Offline')) + '</b><span>' + esc(L('La comunidad aún no está conectada a Supabase; por ahora solo se ven los ejemplos.','The community isn\'t connected to Supabase yet; only the examples show for now.')) + '</span></div>' : '') +
+    (cm.err ? '<div class="alert danger" role="alert"><span>' + esc(L('No pudimos cargar las publicaciones.','We couldn\'t load the posts.')) + '</span><div class="acts"><button type="button" class="btn sm" data-act="cm-reload">' + esc(L('Reintentar','Retry')) + '</button></div></div>' : '') +
+    (R.configured && cm.posts === null && !cm.err ? '<p class="muted" style="margin-top:20px"><span class="thinking">' + esc(L('Cargando','Loading')) + '</span></p>' : '') +
+    (R.configured && cm.posts && !posts.length && !cm.err ? '<p class="muted" style="margin-top:20px">' + esc(L('Aún no hay publicaciones. ¡Sé el primero!','No posts yet. Be the first!')) + '</p>' : '') +
+    (posts.length ? '<div class="cm-grid">' + posts.map(p => cmCard(p)).join('') + '</div>' : '') +
+    '<div style="margin-top:36px"><h2 style="font-size:1.5rem">' + esc(L('Ideas para empezar','Ideas to get started')) + '</h2><p class="small muted" style="margin-top:4px">' + esc(L('Ejemplos escritos por el equipo de Revive.','Examples written by the Revive team.')) + '</p></div>' +
+    '<div class="cm-grid">' + CM_EXAMPLES.map(x => cmCard(null, x)).join('') + '</div>';
+}
+async function cmLoadFeed(){
+  cm.loading = true;
+  try { cm.posts = await CM().feed(); cm.err = false; } catch(e){ cm.err = true; }
+  cm.loading = false;
+  if (curPage() === 'community' && !cmRoute) renderCommunity();
+}
+// One post: photos, the story, likes and comments. Example posts open here too.
+function cmPostPage(el, R){
+  const back = '<p><a href="#community" class="small" style="font-weight:650">← ' + esc(L('Comunidad','Community')) + '</a></p>';
+  const ex = CM_EXAMPLES.find(x => x.id === cmRoute);
+  if (ex){
+    el.innerHTML = back + '<article class="card cm-post"><div class="cm-cover">' + cmArt(ex.art) + '</div><div class="cm-body">' + cmAuthor(null, true) +
+      '<h1>' + esc(L(ex.title[0], ex.title[1])) + '</h1>' + cmWas(ex.device_type) + '<p class="cm-story">' + esc(L(ex.body[0], ex.body[1])) + '</p>' +
+      '<p class="small muted">' + esc(L('Esta es una publicación de ejemplo del equipo de Revive, para mostrar qué se puede compartir. No se puede comentar.','This is an example post from the Revive team, to show what you can share. It can\'t be commented on.')) + '</p></div></article>';
+    return;
+  }
+  if (!R.configured){ el.innerHTML = back + '<p class="muted">' + esc(L('La comunidad aún no está conectada.','The community isn\'t connected yet.')) + '</p>'; return; }
+  if (cm.post === undefined || (cm.post && cm.post.id !== cmRoute)){
+    cm.post = undefined; cm.comments = []; cm.msg = '';
+    el.innerHTML = back + '<p class="muted"><span class="thinking">' + esc(L('Cargando','Loading')) + '</span></p>';
+    const id = cmRoute;
+    Promise.all([CM().get(id), CM().comments(id).catch(() => { cm.msg = L('No pudimos cargar los comentarios.','We couldn\'t load the comments.'); return []; })])
+      .then(([p, cs]) => { if (cmRoute !== id) return; cm.post = p; cm.comments = cs; renderCommunity(); })
+      .catch(() => { if (cmRoute !== id) return; cm.post = null; renderCommunity(); });
+    return;
+  }
+  const p = cm.post;
+  if (!p){ el.innerHTML = back + '<p class="muted">' + esc(L('Esta publicación ya no existe.','This post no longer exists.')) + '</p>'; return; }
+  const me = R.user && R.user.uid, mine = me === p.author_id;
+  el.innerHTML = back + '<article class="card cm-post">' +
+    (p.photos.length ? '<div class="cm-photos">' + p.photos.map(x => '<img src="' + esc(CM().photoUrl(x)) + '" alt="" loading="lazy">').join('') + '</div>' : '') +
+    '<div class="cm-body">' + cmAuthor(p) + '<h1>' + esc(p.title) + '</h1>' +
+      '<div class="cm-foot" style="padding:0">' + cmWas(p.device_type) + '<span style="flex:1"></span>' + cmLike(p) + '</div>' +
+      (p.body ? '<p class="cm-story">' + esc(p.body) + '</p>' : '') +
+      (mine ? '<div><button type="button" class="btn ghost sm" data-act="cm-del-post">' + esc(L('Borrar mi publicación','Delete my post')) + '</button></div>' : '') +
+      '<section class="cm-comments"><h3>' + esc(L('Comentarios','Comments') + (p.comments ? ' · ' + p.comments : '')) + '</h3>' +
+        (cm.comments.length ? cm.comments.map(c => '<div class="cm-cmt"><p><b>' + esc(personName(c.author)) + '</b>  ' + esc(c.body) + '</p><p class="small muted">' + esc(ago(c.created_at)) +
+          (c.author_id === me ? ' · <button type="button" class="linkbtn" data-act="cm-del-cmt" data-id="' + c.id + '">' + esc(L('Borrar','Delete')) + '</button>' : '') + '</p></div>').join('')
+          : '<p class="small muted">' + esc(L('Nadie ha comentado todavía.','No comments yet.')) + '</p>') +
+        (cm.msg ? '<div class="alert danger" role="alert"><span>' + esc(cm.msg) + '</span></div>' : '') +
+        (R.user ? '<div class="dgin"><label class="vh" for="cm-cmt">' + esc(L('Comentario','Comment')) + '</label><textarea id="cm-cmt" rows="1" maxlength="1000" placeholder="' + esc(L('Escribe un comentario…','Write a comment…')) + '">' + esc(cm.draft) + '</textarea><button type="button" class="btn sm" data-act="cm-send"' + (cm.draft.trim() && !cm.busy ? '' : ' disabled') + '>' + esc(L('Enviar','Send')) + '</button></div>'
+          : '<p class="small"><a href="#settings">' + esc(L('Inicia sesión para comentar.','Sign in to comment.')) + '</a></p>') +
+      '</section></div></article>';
+}
+// Share a project: photos (at least one), a title, what the old device was, and the story.
+const CM_CAM = {list:() => cm.photos, max:() => CM_MAX, changed:() => { cm.msg = ''; cmRenderPhotos(); }, err:m => { cm.msg = m; renderCommunity(); }};
+function cmNewPage(el, R){
+  if (!R.user){
+    el.innerHTML = '<p><a href="#community" class="small" style="font-weight:650">← ' + esc(L('Comunidad','Community')) + '</a></p><div class="empty"><h3 style="color:var(--ink)">' + esc(L('Compartir un proyecto','Share a project')) + '</h3><p>' + esc(L('Inicia sesión para compartir en la comunidad.','Sign in to share with the community.')) + '</p><a class="btn" href="#settings">' + esc(L('Iniciar sesión','Sign in')) + '</a></div>';
+    return;
+  }
+  el.innerHTML = '<p><a href="#community" class="small" style="font-weight:650">← ' + esc(L('Comunidad','Community')) + '</a></p>' +
+    '<form id="cm-form" class="card" novalidate style="max-width:640px;margin-top:12px"><h2 style="font-size:1.6rem">' + esc(L('Compartir un proyecto','Share a project')) + '</h2>' +
+      '<div class="f" style="font-size:.86rem;font-weight:600">' + esc(L('Fotos','Photos')) + ' <span class="opt" id="cm-count"></span></div><div id="cm-photos"></div>' +
+      '<p class="small muted" style="margin-top:-8px">' + esc(L('Muestra lo que hiciste. Evita caras, documentos y pantallas con datos personales.','Show what you made. Avoid faces, documents and screens with personal data.')) + '</p>' +
+      '<label class="f" for="cm-title">' + esc(L('Título','Title')) + '<input type="text" id="cm-title" maxlength="80" value="' + esc(cm.title) + '" placeholder="' + esc(L('Ej.: Mi notebook sin pantalla ahora es un servidor','E.g. My screenless laptop is now a home server')) + '"></label>' +
+      '<label class="f" for="cm-type">' + esc(L('¿Qué era antes?','What was it before?')) + '<select id="cm-type">' + ALL.map(k => '<option value="' + k + '"' + (cm.type === k ? ' selected' : '') + '>' + esc(L(TYPES[k][0], TYPES[k][1])) + '</option>').join('') + '</select></label>' +
+      '<label class="f" for="cm-body">' + esc(L('Cuéntanos cómo lo hiciste','Tell us how you did it')) + ' <span class="opt">(' + esc(L('opcional','optional')) + ')</span><textarea id="cm-body" maxlength="2000" rows="6" style="font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);resize:vertical" placeholder="' + esc(L('Qué tenías, qué hiciste, qué usaste y algún consejo.','What you had, what you did, what you used, and any tips.')) + '">' + esc(cm.body) + '</textarea></label>' +
+      (cm.msg ? '<div class="alert danger" role="alert"><span>' + esc(cm.msg) + '</span></div>' : '') +
+      '<button type="submit" class="btn" id="cm-submit">' + esc(cm.busy ? L('Publicando…','Posting…') : L('Publicar','Post')) + '</button>' +
+      '<p class="small muted" id="cm-hint" style="text-align:center"></p></form>';
+  cmRenderPhotos();
+  $('cm-form').addEventListener('submit', e => { e.preventDefault(); cmSubmit(); });
+}
+function cmRenderPhotos(){
+  const box = $('cm-photos'); if (!box) return;
+  box.innerHTML = '<div class="phgrid">' + cm.photos.map((p, i) => '<figure><img src="' + p.url + '" alt="' + esc(L('Foto ','Photo ') + (i+1)) + '"><button type="button" class="x" data-act="cm-ph-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button></figure>').join('') +
+    (cm.photos.length < CM_MAX ? '<div class="phadd"><button type="button" class="btn ghost sm" data-act="cm-camera">' + camIcon() + esc(L('Tomar foto','Take photo')) + '</button><input type="file" id="cm-files" accept="image/*" multiple class="vh"><label class="btn ghost sm" for="cm-files">' + esc(L('Elegir fotos','Choose photos')) + '</label></div>' : '') + '</div>';
+  $('cm-count').textContent = '(' + cm.photos.length + ' / ' + CM_MAX + ')';
+  const ok = cm.title.trim().length >= 3 && cm.photos.length > 0, b = $('cm-submit');
+  if (b) b.disabled = !ok || cm.busy;
+  $('cm-hint').textContent = !cm.photos.length ? L('Agrega al menos una foto.','Add at least one photo.') : cm.title.trim().length < 3 ? L('Escribe un título de al menos 3 caracteres.','Write a title of at least 3 characters.') : '';
+}
+async function cmAddFiles(files){
+  for (const f of Array.from(files || [])){
+    if (cm.photos.length >= CM_MAX) break;
+    const u = URL.createObjectURL(f);
+    try { const b = await toJpeg(u, 1600); cm.photos.push({blob:b, url:URL.createObjectURL(b)}); }
+    catch(e){ cm.msg = L('No pudimos leer una de las fotos. Prueba con otra.','We couldn\'t read one of the photos. Try another.'); }
+    finally { URL.revokeObjectURL(u); }
+  }
+  cmRenderPhotos();
+}
+async function cmSubmit(){
+  if (cm.busy || cm.title.trim().length < 3 || !cm.photos.length) return;
+  cm.busy = true; cm.msg = ''; renderCommunity();
+  try {
+    const id = await CM().create({title:cm.title.trim(), device_type:cm.type, body:cm.body.trim()}, cm.photos.map(p => p.blob));
+    cm.photos.forEach(p => URL.revokeObjectURL(p.url));
+    Object.assign(cm, {photos:[], title:'', body:'', type:'laptop', busy:false, posts:null});
+    location.hash = '#community/' + id;
+  } catch(e){
+    cm.busy = false; cm.msg = L('No se pudo publicar. Revisa tu conexión e intenta de nuevo.','Couldn\'t post. Check your connection and try again.'); renderCommunity();
+  }
+}
+// The change shows at once and is undone if it fails to save. Signed-out people go to sign in.
+async function cmToggleLike(id){
+  const R = window.__revive || {};
+  if (!R.user){ location.hash = '#settings'; return; }
+  const all = (cm.posts || []).concat(cm.post ? [cm.post] : []).filter(p => p.id === id); if (!all.length) return;
+  const like = !all[0].liked, flip = on => all.forEach(p => { p.liked = on; p.likes = Math.max(0, p.likes + (on ? 1 : -1)); });
+  flip(like); renderCommunity();
+  try { await CM().setLiked(id, like); } catch(e){ flip(!like); renderCommunity(); }
+}
+async function cmClick(a, t){
+  const R = window.__revive || {};
+  if (a === 'cm-like') cmToggleLike(t.dataset.id);
+  else if (a === 'cm-reload'){ cm.err = false; cm.posts = null; renderCommunity(); }
+  else if (a === 'cm-camera') camOpen(CM_CAM);
+  else if (a === 'cm-ph-remove'){ const p = cm.photos.splice(Number(t.dataset.i), 1)[0]; if (p) URL.revokeObjectURL(p.url); cmRenderPhotos(); }
+  else if (a === 'cm-send'){
+    const p = cm.post, body = cm.draft.trim(); if (!p || !body || cm.busy) return;
+    cm.busy = true; cm.msg = ''; renderCommunity();
+    try { const c = await CM().addComment(p.id, body); cm.comments.push(c); p.comments++; cm.draft = ''; }
+    catch(e){ cm.msg = L('No se pudo comentar. Intenta de nuevo.','Couldn\'t post the comment. Try again.'); }
+    cm.busy = false; renderCommunity();
+  }
+  else if (a === 'cm-del-cmt'){
+    if (!confirm(L('¿Borrar tu comentario?','Delete your comment?'))) return;
+    const id = Number(t.dataset.id);
+    try { await CM().deleteComment(id); cm.comments = cm.comments.filter(c => c.id !== id); if (cm.post) cm.post.comments = Math.max(0, cm.post.comments - 1); }
+    catch(e){ cm.msg = L('No se pudo borrar.','Couldn\'t delete it.'); }
+    renderCommunity();
+  }
+  else if (a === 'cm-del-post'){
+    if (!cm.post || !confirm(L('¿Borrar tu publicación? Se borran también sus fotos, me gusta y comentarios.','Delete your post? Its photos, likes and comments are deleted too.'))) return;
+    try { await CM().remove(cm.post); cm.post = undefined; cm.posts = null; location.hash = '#community'; }
+    catch(e){ cm.msg = L('No se pudo borrar.','Couldn\'t delete it.'); renderCommunity(); }
+  }
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'cm-cmt'){ cm.draft = t.value; const b = document.querySelector('[data-act="cm-send"]'); if (b) b.disabled = !cm.draft.trim() || cm.busy; }
+  else if (t.id === 'cm-title'){ cm.title = t.value; cmRenderPhotos(); }
+  else if (t.id === 'cm-body') cm.body = t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'cm-files'){ cmAddFiles(t.files); t.value = ''; }
+  else if (t.id === 'cm-type') cm.type = t.value;
+});
+
 // ================= FOOTER =================
 function renderFooter(){
   $('footer').innerHTML = '<div class="wrap">' +
     '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.','A tool for Santiago households to decide what to do with every unused device.')) + '</p>' +
       '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
-    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#settings">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
+    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
     '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
     '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) + '</li><li>' + esc(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
       '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
