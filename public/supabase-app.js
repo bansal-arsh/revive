@@ -2,7 +2,7 @@
 // Loads Supabase (Auth + Postgres) and exposes a small API on window.__revive that the page
 // script (index.html) uses for accounts, the person's drawer, saved plans, settings and the marketplace:
 //   configured, user, profile, providers, recovery, notice
-//   signUp(email, pw, name) -> {needsConfirmation}   logIn(email, pw)   signInWith("google" | "apple")
+//   signUp(email, pw, name) -> {needsConfirmation}   resendConfirmation(email)   logIn(email, pw)   signInWith("google" | "apple")
 //   logOut(everywhere)   resetPassword(email)   updatePassword(pw)   changePassword(current, next)
 //   deleteAccount({password} | {email})
 //   saveProfile(patch)   uploadAvatar(blob)   removeAvatar()
@@ -121,6 +121,10 @@ async function start() {
     // With "Confirm email" on (Supabase's default) there is no session until the link is opened.
     // An address that already has an account looks the same, so nobody can probe for accounts.
     return { needsConfirmation: !data.session };
+  };
+  api.resendConfirmation = async (email) => {
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo("confirmed") } });
+    if (error) throw authFail(error);
   };
   api.logIn = async (email, password) => {
     const { error } = await sb.auth.signInWithPassword({ email, password });
