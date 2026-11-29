@@ -12,7 +12,7 @@ import { CameraModal } from '@/components/camera-modal';
 import { Anchor, go, usePage } from '@/components/page';
 import { ActionSheet, toast } from '@/components/sheet';
 import { Accordion, AiTag, Alert, AlertText, Btn, Checkbox, Chips, Input, Link, Row, Skeleton, T } from '@/components/ui';
-import { Fonts, Radius } from '@/constants/theme';
+import { Fonts, Radius, Zen } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { API_BASE } from '@/lib/api';
 import { ALL, catOf, CONDS, TYPES, type DeviceType } from '@/lib/data';
@@ -38,12 +38,19 @@ function ChatBody() {
   const d = S.diag;
   const [sheet, setSheet] = useState(false);
   const [camOpen, setCamOpen] = useState(false);
+  // Width of the text box, so the hint fits on one line (see below).
+  const [boxW, setBoxW] = useState(0);
 
   const typeName = d.type ? L(TYPES[d.type][0], TYPES[d.type][1]) : '';
   const started = d.turns.length > 0;
   const room = MAX_PENDING - d.pending.length;
   const canSend = !!API_BASE && !!d.type && !d.busy && (!!d.draft.trim() || d.pending.length > 0) && (!d.pending.length || d.consent);
   const noMedia = !d.type || d.busy || room <= 0 || !API_BASE;
+
+  // The hint ("Describe what is happening…") shrinks to fit the box on one line;
+  // about 0.56 em per character in Open Sans, less the box's side padding.
+  const hint = d.type ? L('Escribe qué pasa…', 'Describe what is happening…') : L('Primero elige el aparato', 'Choose the device first');
+  const hintSize = boxW ? Math.max(10.5, Math.min(14.4, (boxW - 26) / (hint.length * 0.56))) : 13;
 
   // Keep the newest message and the box in view as the conversation grows.
   const n = d.turns.length + (d.busy ? 1 : 0);
@@ -65,7 +72,7 @@ function ChatBody() {
   };
 
   const bubble = (children: ReactNode, key?: string | number) => (
-    <View key={key} style={[styles.bubble, { backgroundColor: c.bg, borderColor: c.line }]}>
+    <View key={key} style={[styles.bubble, { backgroundColor: '#FFFFFFCC', borderColor: Zen.glassEdge }]}>
       {children}
     </View>
   );
@@ -227,8 +234,9 @@ function ChatBody() {
             maxLength={500}
             autoComplete="off"
             editable={!!d.type && !d.busy && !!API_BASE}
-            placeholder={d.type ? L('Escribe qué pasa…', 'Describe what is happening…') : L('Primero elige el aparato', 'Choose the device first')}
-            style={styles.input}
+            placeholder={hint}
+            onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}
+            style={[styles.input, !d.draft && { fontSize: hintSize }]}
           />
           {/* Btn defaults to alignSelf: flex-start, which would pin it to the top of the row. */}
           <Btn sm disabled={!canSend} onPress={() => send(L)} style={{ alignSelf: 'center' }}>

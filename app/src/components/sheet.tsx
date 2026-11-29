@@ -63,7 +63,7 @@ export function BottomSheet({ visible, onClose, title, children }: { visible: bo
         <Animated.View
           style={[
             styles.sheet,
-            { backgroundColor: c.surface, paddingBottom: insets.bottom + 12, transform: [{ translateY: Animated.add(slide, drag) }] },
+            { backgroundColor: c.overlay, paddingBottom: insets.bottom + 12, transform: [{ translateY: Animated.add(slide, drag) }] },
           ]}>
           <View {...pan.panHandlers} style={styles.handleArea}>
             <View style={[styles.handle, { backgroundColor: c.line }]} />

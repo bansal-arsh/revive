@@ -1,80 +1,92 @@
 /**
- * Colors, fonts and sizes, copied from the website (public/index.html, :root).
- * Light and dark follow the phone's setting, like the website.
+ * Colors, fonts and sizes from the website's Technozen theme (public/index.html,
+ * "TECHNOZEN THEME"): a misty sky over still water, white frosted glass, water-teal
+ * and leaf-green pebble buttons, rounded Zen Maru Gothic headings. Like the website,
+ * it's always light. Alpha colors are written as #RRGGBBAA.
  */
 
-export const Palettes = {
-  light: {
-    bg: '#F7F4EC',
-    surface: '#FFFDF8',
-    ink: '#16271D',
-    muted: '#56645A',
-    line: '#DCDCCC',
-    forest: '#1F3D2B',
-    forestInk: '#F7F4EC',
-    sage: '#A9BFA5',
-    sageSoft: '#E4EBDF',
-    lime: '#B5D334',
-    limeInk: '#1F3D2B',
-    repair: '#2D6A8E',
-    repairSoft: '#DDEAF1',
-    give: '#2F7A3E',
-    giveSoft: '#DDEEDD',
-    recycle: '#7A5A12',
-    recycleSoft: '#F3E8CB',
-    navbg: '#1F3D2B',
-    navink: '#F7F4EC',
-    warn: '#8A4B00',
-    warnSoft: '#FBE7C8',
-    danger: '#A3261B',
-    dangerSoft: '#F8DAD5',
-  },
-  dark: {
-    bg: '#0F1A14',
-    surface: '#16241B',
-    ink: '#EDEBDF',
-    muted: '#A3B0A3',
-    line: '#2B3B30',
-    forest: '#B5D334',
-    forestInk: '#10200F',
-    sage: '#4E6650',
-    sageSoft: '#1D2E22',
-    lime: '#B5D334',
-    limeInk: '#10200F',
-    repair: '#7DB7D8',
-    repairSoft: '#16303D',
-    give: '#7FCB8C',
-    giveSoft: '#173321',
-    recycle: '#E2BE68',
-    recycleSoft: '#352B12',
-    navbg: '#14281B',
-    navink: '#EDEBDF',
-    warn: '#F0B467',
-    warnSoft: '#3A2A12',
-    danger: '#F08B80',
-    dangerSoft: '#3E1C18',
-  },
+const technozen = {
+  // Element backgrounds (inputs, chat bubbles); whole screens use `screen`.
+  bg: '#FFFFFFD1',
+  // See-through: screens sit on the shared backdrop (components/zen.tsx).
+  screen: 'transparent',
+  // Frosted glass for cards; see Glass below for the edge and shadow.
+  surface: '#FFFFFFB8',
+  // Solid white for things that slide or pop over other content (bottom sheets,
+  // dialogs), where see-through glass would show the screen behind.
+  overlay: '#FFFFFF',
+  ink: '#1F3A3A',
+  muted: '#5D7774',
+  line: '#46786E2E',
+  forest: '#2B8A85',
+  forestInk: '#FFFFFF',
+  sage: '#9CBFAE',
+  sageSoft: '#D6EAE0BF',
+  lime: '#7CB46A',
+  limeInk: '#FFFFFF',
+  repair: '#2D7AA0',
+  repairSoft: '#D6EAF4E6',
+  give: '#4F8F45',
+  giveSoft: '#E0F0D6EB',
+  recycle: '#94732C',
+  recycleSoft: '#F5ECD2EB',
+  navbg: '#2B6F6B',
+  navink: '#FFFFFF',
+  warn: '#9A6214',
+  warnSoft: '#FCEED2EB',
+  danger: '#B3392D',
+  dangerSoft: '#FAE0DCEB',
+};
+
+// Same palette both ways: the Technozen look is always light.
+export const Palettes = { light: technozen, dark: technozen } as const;
+
+export type Palette = { [K in keyof typeof technozen]: string };
+
+// Glossy pebble gradients (top to bottom) and their borders, for buttons, the
+// header, chips and the user's chat bubbles.
+export const Zen = {
+  water: ['#A9E4DD', '#4FB3AA', '#2B8A85', '#5CBDB3'] as const,
+  waterBorder: '#24736F',
+  leaf: ['#D3EFB8', '#8CC76F', '#6AA955', '#98CF7C'] as const,
+  leafBorder: '#55903F',
+  ghost: ['#FFFFFF', '#E8F4EFD9'] as const,
+  ghostBorder: '#508C8259',
+  danger: ['#F2B2A8', '#D6604F', '#B3392D', '#DA6D5C'] as const,
+  dangerBorder: '#8F2B21',
+  // The sharp step in the middle of each gloss, like the website's 48% / 52%.
+  stops: [0, 0.48, 0.52, 1] as const,
+  // Headers: the website's teal water-glass gradient (top to bottom, sharp middle
+  // step); `header` is the solid color under it.
+  header: '#2B8A85',
+  nav: ['#78C4BA', '#348C84', '#267670', '#3C968C'] as const,
+  // Tab press: a faint teal fill over the whole tab.
+  tabPress: '#2B8A8533',
+  // Card glass: bright edge and a soft teal shadow.
+  glassEdge: '#FFFFFFF2',
+  shadow: '#285A55',
+  // Behind everything, under the backdrop drawing.
+  page: '#EEF6F2',
 } as const;
 
-export type Palette = { [K in keyof typeof Palettes.light]: string };
-
-// --display (Archivo), --body (Figtree), --mono (JetBrains Mono).
+// --display (Zen Maru Gothic), --body (Open Sans), --mono (JetBrains Mono).
 // Each weight is its own family, so set fontFamily, not fontWeight.
-// The files are loaded in app/_layout.tsx.
+// The files are loaded in app/_layout.tsx. The display700/800/900 names are kept
+// so existing screens don't change; Zen Maru Gothic headings are 700 like the website.
 export const Fonts = {
-  display700: 'Archivo_700Bold',
-  display800: 'Archivo_800ExtraBold',
-  display900: 'Archivo_900Black',
-  body: 'Figtree_400Regular',
-  body500: 'Figtree_500Medium',
-  body600: 'Figtree_600SemiBold',
-  body700: 'Figtree_700Bold',
+  display700: 'ZenMaruGothic_700Bold',
+  display800: 'ZenMaruGothic_700Bold',
+  display900: 'ZenMaruGothic_900Black',
+  body: 'OpenSans_400Regular',
+  body500: 'OpenSans_500Medium',
+  body600: 'OpenSans_600SemiBold',
+  body700: 'OpenSans_700Bold',
   mono: 'JetBrainsMono_400Regular',
   mono500: 'JetBrainsMono_500Medium',
 } as const;
 
-// --r and the other radii used on the website.
-export const Radius = { r: 14, md: 12, sm: 11, input: 9, pill: 999 } as const;
+// --r (22px in Technozen) and the other radii used on the website.
+export const Radius = { r: 22, md: 16, sm: 12, input: 11, pill: 999 } as const;
 
 // Page side padding (.wrap) and the widest the content gets.
 export const Gutter = 16;
