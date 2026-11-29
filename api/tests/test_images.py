@@ -3,7 +3,8 @@ import io
 import pytest
 from PIL import Image
 
-from app.images import prepare_image
+from app import images
+from app.images import MAX_MODEL_BYTES, prepare_image
 
 
 def encode(img: Image.Image, fmt: str, **options) -> bytes:
@@ -26,7 +27,9 @@ def open_image(data: bytes) -> Image.Image:
         ((640, 480), (640, 480)),  # small photos aren't enlarged
     ],
 )
-def test_resizes_to_fit(size, expected):
+def test_resizes_to_fit(size, expected, monkeypatch):
+    # Only the 4032 x 2268 limit here; the byte limit has its own test below.
+    monkeypatch.setattr(images, "MAX_MODEL_BYTES", 10**9)
     data = prepare_image(encode(Image.new("RGB", size), "JPEG"), "image/jpeg")
     assert open_image(data).size == expected
 
@@ -65,3 +68,14 @@ def test_strips_metadata():
 def test_rejects_unreadable_image():
     with pytest.raises(ValueError):
         prepare_image(b"\xff\xd8\xff" + b"\x00" * 50, "image/jpeg")
+
+
+@pytest.mark.parametrize("mime_type, fmt", [("image/jpeg", "JPEG"), ("image/png", "PNG"), ("image/webp", "WEBP")])
+def test_shrinks_detailed_photos_to_fit_the_model(mime_type, fmt):
+    # Noise compresses badly, like a real photo: several MB at full size.
+    img = Image.effect_noise((4032, 2268), 60).convert("RGB")
+    data = prepare_image(encode(img, fmt), mime_type)
+    out = open_image(data)
+    assert len(data) <= MAX_MODEL_BYTES
+    assert out.format == fmt
+    assert out.width / out.height == pytest.approx(4032 / 2268, rel=0.02)  # shape kept
