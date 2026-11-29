@@ -1,9 +1,10 @@
 """The AI model behind the API.
 
-Photos go to Qwen2.5-VL and chat goes to GLM-5.3, both on SPUR
-(ai.spuric.com), which has an OpenAI-compatible API. Each model has its own
-API key: set SPUR_VISION_API_KEY and SPUR_CHAT_API_KEY in api/.env. An endpoint
-whose key is missing answers "model not configured".
+With GEMINI_API_KEY set in api/.env, photos and chat both go to Google Gemini
+(default gemini-3.8-flash, falling back to gemini-3.5-flash-lite when it's busy).
+Without it, they go to SPUR (ai.spuric.com), which has an OpenAI-compatible API: photos to Qwen2.5-VL with SPUR_VISION_API_KEY and
+chat to GLM-5.3 with SPUR_CHAT_API_KEY. An endpoint with no key for its model
+answers "model not configured".
 """
 
 import base64
@@ -13,10 +14,19 @@ import re
 from functools import cache
 from typing import Protocol
 
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as gtypes
 from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from app.schemas import Message, Observation
+
+GEMINI_MODEL = "gemini-3.8-flash"
+# Used when GEMINI_MODEL is overloaded: lighter, and usually has capacity.
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+# Google error codes that mean "busy or failing, try another model".
+RETRYABLE = {429, 500, 502, 503, 504}
 
 SPUR_BASE_URL = "https://ai.spuric.com/v1"
 SPUR_VISION_MODEL = "spur-vision"  # Qwen2.5-VL 7B
@@ -130,6 +140,74 @@ class SpurModel:
         return reply
 
 
+class GeminiModel:
+    """Google Gemini for both photos and chat. client is None when GEMINI_API_KEY isn't set.
+
+    Each call tries `vision_model` / `chat_model` first. If Google says that model is
+    overloaded or failing (429 or 5xx), it tries `fallback_model` once.
+    """
+
+    def __init__(
+        self,
+        client: genai.Client | None,
+        vision_model: str = GEMINI_MODEL,
+        chat_model: str = GEMINI_MODEL,
+        fallback_model: str | None = GEMINI_FALLBACK_MODEL,
+    ):
+        self.client = client
+        self.vision_model = vision_model
+        self.chat_model = chat_model
+        self.fallback_model = fallback_model
+
+    def generate(self, model: str, contents: list, config: gtypes.GenerateContentConfig) -> str:
+        if not self.client:
+            raise ModelNotConfigured
+        models = [model] + ([self.fallback_model] if self.fallback_model and self.fallback_model != model else [])
+        for i, name in enumerate(models):
+            try:
+                return self.client.models.generate_content(model=name, contents=contents, config=config).text or ""
+            except genai_errors.APIError as exc:
+                if exc.code in RETRYABLE and i + 1 < len(models):
+                    continue  # this model is busy: try the fallback
+                raise ModelError from exc
+            except Exception as exc:  # network errors, timeouts or unexpected SDK errors
+                raise ModelError from exc
+        raise ModelError("no model answered")
+
+    def observe(self, image: bytes, mime_type: str) -> Observation:
+        text = self.generate(
+            self.vision_model,
+            [gtypes.Part.from_bytes(data=image, mime_type=mime_type), "Describe this photo."],
+            gtypes.GenerateContentConfig(
+                system_instruction=OBSERVE_PROMPT,
+                response_mime_type="application/json",
+                thinking_config=gtypes.ThinkingConfig(thinking_level="low"),
+            ),
+        )
+        return parse_observation(text)
+
+    def chat(self, history: list[Message]) -> str:
+        contents = [
+            gtypes.Content(
+                role="model" if message.role == "assistant" else "user",
+                parts=[gtypes.Part.from_text(text=message.content)],
+            )
+            for message in history
+        ]
+        reply = self.generate(
+            self.chat_model,
+            contents,
+            gtypes.GenerateContentConfig(
+                system_instruction=CHAT_PROMPT,
+                thinking_config=gtypes.ThinkingConfig(thinking_level="low"),
+            ),
+        )
+        reply = THINKING.sub("", reply).strip()
+        if not reply:
+            raise ModelError("empty reply")
+        return reply
+
+
 def clean_guess(guess: object) -> object:
     """Models sometimes write "null" as text instead of a JSON null."""
     if isinstance(guess, str) and guess.strip().lower() in ("", "null", "none", "unknown", "n/a"):
@@ -170,8 +248,26 @@ def spur_client(api_key: str | None, timeout: float) -> OpenAI | None:
     )
 
 
+def gemini_client(api_key: str | None) -> genai.Client | None:
+    if not api_key:
+        return None
+    # timeout is in milliseconds. The SDK retries on its own by default; one attempt per model
+    # keeps a busy model from holding a request for several timeouts (the fallback covers it).
+    return genai.Client(
+        api_key=api_key,
+        http_options=gtypes.HttpOptions(timeout=45_000, retry_options=gtypes.HttpRetryOptions(attempts=1)),
+    )
+
+
 @cache
 def get_model() -> Model:
+    if env("GEMINI_API_KEY"):
+        return GeminiModel(
+            client=gemini_client(env("GEMINI_API_KEY")),
+            vision_model=env("GEMINI_VISION_MODEL", GEMINI_MODEL),
+            chat_model=env("GEMINI_CHAT_MODEL", GEMINI_MODEL),
+            fallback_model=env("GEMINI_FALLBACK_MODEL", GEMINI_FALLBACK_MODEL),
+        )
     return SpurModel(
         vision_client=spur_client(env("SPUR_VISION_API_KEY"), timeout=60),
         # Longer for chat: GLM-5.3 can take a minute or more to wake up.

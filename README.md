@@ -92,20 +92,19 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The AI camera uses models hosted on SPUR: Qwen2.5-VL (`spur-vision`) for `/api/observe` and GLM-5.3 (`spur-glm-5-3`) for `/api/chat`. Copy the settings template (from the `api` folder):
+The AI camera uses Google Gemini: `gemini-3.8-flash` for both `/api/observe` and `/api/chat`, switching to `gemini-3.5-flash-lite` when Google says the main model is busy. Copy the settings template (from the `api` folder):
 
 ```bash
 cp .env.example .env
 ```
 
-Each model has its own SPUR API key. Put both in `api/.env`:
+Get a key at <https://aistudio.google.com/apikey> and put it in `api/.env`:
 
 ```bash
-SPUR_VISION_API_KEY=your-vision-key
-SPUR_CHAT_API_KEY=your-glm-key
+GEMINI_API_KEY=your-gemini-key
 ```
 
-An endpoint whose key isn't set answers `503 model not configured`, so `/api/observe` and `/api/chat` can be turned on one at a time. To use different SPUR models, set `SPUR_VISION_MODEL` or `SPUR_CHAT_MODEL`.
+Without a Gemini key, the API uses the older SPUR models instead (Qwen2.5-VL for photos, GLM-5.3 for chat), each with its own key: `SPUR_VISION_API_KEY` and `SPUR_CHAT_API_KEY`. An endpoint with no key for its model answers `503 model not configured`. To change models, set `GEMINI_VISION_MODEL`, `GEMINI_CHAT_MODEL` or `GEMINI_FALLBACK_MODEL` (see `.env.example`).
 
 The API also serves the website in `public/`, so <http://localhost:8000> opens the site with the AI camera connected.
 
@@ -114,10 +113,10 @@ The API also serves the website in `public/`, so <http://localhost:8000> opens t
 One Render web service runs both the website (at `/`) and the API (at `/api/*` and `/health`) under a single URL. `render.yaml` sets it up:
 
 1. In Render, choose **New → Blueprint** and pick this repo.
-2. When asked, paste `SPUR_VISION_API_KEY` and `SPUR_CHAT_API_KEY`.
+2. When asked, paste `GEMINI_API_KEY`. Leave the SPUR keys empty unless you want SPUR instead.
 3. Open the `onrender.com` URL Render gives you.
 
-To set it up by hand instead, create a **Web Service** with the root directory left empty, the build command `pip install -r api/requirements.txt`, the start command `cd api && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and the environment variables `PYTHON_VERSION=3.14`, `SPUR_VISION_API_KEY` and `SPUR_CHAT_API_KEY`.
+To set it up by hand instead, create a **Web Service** with the root directory left empty, the build command `pip install -r api/requirements.txt`, the start command `cd api && uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and the environment variables `PYTHON_VERSION=3.14` and `GEMINI_API_KEY`.
 
 ### API
 
