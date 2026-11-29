@@ -1,0 +1,17 @@
+# Render Blueprint: one web service that serves the website (public/) at /
+# and the API at /api/* and /health, all under the same URL.
+services:
+  - type: web
+    name: revive
+    runtime: python
+    plan: free
+    buildCommand: pip install -r api/requirements.txt
+    startCommand: cd api && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14"
+      - key: SPUR_VISION_API_KEY
+        sync: false
+      - key: SPUR_CHAT_API_KEY
+        sync: false
