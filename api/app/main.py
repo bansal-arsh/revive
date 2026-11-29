@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -24,6 +24,8 @@ load_dotenv()
 
 # The website (public/ at the repo root), served at / next to the API.
 PUBLIC_DIR = Path(__file__).resolve().parents[2] / "public"
+# The Android app (app/revive.apk, stored with Git LFS), offered by the "Get the app" button.
+APK_PATH = Path(__file__).resolve().parents[2] / "app" / "revive.apk"
 
 app = FastAPI(title="Revive API")
 
@@ -33,6 +35,16 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+@app.middleware("http")
+async def no_stale_site(request: Request, call_next):
+    # Make browsers check for a new version of the site's pages and scripts on every visit,
+    # so changes show up without a hard refresh.
+    response = await call_next(request)
+    if request.method == "GET" and not request.url.path.startswith("/api/") and request.url.path != "/revive.apk":
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -85,6 +97,14 @@ def chat(body: ChatRequest, model: Model = Depends(get_model)) -> ChatResponse:
     except ValueError:
         raise ModelError from None
     return ChatResponse(history=[*history, Message(role="assistant", content=reply)])
+
+
+@app.get("/revive.apk", include_in_schema=False)
+def download_apk() -> FileResponse:
+    # A Git LFS pointer (repo cloned without the real file) is tiny; don't serve that.
+    if not APK_PATH.is_file() or APK_PATH.stat().st_size < 1_000_000:
+        raise HTTPException(status_code=404, detail="The app download isn't available right now.")
+    return FileResponse(APK_PATH, media_type="application/vnd.android.package-archive", filename="revive.apk")
 
 
 # Mounted last so /health and /api/* take priority over the website's files.
