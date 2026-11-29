@@ -200,7 +200,7 @@ export function DeviceCard({ d, flash }: { d: Device; flash: number }) {
           <View style={[styles.aibox, { backgroundColor: c.surface, borderColor: c.line }]}>
             <Row>
               <AiTag />
-              <T v="small" bold style={{ fontSize: 14.4 }}>{L('Revisión con IA (fotos/video)', 'AI check (photos/video)')}</T>
+              <T v="small" bold style={{ fontSize: 14.4 }}>{L('Revisión con Revo IA (fotos/video)', 'Revo AI check (photos/video)')}</T>
               {d.ai.repairable && d.ai.repairable !== 'unknown' && (
                 <Pill kind={({ likely: 'give_away', maybe: 'repair', unlikely: 'recycle' } as const)[d.ai.repairable]}>
                   {L(REPAIRABLE[d.ai.repairable][0], REPAIRABLE[d.ai.repairable][1])}
@@ -208,7 +208,7 @@ export function DeviceCard({ d, flash }: { d: Device; flash: number }) {
               )}
             </Row>
             <T style={{ fontSize: 14.4, lineHeight: 22 }}>{d.ai.summary}</T>
-            <T v="small" muted>{L('Estimación de IA a partir de imágenes, no un diagnóstico técnico.', 'AI estimate from images, not a technical diagnosis.')}</T>
+            <T v="small" muted>{L('Estimación de Revo IA a partir de imágenes, no un diagnóstico técnico.', 'Revo AI estimate from images, not a technical diagnosis.')}</T>
           </View>
         )}
 

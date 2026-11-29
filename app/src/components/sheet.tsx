@@ -1,6 +1,6 @@
 // Bottom sheets, action sheets and toasts.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/art';
@@ -8,12 +8,18 @@ import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 // ---------------- bottom sheet ----------------
-// Slides up from the bottom. Close it by swiping down on the handle, tapping
+// Slides up from the bottom while the dimmed backdrop fades in behind it (the
+// backdrop itself doesn't move). Close it by swiping down on the handle, tapping
 // outside, or the phone's back button.
 export function BottomSheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [drag] = useState(() => new Animated.Value(0));
+  // 0 = hidden, 1 = open. The Modal stays mounted until the closing animation ends.
+  const [shown] = useState(() => new Animated.Value(0));
+  const [mounted, setMounted] = useState(visible);
+  if (visible && !mounted) setMounted(true);
   const onCloseRef = useRef(onClose);
   // onCloseRef is only read inside the gesture callbacks, when the person swipes, never while rendering.
   // eslint-disable-next-line react-hooks/refs
@@ -34,19 +40,30 @@ export function BottomSheet({ visible, onClose, title, children }: { visible: bo
     onCloseRef.current = onClose;
   }, [onClose]);
   useEffect(() => {
-    if (visible) drag.setValue(0);
-  }, [visible, drag]);
+    if (visible) {
+      drag.setValue(0);
+      Animated.timing(shown, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    } else {
+      Animated.timing(shown, { toValue: 0, duration: 200, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
+        if (finished) setMounted(false);
+      });
+    }
+  }, [visible, drag, shown]);
+
+  const slide = shown.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.wrap}>
-        <Pressable accessibilityLabel="Cerrar" style={StyleSheet.absoluteFill} onPress={onClose}>
-          <View style={styles.backdrop} />
-        </Pressable>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: shown }]}>
+          <Pressable accessibilityLabel="Cerrar" style={StyleSheet.absoluteFill} onPress={onClose}>
+            <View style={styles.backdrop} />
+          </Pressable>
+        </Animated.View>
         <Animated.View
           style={[
             styles.sheet,
-            { backgroundColor: c.surface, paddingBottom: insets.bottom + 12, transform: [{ translateY: drag }] },
+            { backgroundColor: c.surface, paddingBottom: insets.bottom + 12, transform: [{ translateY: Animated.add(slide, drag) }] },
           ]}>
           <View {...pan.panHandlers} style={styles.handleArea}>
             <View style={[styles.handle, { backgroundColor: c.line }]} />
