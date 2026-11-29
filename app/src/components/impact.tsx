@@ -1,5 +1,5 @@
 // "My impact" at the bottom of My Drawer: how many of your devices you've handed
-// over on each route, and their estimated weight. Moved here from the Dashboard.
+// over on each route, and their estimated weight. Moved here from the removed Dashboard.
 import { type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
