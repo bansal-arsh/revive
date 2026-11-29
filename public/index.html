@@ -221,8 +221,8 @@ details.sub summary{cursor:pointer;font-weight:650;font-size:.92rem;list-style-p
 .camdlg{border:0;border-radius:16px;padding:14px;background:var(--surface);color:var(--ink);width:min(92vw,720px);box-sizing:border-box;display:grid;gap:10px}
 .camdlg:not([open]){display:none}
 .camdlg::backdrop{background:rgb(0 0 0 / .65)}
-.camview{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:70vh}
-.camview video{width:100%;height:100%;object-fit:contain;display:block}
+.camview{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-height:70vh}
+.camview video{width:100%;height:100%;object-fit:cover;display:block} /* cover = the same 16:9 crop that gets saved */
 .camview video.mirror{transform:scaleX(-1)}
 .camrec{position:absolute;top:10px;left:10px;background:var(--danger);color:#fff;font:600 .75rem var(--mono);padding:3px 9px;border-radius:999px}
 .aiask label.f{flex:1;min-width:180px}
@@ -909,8 +909,8 @@ const REPAIRABLE = {likely:['Probablemente reparable','Likely repairable'], mayb
 // each photo goes to /api/observe, then the conversation runs on /api/chat.
 // history[0] is always the hidden opening question built from the form and the photos.
 const API = window.reviveApi || {base:''};
-const ai = {media:[], consent:false, obs:null, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null, maxCount:5};
-function resetAi(){ if (ai.ctl) ai.ctl.abort(); ai.media.forEach(m => URL.revokeObjectURL(m.url)); Object.assign(ai, {media:[], consent:false, obs:null, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null}); }
+const ai = {media:[], consent:false, obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null, maxCount:5};
+function resetAi(){ if (ai.ctl) ai.ctl.abort(); ai.media.forEach(m => URL.revokeObjectURL(m.url)); Object.assign(ai, {media:[], consent:false, obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:'', ctl:null}); }
 const signedIn = () => !!(window.__revive && window.__revive.user);
 function aiFieldset(){
   return '<fieldset><legend>2 · ' + esc(L('Fotos o video + revisión con IA (opcional)','Photos or video + AI check (optional)')) + '</legend><div id="ai-box" class="aipanel"></div></fieldset>';
@@ -920,14 +920,17 @@ function aiSeedQuestion(){
   const g = id => { const el = $(id); return el ? el.value.trim() : ''; };
   const type = TYPES[g('f-type')] ? g('f-type') : 'other';
   const cond = (document.querySelector('#devform input[name=cond]:checked') || {}).value || 'unknown';
+  // The API's chat model already knows its role, replies in the owner's language, asks one question
+  // at a time and flags safety risks (api/app/model.py, CHAT_PROMPT). This only supplies the facts.
   const unk = L('no se sabe','unknown'), o = ai.obs;
   return [
     L('Aparato: ','Device: ') + L(TYPES[type][0], TYPES[type][1]) + '. ' + L('Marca: ','Brand: ') + (g('f-brand') || unk) + '. ' + L('Modelo: ','Model: ') + (g('f-model') || unk) + '. ' +
       L('Edad: ','Age: ') + (g('f-age') ? g('f-age') + L(' años',' years') : unk) + '. ' + L('Estado según el dueño: ','Condition reported by the owner: ') + L(CONDS[cond][0], CONDS[cond][1]) + '.',
     g('f-cause') ? L('Notas del dueño: ','Owner notes: ') + g('f-cause') : '',
-    L('Lo que se ve en las fotos: ','What the photos show: ') + [o.summary].concat(o.observations).filter(Boolean).join('; ') + (o.device_guess ? ' (' + L('parece ser ','looks like ') + o.device_guess + ')' : ''),
-    L('¿Qué es lo más probable que tenga? ¿Conviene repararlo, regalarlo o reciclarlo? Avisa si hay algún riesgo de seguridad, como una batería hinchada. No des instrucciones para abrir baterías ni aparatos conectados a la corriente. Responde en español, en pocas frases.',
-      'What is most likely wrong with it? Is it better to repair, give it away or recycle it? Warn about any safety risk, such as a swollen battery. Do not give instructions for opening batteries or mains-powered devices. Answer in English, in a few sentences.')
+    L('Descripción de mis fotos: ','Description of my photos: ') + [o.summary].concat(o.observations).filter(Boolean).join('; ') + (o.device_guess ? ' (' + L('parece ser ','looks like ') + o.device_guess + ')' : ''),
+    o.unclear.length ? L('No se distinguía en las fotos: ','Unclear in the photos: ') + o.unclear.join('; ') : '',
+    L('¿Qué es lo más probable que tenga, y conviene repararlo, regalarlo o reciclarlo? No me des instrucciones para abrir baterías ni aparatos conectados a la corriente.',
+      'What is most likely wrong with it, and is it better to repair, give away or recycle it? Don\'t give me instructions for opening batteries or mains-powered devices.')
   ].filter(Boolean).join('\n');
 }
 // /api/observe takes one image per call; combine the answers for all photos.
@@ -935,7 +938,8 @@ function mergeObs(list){
   const seen = new Set(), add = (out, s) => { const t = String(s || '').trim(), k = t.toLowerCase(); if (t && !seen.has(k)){ seen.add(k); out.push(t); } return out; };
   const summaries = list.reduce((out, r) => add(out, r.summary), []);
   const observations = list.reduce((out, r) => r.observations.reduce(add, out), []);
-  return {summary:summaries.join(' '), observations:observations.slice(0, 12), device_guess:(list.find(r => r.device_guess) || {}).device_guess || null};
+  const unclear = list.reduce((out, r) => (r.unclear || []).reduce(add, out), []);
+  return {summary:summaries.join(' '), observations:observations.slice(0, 12), unclear:unclear.slice(0, 6), device_guess:(list.find(r => r.device_guess) || {}).device_guess || null};
 }
 const lastReply = () => { for (let i = ai.history.length - 1; i >= 0; i--) if (ai.history[i].role === 'assistant') return ai.history[i].content; return ''; };
 function renderAi(){
@@ -945,7 +949,7 @@ function renderAi(){
     '<div class="aibtns"><button type="button" class="btn ghost sm" data-act="ai-camera">' + camIcon() + esc(L('Tomar foto o video','Take photo or video')) + '</button>' +
     '<input type="file" id="ai-files" accept="image/*,video/*" multiple class="vh"><label class="btn ghost sm" for="ai-files">' + esc(L('Subir fotos o video','Upload photos or video')) + '</label></div>';
   if (ai.media.length) h += '<div class="thumbs">' + ai.media.map((m, i) => '<figure><img src="' + m.url + '" alt="' + esc(m.kind === 'frame' ? L('Imagen del video ','Video frame ') + (i+1) : L('Foto ','Photo ') + (i+1)) + '">' + (m.kind === 'frame' ? '<span class="fr">' + esc(L('video','video')) + '</span>' : '') + '<button type="button" class="x" data-act="ai-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button></figure>').join('') + '</div>' +
-    '<p class="small muted">' + esc(L(ai.media.length + ' de ' + ai.maxCount + ' imágenes. De un video solo usamos algunas imágenes fijas, sin audio.', ai.media.length + ' of ' + ai.maxCount + ' images. From a video we only use a few still frames, no audio.')) + '</p>';
+    '<p class="small muted">' + esc(L(ai.media.length + ' de ' + ai.maxCount + ' imágenes, a ' + IMG_W + ' × ' + IMG_H + ' (16:9). De un video solo usamos algunas imágenes fijas, sin audio.', ai.media.length + ' of ' + ai.maxCount + ' images, at ' + IMG_W + ' × ' + IMG_H + ' (16:9). From a video we only use a few still frames, no audio.')) + '</p>';
   if (ai.status && !ai.busy) h += '<p class="small muted" aria-live="polite">' + esc(ai.status) + '</p>';
   if (ai.media.length && !ai.obs){
     h += '<label class="consent"><input type="checkbox" id="ai-consent"' + (ai.consent ? ' checked' : '') + '><span>' + esc(L('Entiendo que estas imágenes se envían al servidor de Revive y a su modelo de IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.','I understand these images are sent to the Revive server and its AI model only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.')) + '</span></label>' +
@@ -956,7 +960,9 @@ function renderAi(){
     h += '<div class="aibubble"><div class="lbl"><span class="aitag">IA</span> ' + esc(L('Esto es lo que veo','Here is what I can see')) + '</div>' +
       (o.device_guess ? '<p class="small"><b>' + esc(L('Parece ser: ','Looks like: ')) + '</b>' + esc(o.device_guess) + '</p>' : '') +
       (o.summary ? '<p>' + esc(o.summary) + '</p>' : '') +
-      (o.observations.length ? '<ul>' + o.observations.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</div>';
+      (o.observations.length ? '<ul>' + o.observations.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      (o.unclear.length ? '<p class="small"><b>' + esc(L('No se distingue bien:','Couldn\'t make out:')) + '</b></p><ul class="small muted">' + o.unclear.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      (ai.skipped ? '<p class="small muted">' + esc(L(ai.skipped + ' imagen(es) no se pudieron analizar y se omitieron.', ai.skipped + ' image(s) couldn\'t be analysed and were left out.')) + '</p>' : '') + '</div>';
     // history[0] is the opening question built by aiSeedQuestion(); the person never typed it.
     ai.history.slice(1).forEach(m => {
       h += m.role === 'user' ? '<p class="aiuser">' + esc(m.content) + '</p>'
@@ -967,7 +973,7 @@ function renderAi(){
   if (ai.err) h += '<div class="alert danger" role="alert"><span>' + esc(ai.err) + '</span></div>';
   if (o && !ai.history.length && !ai.busy) h += '<div class="aibtns"><button type="button" class="btn sm" data-act="ai-first">' + esc(L('Preguntar qué tiene','Ask what is wrong')) + '</button></div>';
   if (ai.history.length){
-    h += '<div class="aiask"><label class="f" for="ai-q">' + esc(L('Pregúntale algo más','Ask a follow-up question')) + '<input type="text" id="ai-q" maxlength="500" autocomplete="off" placeholder="' + esc(L('Ej.: ¿cuánto cuesta cambiar la batería?','E.g. is the battery worth replacing?')) + '" value="' + esc(ai.draft) + '"' + (ai.busy ? ' disabled' : '') + '></label>' +
+    h += '<div class="aiask"><label class="f" for="ai-q">' + esc(L('Responde o hazle otra pregunta','Answer, or ask another question')) + '<input type="text" id="ai-q" maxlength="500" autocomplete="off" placeholder="' + esc(L('Ej.: sí, se cayó la semana pasada','E.g. yes, it fell last week')) + '" value="' + esc(ai.draft) + '"' + (ai.busy ? ' disabled' : '') + '></label>' +
       '<button type="button" class="btn sm" data-act="ai-send"' + (ai.busy ? ' disabled' : '') + '>' + esc(L('Enviar','Send')) + '</button></div>' +
       '<p class="small muted">' + esc(L('Es una estimación de IA a partir de imágenes. Puede equivocarse y no reemplaza a un técnico.','This is an AI estimate from images. It can be wrong and does not replace a repairer.')) + '</p>' +
       (ai.applied ? '<div class="alert ok"><span>' + esc(L('La última respuesta de la IA quedará guardada con el aparato. Elige tú el estado en el formulario y guarda.','The AI\'s latest answer will be saved with the device. Choose the condition in the form yourself, then save.')) + '</span></div>'
@@ -978,10 +984,28 @@ function renderAi(){
 }
 const arr = x => Array.isArray(x) ? x.filter(v => v != null && v !== '') : [];
 function camIcon(){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'; }
-function toJpeg(src, maxSide){
+// Every image sent to the AI is exactly IMG_W × IMG_H (16:9). Other shapes are centre-cropped to 16:9,
+// then scaled to that size. The JPEG must stay under the API's 5 MB limit (server/app/validation.py),
+// so quality steps down until it fits.
+const IMG_W = 4032, IMG_H = 2268, IMG_MAX_BYTES = 5 * 1024 * 1024;
+async function encode169(src, sw, sh){
+  if (!sw || !sh) throw new Error('empty');
+  const target = IMG_W / IMG_H;
+  let cw = sw, ch = sh, cx = 0, cy = 0;
+  if (sw / sh > target){ cw = sh * target; cx = (sw - cw) / 2; } else { ch = sw / target; cy = (sh - ch) / 2; }
+  const c = document.createElement('canvas'); c.width = IMG_W; c.height = IMG_H;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(src, cx, cy, cw, ch, 0, 0, IMG_W, IMG_H);
+  for (const q of [0.92, 0.85, 0.75, 0.65, 0.55, 0.45]){
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if (b && b.size <= IMG_MAX_BYTES) return b;
+  }
+  throw new Error('too_big');
+}
+function toJpeg(src){
   return new Promise((res, rej) => {
     const img = new Image();
-    img.onload = () => { const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', 0.85); };
+    img.onload = () => encode169(img, img.naturalWidth, img.naturalHeight).then(res, rej);
     img.onerror = () => rej(new Error('decode'));
     img.src = src;
   });
@@ -993,13 +1017,10 @@ async function videoFrames(file, n){
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
     await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('video')); setTimeout(() => rej(new Error('timeout')), 15000); });
     const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-    const s = Math.min(1, 1280 / Math.max(v.videoWidth || 1, v.videoHeight || 1));
-    const c = document.createElement('canvas'); c.width = Math.round((v.videoWidth || 640) * s); c.height = Math.round((v.videoHeight || 480) * s);
     const out = [], count = dur ? n : 1;
     for (let i = 0; i < count; i++){
       await seekTo(v, dur ? dur * (i + 0.5) / count : 0.1);
-      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); if (b) out.push(b);
+      out.push(await encode169(v, v.videoWidth, v.videoHeight));
     }
     return out;
   } finally { URL.revokeObjectURL(url); }
@@ -1018,7 +1039,7 @@ async function addMedia(files){
         if (!frames.length) throw new Error('frames');
       } else {
         const u = URL.createObjectURL(file);
-        try { const b = await toJpeg(u, 1600); ai.media.push({blob:b, url:URL.createObjectURL(b), kind:'photo'}); } finally { URL.revokeObjectURL(u); }
+        try { const b = await toJpeg(u); ai.media.push({blob:b, url:URL.createObjectURL(b), kind:'photo'}); } finally { URL.revokeObjectURL(u); }
       }
     } catch(e){ ai.err = L('No pudimos leer "' + file.name + '". Prueba con una foto JPG o PNG, o un video MP4 corto.', 'We couldn\'t read "' + file.name + '". Try a JPG or PNG photo, or a short MP4 video.'); }
   }
@@ -1045,11 +1066,16 @@ async function aiAnalyze(){
   ai.busy = true; ai.err = ''; ai.ctl = new AbortController(); renderAi();
   const sig = ai.ctl.signal, n = ai.media.length;
   try {
-    const results = [];
+    const results = []; let lastFail = null;
     for (let i = 0; i < n; i++){
       ai.status = n > 1 ? L('Mirando la imagen ' + (i+1) + ' de ' + n, 'Looking at image ' + (i+1) + ' of ' + n) : L('Mirando la imagen','Looking at the image'); renderAi();
-      results.push(await API.observe(ai.media[i].blob, sig));
+      // A 502 means the vision model failed on this one photo (e.g. its answer wasn't valid JSON):
+      // skip it and keep going. Anything else (no server, no model, bad image, Stop) ends the check.
+      try { results.push(await API.observe(ai.media[i].blob, sig)); }
+      catch(e){ if (e && e.status === 502){ lastFail = e; continue; } throw e; }
     }
+    if (!results.length) throw lastFail;
+    ai.skipped = n - results.length;
     ai.obs = mergeObs(results); ai.history = []; ai.applied = null;
     ai.status = L('Pensando qué podría tener','Working out what might be wrong'); renderAi();
     ai.history = await API.chat([], aiSeedQuestion(), sig);
@@ -1078,7 +1104,7 @@ function aiClick(a, t){
   else if (a === 'ai-send'){ const input = $('ai-q'); aiAsk(input ? input.value : ai.draft); }
   else if (a === 'ai-apply'){ aiApply(); }
   else if (a === 'ai-stop'){ if (ai.ctl) ai.ctl.abort(); }
-  else if (a === 'ai-reset'){ if (ai.ctl) ai.ctl.abort(); Object.assign(ai, {obs:null, history:[], draft:'', applied:null, busy:false, status:'', err:''}); renderAi(); }
+  else if (a === 'ai-reset'){ if (ai.ctl) ai.ctl.abort(); Object.assign(ai, {obs:null, skipped:0, history:[], draft:'', applied:null, busy:false, status:'', err:''}); renderAi(); }
 }
 // ---------------- live camera ----------------
 // A file input's `capture` hint only opens the camera on phones; desktop browsers show a file picker.
@@ -1129,7 +1155,7 @@ async function camStart(){
   camStopTracks(); cam.failed = false;
   $('cam-msg').textContent = L('Abriendo la cámara…','Opening the camera…'); camRender();
   try {
-    cam.stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:cam.facing}, width:{ideal:1920}, height:{ideal:1080}}});
+    cam.stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:cam.facing}, width:{ideal:IMG_W}, height:{ideal:IMG_H}, aspectRatio:{ideal:IMG_W / IMG_H}}});
     if (!cam.dlg.open){ camStopTracks(); return; } // closed while the permission prompt was up
     const v = $('cam-video'); v.srcObject = cam.stream; await v.play().catch(() => {});
     try { cam.multi = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'videoinput').length > 1; } catch(e){ cam.multi = false; }
@@ -1143,17 +1169,28 @@ async function camStart(){
   }
   camRender();
 }
-function camGrab(){
+// Photos use the camera's full still resolution where the browser supports ImageCapture
+// (most phone cameras give 4032 px or more), otherwise the live video frame.
+// Video stills always come from the live frame, which many webcams cap below 4032 × 2268.
+async function camGrab(kind){
   const v = $('cam-video');
-  if (!v || !v.videoWidth) return Promise.resolve(null);
-  const s = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-  c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  if (!v || !v.videoWidth) return null;
+  const track = cam.stream && cam.stream.getVideoTracks()[0];
+  if (kind === 'photo' && track && window.ImageCapture){
+    try {
+      const ic = new ImageCapture(track);
+      let opts = {};
+      try { const caps = await ic.getPhotoCapabilities(); if (caps.imageWidth && caps.imageWidth.max) opts = {imageWidth:caps.imageWidth.max}; } catch(e){}
+      const bmp = await createImageBitmap(await ic.takePhoto(opts));
+      try { return await encode169(bmp, bmp.width, bmp.height); } finally { bmp.close(); }
+    } catch(e){ /* fall back to the video frame */ }
+  }
+  try { return await encode169(v, v.videoWidth, v.videoHeight); } catch(e){ return null; }
 }
 async function camSnap(kind){
   if (ai.media.length >= ai.maxCount) return false;
-  const blob = await camGrab(); if (!blob) return false;
+  const blob = await camGrab(kind); if (!blob) return false;
+  if (ai.media.length >= ai.maxCount) return false; // filled up while the photo was being taken
   ai.media.push({blob, url:URL.createObjectURL(blob), kind});
   ai.obs = null; ai.history = []; ai.applied = null; ai.err = '';
   renderAi(); camRender();

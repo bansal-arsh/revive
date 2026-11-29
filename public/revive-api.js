@@ -1,6 +1,7 @@
 // Revive <-> Revive API (the FastAPI server in api/).
 // Exposes window.reviveApi, which the AI camera in index.html uses:
 //   observe(blob)            -> POST /api/observe, one photo per call
+//                               ({summary, observations, unclear, device_guess})
 //   chat(history, question)  -> POST /api/chat, returns the updated history
 (function () {
   "use strict";
@@ -64,9 +65,11 @@
     async observe(blob, signal) {
       const mime = IMAGE_TYPES.includes(blob.type) ? blob.type : "image/jpeg";
       const b = await post("/api/observe", { image: await toBase64(blob), mime_type: mime }, signal);
+      const strings = (x) => (Array.isArray(x) ? x.filter((o) => typeof o === "string" && o.trim()) : []);
       return {
         summary: typeof b.summary === "string" ? b.summary : "",
-        observations: Array.isArray(b.observations) ? b.observations.filter((o) => typeof o === "string") : [],
+        observations: strings(b.observations),
+        unclear: strings(b.unclear), // what the model couldn't make out in the photo
         device_guess: typeof b.device_guess === "string" && b.device_guess ? b.device_guess : null,
       };
     },
