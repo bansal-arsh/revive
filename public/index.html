@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-CL">
+<html lang="es-CL" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Revive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Open+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout: four hash-routed pages under one sticky nav. A drawer that splits into three paths (repair / give away / recycle) is the recurring motif; cards are rounded objects only where they are things you act on (devices, destinations, guides). */
 :root{
@@ -371,6 +371,190 @@ footer .fine{grid-column:1/-1;font-size:.8rem;opacity:.8;border-top:1px solid co
   .mk-gallery{position:static}
   .mk-chat{height:calc(100vh - 140px)}
 }
+
+/* Settings gear in the bar (the app has one in every header) */
+.gear{display:inline-flex;align-items:center;gap:8px;color:var(--navink);text-decoration:none;font-weight:650;font-size:.9rem;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--navink) 40%,transparent)}
+.gear svg{width:20px;height:20px;flex:none}
+.gear:hover,.gear[aria-current="page"]{background:color-mix(in srgb,var(--navink) 16%,transparent)}
+.btn svg{width:18px;height:18px;flex:none}
+/* Settings: rows and accordions, like the app */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+details.acc > summary{cursor:pointer;font-family:var(--display);font-weight:750;font-size:1.1rem;list-style-position:inside}
+details.acc[open] > summary{margin-bottom:12px}
+details.acc ul{margin:0;padding-left:18px;display:grid;gap:6px}
+/* My Drawer: Revo AI chat, search and route filters */
+.revo{margin-top:22px}
+.revo > summary{display:flex;align-items:center;gap:10px;list-style:none}
+.revo > summary::-webkit-details-marker{display:none}
+.dgbox{display:grid;gap:12px}
+.dgbox .aiuser{display:grid;gap:4px}
+.dgbox .thumbs figure{max-width:72px}
+.dgin{display:flex;gap:8px;align-items:center}
+.dgin textarea{flex:1;min-width:0;min-height:42px;max-height:140px;resize:vertical;font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.dgadd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);flex-basis:100%}
+.dgshare{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.dfind{display:grid;gap:10px;margin-bottom:14px}
+.dfind input{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+.impact.two .row{grid-template-columns:130px 1fr}
+@media (max-width:680px){.gear span{display:none}.gear{padding:7px}.dgin{flex-wrap:wrap}.dgin textarea{flex-basis:100%;order:-1}}
+
+/* ===================== FRUTIGER AERO THEME =====================
+   A bright sky-and-water skin over the layout above: frosted glass, glossy "aqua" buttons, bubbles,
+   humanist type. It only overrides colours, surfaces and type, so removing this block restores the
+   original look. The page is always light in this theme (see data-theme on <html>). */
+:root,:root[data-theme="light"]{
+  --bg:rgba(255,255,255,.86); --surface:rgba(255,255,255,.62); --ink:#0a2a46; --muted:#46657e; --line:rgba(24,98,160,.18);
+  --forest:#1477d0; --forest-ink:#fff; --sage:#7ab6dc; --sage-soft:rgba(214,238,253,.75); --lime:#5cc82e; --lime-ink:#fff;
+  --repair:#0f6dbf; --repair-soft:rgba(206,232,255,.9); --give:#23923a; --give-soft:rgba(214,244,204,.92); --recycle:#a06a06; --recycle-soft:rgba(253,238,196,.92);
+  --navbg:#0f63ad; --navink:#fff; --warn:#a35a00; --warn-soft:rgba(255,236,200,.92); --danger:#c42a1c; --danger-soft:rgba(255,222,216,.92);
+  --display:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
+  --body:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
+  --r:18px;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.58));
+  --glass-edge:rgba(255,255,255,.95);
+  --glass-shadow:0 14px 34px -16px rgba(16,86,150,.45), inset 0 1px 0 #fff;
+  --aqua:linear-gradient(180deg,#7fd0ff 0%,#2c97ea 48%,#0e72cf 52%,#3aa7f5 100%);
+  --aqua-border:#0b5fae;
+  --grass:linear-gradient(180deg,#b6f28c 0%,#5fc22f 48%,#3fa318 52%,#7dd84b 100%);
+  --grass-border:#2f8512;
+  color-scheme:light;
+}
+html{background:#bfe6ff}
+body{background:transparent;color:var(--ink)}
+h1,h2,h3,h4{font-stretch:normal;letter-spacing:-.01em;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+h1{font-weight:700} h2{font-weight:700} h3{font-weight:650}
+.eyebrow{font-family:var(--body);font-weight:700;color:#1569b3;letter-spacing:.12em}
+.lead{color:#3a5d78}
+a{color:#0f6fc6}
+
+/* sky, hills and floating bubbles behind everything */
+.aero-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 45% 30% at 8% 12%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,#8fd0ff 0%,#c8ebff 28%,#eef9ff 55%,#e6f8dc 78%,#c4eca8 100%)}
+.aero-bg::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-38vh;height:62vh;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%, #a8e57a 0%, #6cc843 40%, #3f9e2a 80%);box-shadow:0 -18px 60px rgba(120,210,90,.45);opacity:.85}
+.aero-bg::after{content:"";position:absolute;left:-10%;right:-30%;top:34%;height:28vh;border-radius:50%;
+  border-top:3px solid rgba(255,255,255,.7);transform:rotate(-6deg);filter:blur(1px);
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
+.bub{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 27%, rgba(255,255,255,.98) 0 7%, rgba(255,255,255,.35) 15%, rgba(255,255,255,.06) 42%, rgba(140,210,255,.22) 74%, rgba(255,255,255,.78) 97%, rgba(255,255,255,0) 100%);
+  box-shadow:inset -8px -12px 26px rgba(70,160,240,.22), 0 6px 18px rgba(40,140,220,.12);
+  animation:aerofloat 16s ease-in-out infinite}
+.bub:nth-child(1){width:150px;height:150px;left:4%;top:16%}
+.bub:nth-child(2){width:70px;height:70px;left:20%;top:62%;animation-delay:-4s}
+.bub:nth-child(3){width:46px;height:46px;left:44%;top:10%;animation-delay:-9s}
+.bub:nth-child(4){width:210px;height:210px;right:-40px;top:40%;animation-delay:-2s}
+.bub:nth-child(5){width:90px;height:90px;right:18%;top:8%;animation-delay:-11s}
+.bub:nth-child(6){width:34px;height:34px;right:30%;top:72%;animation-delay:-6s}
+.bub:nth-child(7){width:58px;height:58px;left:62%;top:82%;animation-delay:-13s}
+.bub:nth-child(8){width:26px;height:26px;left:10%;top:86%;animation-delay:-3s}
+@keyframes aerofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+/* glossy glass bar */
+body::before{background:#2a8fe6}
+.nav{background:linear-gradient(180deg,rgba(130,205,255,.92) 0%,rgba(34,136,226,.92) 48%,rgba(12,104,196,.94) 52%,rgba(46,150,236,.94) 100%);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  border-bottom:1px solid rgba(255,255,255,.65);box-shadow:0 6px 24px -8px rgba(0,70,140,.5), inset 0 1px 0 rgba(255,255,255,.8)}
+.brand{text-shadow:0 1px 2px rgba(0,50,110,.45);font-stretch:normal;letter-spacing:.08em}
+.nav nav a{opacity:1;text-shadow:0 1px 1px rgba(0,50,110,.4)}
+.nav nav a:hover{background:rgba(255,255,255,.22)}
+.nav nav a[aria-current="page"]{background:var(--grass);color:#fff;border:1px solid var(--grass-border);text-shadow:0 1px 1px rgba(0,60,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(0,60,0,.25)}
+.lang{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lang button[aria-pressed="true"]{background:linear-gradient(#fff,#d9eeff);color:#0b5aa3}
+.avbtn{border-color:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,50,110,.35)}
+
+/* glossy aqua buttons */
+.btn{position:relative;overflow:hidden;background:var(--aqua);border:1px solid var(--aqua-border);color:#fff;
+  text-shadow:0 1px 1px rgba(0,40,90,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px -2px rgba(14,100,190,.45)}
+.btn::after{content:"";position:absolute;left:7%;right:7%;top:1px;height:46%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.08))}
+.btn:not([disabled]):hover{filter:brightness(1.08) saturate(1.1)}
+.btn:not([disabled]):active{filter:brightness(.95);box-shadow:inset 0 2px 6px rgba(0,40,90,.35)}
+.btn.lime,.btn.auth-go:not(.ghost),.next .btn{background:var(--grass);border-color:var(--grass-border);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.45)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,242,255,.75));border-color:rgba(70,150,215,.45);color:#0b4f8f;text-shadow:0 1px 0 #fff;box-shadow:inset 0 1px 0 #fff,0 3px 10px -4px rgba(14,100,190,.35)}
+.btn.ghost::after{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0))}
+.btn.danger{background:linear-gradient(180deg,#ff9b8f 0%,#e24a3a 48%,#c42a1c 52%,#ea5b4a 100%);border-color:#9c1f13;color:#fff}
+.btn.ghost.danger{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,232,228,.8));color:var(--danger);border-color:rgba(196,42,28,.4)}
+.btn.sso{background:linear-gradient(180deg,#fff,#eaf5ff);border-color:rgba(70,150,215,.4);color:#0a2a46;text-shadow:none}
+.btn.sso::after{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.linkbtn{color:#0f6fc6}
+.acctnav .btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,60,0,.3)}
+
+/* frosted glass surfaces */
+.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li,.convs .conv:hover,.mk-search input,.mk-tools select,.cats button,.snav button:hover,.toast{
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
+.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
+.lcard:hover{box-shadow:0 20px 40px -18px rgba(16,86,150,.55), inset 0 1px 0 #fff}
+.lc-media,.gallery .main,.phgrid figure,.conv .th,.chat-hd .th,.dev-ico{background:linear-gradient(180deg,#e7f5ff,#cfe9fb)}
+.ph{color:#6fb0dc}
+.empty{background:rgba(255,255,255,.45);border-color:rgba(60,140,210,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.why li{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(214,238,253,.7));border:1px solid #fff;box-shadow:var(--glass-shadow)}
+.route,.why-box,.alert,.banner,.aipanel,.backbar{border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px -14px rgba(16,86,150,.4)}
+.route.repair{background:linear-gradient(180deg,rgba(236,247,255,.95),rgba(190,225,252,.85))}
+.route.give{background:linear-gradient(180deg,rgba(240,252,234,.95),rgba(196,236,176,.85))}
+.route.recycle{background:linear-gradient(180deg,rgba(255,250,232,.95),rgba(250,228,170,.85))}
+.stat{border-top-color:#2a93e8}
+section.band{border-top-color:rgba(255,255,255,.8);box-shadow:0 -1px 0 rgba(24,98,160,.12)}
+.chat-log{background:rgba(240,249,255,.6)}
+.msg.me{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.msg.them{background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(16,86,150,.12)}
+
+/* glossy pills, tags and toggles */
+.pill,.ktag{border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(16,86,150,.15)}
+.ktag{background:linear-gradient(180deg,#fff,#e3f2ff)}
+.cats button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(224,241,255,.8));border-color:rgba(70,150,215,.35)}
+.cats button[aria-pressed="true"],.seg button[aria-pressed="true"],.routepick button[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua-border);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.seg{background:linear-gradient(180deg,#fff,#e9f5ff);border-color:rgba(70,150,215,.4)}
+.mk-tabs a[aria-current="page"]{border-bottom-color:#2a93e8}
+.switch input:checked + span{background:var(--grass)}
+.switch span{background:linear-gradient(180deg,#c9d9e6,#e9f1f7);box-shadow:inset 0 1px 3px rgba(0,40,90,.25)}
+.fav{background:linear-gradient(180deg,#fff,#e6f3ff);border:1px solid #fff}
+.avatar.ini{background:var(--grass);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.4)}
+.badge{border-color:#2a8fe6}
+
+/* inputs: white with a soft inner shadow */
+select,input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],input[type=search],textarea{
+  background:linear-gradient(180deg,#fff,#f4faff);border:1px solid rgba(60,140,210,.4);box-shadow:inset 0 1px 3px rgba(0,50,110,.12)}
+.auth .inwrap input{background:linear-gradient(180deg,#fff,#f4faff);border-color:rgba(60,140,210,.4)}
+.auth .inwrap input:focus,select:focus,input:focus,textarea:focus{border-color:#2a93e8;box-shadow:0 0 0 4px rgba(64,160,240,.25), inset 0 1px 3px rgba(0,50,110,.1);outline:none}
+input[readonly]{background:rgba(214,238,253,.6)}
+.prefix span{background:linear-gradient(180deg,#f4faff,#d8ecfb)}
+.cond span{background:rgba(255,255,255,.7)}
+.cond input:checked + span{border-color:#2a93e8;background:linear-gradient(180deg,rgba(236,247,255,.98),rgba(200,230,252,.9));box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(14,100,190,.5)}
+:focus-visible{outline-color:#5cc82e}
+
+/* sign-in panel, dashboard callout, footer, toasts */
+.auth-visual{background:
+    radial-gradient(circle at 80% 18%, rgba(255,255,255,.55) 0 3%, rgba(255,255,255,0) 18%),
+    radial-gradient(ellipse 120% 60% at 50% 115%, #69c93c 0%, rgba(105,201,60,.0) 60%),
+    linear-gradient(165deg,#5cc0ff 0%,#1d86de 50%,#0f62b0 100%);
+  text-shadow:0 1px 2px rgba(0,40,90,.4)}
+.auth-logo .mark{background:var(--aqua);border:1px solid var(--aqua-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.auth-visual .pk{background:var(--grass);color:#fff}
+.next{background:linear-gradient(165deg,#4fb6ff,#1572cc 60%,#0f5fae);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-shadow)}
+footer{background:linear-gradient(180deg,rgba(25,120,205,.95),rgba(11,80,150,.97));border-top:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);text-shadow:0 1px 1px rgba(0,40,90,.35)}
+.toast{background:linear-gradient(180deg,rgba(60,150,230,.95),rgba(14,95,180,.96));border:1px solid rgba(255,255,255,.7)}
+.toast a{color:#d6ffb8}
+.skel{background:linear-gradient(90deg,rgba(214,238,253,.8),rgba(255,255,255,.95),rgba(214,238,253,.8));background-size:200% 100%}
+.camdlg{background:rgba(255,255,255,.92)}
+@media (prefers-reduced-motion:reduce){.bub{animation:none}}
+@media (max-width:680px){.bub:nth-child(4){width:120px;height:120px}}
+.mk-search svg{z-index:1;color:#3d84bf}
+/* main's marketplace (mk-*) and the new pieces, in glass */
+.mk-side,.mk-tile,.mk-chat,.mk-inbox a,.mk-form,.mk-info,.dgadd,.dgshare{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
+.mk-tile{border-radius:var(--r);overflow:hidden}
+.mk-side{padding:16px;border-radius:var(--r)}
+.mk-search input,.mk-search input:focus{border:0;box-shadow:none;background:transparent}
+#set-about{scroll-margin-top:90px}
+.mk-ph{background:linear-gradient(180deg,#e7f5ff,#cfe9fb)}
+.mk-nav a[aria-current="page"]{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.mk-msg.me p{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.35)}
+.mk-price{color:#0b4f8f}
+.gear{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.75);text-shadow:0 1px 1px rgba(0,50,110,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.gear[aria-current="page"]{background:var(--grass);border-color:var(--grass-border)}
+.revo > summary .aitag{background:var(--grass);color:#fff}
+.dgin textarea,.dfind input{background:linear-gradient(180deg,#fff,#f4faff);border:1px solid rgba(60,140,210,.4);box-shadow:inset 0 1px 3px rgba(0,50,110,.12)}
 </style>
 
 <script>
@@ -381,8 +565,9 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 <script src="revive-api.js"></script>
 </head>
 <body>
+<div class="aero-bg" aria-hidden="true"><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span></div>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="#about" aria-label="Revive">
+  <a class="brand" href="#drawer" aria-label="Revive">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>
     REVIVE</a>
   <nav id="mainnav" aria-label="Main"></nav>
@@ -390,15 +575,15 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
     <button type="button" id="lang-es" aria-pressed="true">ES</button>
     <button type="button" id="lang-en" aria-pressed="false">EN</button>
   </div>
+  <a class="gear" id="navgear" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="navgear-t"></span></a>
 </div></header>
 
 <main>
-  <div class="page wrap" id="pg-about"></div>
-  <div class="page wrap" id="pg-drawer" hidden></div>
+  <div class="page wrap" id="pg-drawer"></div>
   <div class="page wrap" id="pg-dashboard" hidden></div>
   <div class="page wrap" id="pg-market" hidden></div>
   <div class="page wrap" id="pg-fixes" hidden></div>
-  <div class="page wrap" id="pg-account" hidden></div>
+  <div class="page wrap" id="pg-settings" hidden></div>
 </main>
 <footer id="footer"></footer>
 
@@ -465,28 +650,10 @@ const CAMPAIGNS = [
   {id:'CMP-3', date:'2026-12-19', comuna:'Santiago', name:['Recolección en tu cuadra (ejemplo)','Street collection day (sample)']},
   {id:'CMP-4', date:'2027-01-09', comuna:'San Bernardo', name:['Campaña puerta a puerta (ejemplo)','Door-to-door campaign (sample)']}
 ];
-const HOUSEHOLDS = {'H-01':'Santiago','H-02':'Santiago','H-03':'La Florida','H-04':'La Florida','H-05':'San Bernardo','H-06':'San Bernardo'};
-
-// [household, type, age, condition, holds_data, brand, extra]
-const SAMPLE = [
-  ['H-01','phone',5,'dead',true,'Marca A'],['H-01','phone',2,'works',true,'Marca B'],['H-01','cable_charger',3,'works',false,''],['H-01','laptop',8,'partly_works',true,'Marca C'],
-  ['H-01','monitor',6,'works',false,'Marca D'],['H-01','battery_pack',4,'dead',false,'',{swollen:true}],['H-01','small_appliance',10,'dead',false,''],
-  ['H-02','tablet',6,'partly_works',true,'Marca A'],['H-02','cable_charger',1,'works',false,''],['H-02','desktop',9,'dead',true,'Marca E'],
-  ['H-02','phone',3,'unknown',true,'Marca B'],['H-02','phone',3,'works',true,'Marca B'],['H-02','other',null,'unknown',null,''],
-  ['H-03','laptop',4,'works',true,'Marca C',{status:'in_drawer'}],['H-03','phone',null,'unknown',null,''],['H-03','tablet',5,'partly_works',true,'Marca A'],
-  ['H-03','phone',7,'dead',true,'Marca B'],['H-03','cable_charger',2,'works',false,'',{route:'recycle',dest:'DST-11',status:'delivered',delivered_on:'2026-11-20'}],
-  ['H-03','small_appliance',3,'partly_works',false,'Marca F'],['H-03','monitor',7,'works',false,'Marca D',{dest:'DST-06',status:'planned'}],
-  ['H-04','phone',4,'partly_works',true,'Marca A'],['H-04','laptop',6,'dead',true,'Marca C'],['H-04','cable_charger',5,'works',false,''],['H-04','cable_charger',2,'works',false,''],
-  ['H-04','small_appliance',2,'works',false,'Marca F'],['H-04','battery_pack',3,'works',false,''],
-  ['H-05','laptop',3,'works',true,'Marca E'],['H-05','phone',6,'dead',true,'Marca B'],['H-05','phone',4,'works',true,'Marca A'],['H-05','tablet',2,'works',true,'Marca A'],
-  ['H-05','desktop',7,'partly_works',true,'Marca E'],['H-05','monitor',10,'dead',false,'Marca D'],['H-05','cable_charger',4,'works',false,''],
-  ['H-06','phone',1,'partly_works',true,'Marca B'],['H-06','laptop',9,'partly_works',true,'Marca C'],['H-06','small_appliance',5,'dead',false,'Marca F'],
-  ['H-06','cable_charger',null,'unknown',null,''],['H-06','tablet',4,'dead',true,'Marca A'],['H-06','phone',8,'dead',true,'Marca A'],['H-06','other',5,'works',null,'']
-];
 
 // ---------------- state ----------------
 let devices = [];
-let current = 'H-03';
+let current = 'MINE';   // your drawer (the website used to also show sample households)
 let plans = {};        // household -> [{id,date,savedAt,where}]
 let nextNum = 1;
 let editId = null;
@@ -495,22 +662,6 @@ let offlineSim = false;
 let backTo = null;     // device id to return to from fixes
 
 function blankWipe(){ return {backup:false, signout:false, sim:false, reset:false, confirm:false}; }
-function seed(){
-  devices = SAMPLE.map((r, i) => {
-    const x = r[6] || {};
-    const d = {id:'D-' + String(i+1).padStart(4,'0'), household:r[0], type:r[1], brand:r[5], model:'', age:r[2], condition:r[3], data:r[4],
-      keep:null, inUse:null, cause:'', swollen:!!x.swollen, comuna:HOUSEHOLDS[r[0]], route:x.route || null, dest:x.dest || null,
-      wipe:blankWipe(), status:x.status || 'in_drawer', delivered_on:x.delivered_on || null, dup_of:null, dup:'none', sample:true};
-    return d;
-  });
-  nextNum = devices.length + 1;
-  // duplicate pair from the template's test case
-  const a = devices.find(d=>d.id==='D-0011'), b = devices.find(d=>d.id==='D-0012');
-  b.dup_of = a.id; b.dup = 'pending';
-  plans = {'H-03':[{id:'RV-MUES-TRA3', date:'2026-12-12', savedAt:'2026-11-21', where:'sample'}]};
-  devices.find(d=>d.id==='D-0020').planId = 'RV-MUES-TRA3';
-}
-seed();
 try { const saved = JSON.parse(localStorage.getItem('revive-mine') || 'null'); if (saved && Array.isArray(saved.devices)) { devices = devices.concat(saved.devices.filter(d=>d.household==='MINE')); if (saved.plans) plans.MINE = saved.plans; nextNum = Math.max(nextNum, saved.nextNum || 0); } } catch(e){}
 function mineData(){
   const strip = d => { const c = Object.assign({}, d); delete c.pendingRemove; delete c.blockMsg; delete c.filter; return c; };
@@ -527,7 +678,7 @@ function loadMine(data){
   (data && Array.isArray(data.devices) ? data.devices : []).forEach(d => devices.push(Object.assign({household:'MINE', wipe:blankWipe(), status:'in_drawer', dup:'none'}, d, {household:'MINE'})));
   plans.MINE = data && Array.isArray(data.plans) ? data.plans : [];
   myComuna = (data && data.myComuna) || null;
-  nextNum = Math.max(nextNum, (data && data.nextNum) || 0, SAMPLE.length + 1);
+  nextNum = Math.max(nextNum, (data && data.nextNum) || 0, 1);
 }
 window.__reviveApp = {
   onAuth(user, cloud){
@@ -540,7 +691,6 @@ window.__reviveApp = {
       current = 'MINE';
     } else {
       loadMine(null); // never leave the previous user's drawer on screen
-      if (current === 'MINE') current = 'H-03';
     }
     authBusy = false; rerender();
   },
@@ -549,10 +699,9 @@ window.__reviveApp = {
 let authBusy = false, syncError = false;
 
 const hhDevices = () => devices.filter(d => d.household === current);
-const hhComuna = () => current === 'MINE' ? (myComuna || 'La Florida') : HOUSEHOLDS[current];
+const hhComuna = () => myComuna || 'La Florida';
 let myComuna = (devices.find(d=>d.household==='MINE')||{}).comuna || null;
-const isSample = () => current !== 'MINE';
-const hhName = h => h === 'MINE' ? L('Mi hogar','My household') : L('Hogar de ejemplo ','Sample household ') + h;
+const isSample = () => false;
 
 // ---------------- triage ----------------
 function suggest(d){
@@ -602,206 +751,94 @@ function icon(type){
 }
 
 // ---------------- routing ----------------
-const PAGES = ['about','drawer','market','dashboard','fixes','account'];
+const PAGES = ['drawer','market','dashboard','fixes','settings'];
 let fixCat = 'all';
 function route(){
-  let h = (location.hash || '#about').slice(1);
+  let h = (location.hash || '#drawer').slice(1);
   let anchor = null;
-  if (h === 'how' || h === 'sources') { anchor = h; h = 'about'; }
-  if (h === 'camera') { anchor = 'ai-box'; h = 'drawer'; editId = null; }
+  // Like the app: no About page. Its content (and the old account page) live in Settings.
+  if (h === 'about' || h === 'how' || h === 'account') h = 'settings';
+  if (h === 'sources') { anchor = 'set-about'; h = 'settings'; }
+  if (h === 'camera') { anchor = 'revo'; h = 'drawer'; }
   // #market, #market/new, #market/inbox, #market/mine, #market/chat/<id> or #market/<listing id>
   if (h === 'market' || h.startsWith('market/')) { mkRoute = h.slice(7); h = 'market'; }
   if (h.startsWith('fixes-')) { fixCat = h.slice(6); if (!CATS[fixCat]) fixCat = 'all'; h = 'fixes'; }
   else if (h === 'fixes') fixCat = 'all';
-  if (!PAGES.includes(h)) h = 'about';
+  if (!PAGES.includes(h)) h = 'drawer';
   PAGES.forEach(p => $('pg-' + p).hidden = p !== h);
   document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   renderPage(h);
   const el = anchor && document.getElementById(anchor);
   if (el) el.scrollIntoView(); else window.scrollTo(0,0);
 }
-function renderPage(h){ if (h !== 'market') mkLeave(); ({about:renderAbout, drawer:renderDrawer, market:renderMarket, dashboard:renderDashboard, fixes:renderFixes, account:renderAccount})[h](); }
+function renderPage(h){ if (h !== 'market') mkLeave(); ({drawer:renderDrawer, market:renderMarket, dashboard:renderDashboard, fixes:renderFixes, settings:renderSettings})[h](); }
 function curPage(){ return PAGES.find(p => !$('pg-' + p).hidden); }
 function rerender(){ renderNav(); renderFooter(); renderPage(curPage()); }
 window.addEventListener('hashchange', route);
 
 function renderNav(){
-  $('mainnav').innerHTML = [['about',L('Acerca de','About')],['drawer',L('Mi cajón','My Drawer')],['market',L('Mercado','Marketplace')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')],['account', signedIn() ? L('Mi cuenta','My account') : L('Iniciar sesión','Sign in')]]
+  // Same tabs, in the same order, as the app. The gear opens Settings.
+  $('mainnav').innerHTML = [['drawer',L('Mi cajón','My Drawer')],['market',L('Mercado','Marketplace')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')]]
     .map(([k,t]) => '<a href="#' + k + '">' + esc(t) + '</a>').join('');
   const h = curPage(); document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h && a.setAttribute('aria-current','page'));
+  const R = window.__revive || {}, g = $('navgear');
+  g.setAttribute('aria-label', L('Ajustes','Settings')); g.title = L('Ajustes','Settings');
+  $('navgear-t').textContent = R.user ? '@' + R.user.name : L('Iniciar sesión','Sign in');
+  if (h === 'settings') g.setAttribute('aria-current','page'); else g.removeAttribute('aria-current');
   $('lang-es').setAttribute('aria-pressed', lang === 'es'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
   document.documentElement.lang = lang === 'es' ? 'es-CL' : 'en';
 }
 function setLang(l){ lang = l; try { localStorage.setItem('revive-lang', l); } catch(e){} rerender(); }
 $('lang-es').onclick = () => setLang('es'); $('lang-en').onclick = () => setLang('en');
 
-// ================= ABOUT =================
-function heroArt(){
-  return '<svg viewBox="0 0 520 420" role="img" aria-label="' + esc(L('Un cajón con aparatos en desuso y tres caminos: reparar, regalar o reciclar','A drawer of unused devices with three paths: repair, give away or recycle')) + '">' +
-  '<defs><clipPath id="dr"><rect x="60" y="250" width="230" height="110" rx="10"/></clipPath></defs>' +
-  // paths
-  '<path d="M290 280 C 360 280, 370 120, 440 110" fill="none" stroke="var(--repair)" stroke-width="3" class="flow"/>' +
-  '<path d="M290 300 C 370 300, 380 230, 440 225" fill="none" stroke="var(--give)" stroke-width="3" class="flow"/>' +
-  '<path d="M290 325 C 370 325, 380 340, 440 340" fill="none" stroke="var(--recycle)" stroke-width="3" class="flow"/>' +
-  // destination tags
-  '<g font-family="Figtree, sans-serif" font-weight="700" font-size="15">' +
-  '<rect x="400" y="86" width="112" height="46" rx="23" fill="var(--repair-soft)" stroke="var(--repair)" stroke-width="1.5"/><text x="456" y="114" text-anchor="middle" fill="var(--repair)">' + esc(L('Reparar','Repair')) + '</text>' +
-  '<rect x="400" y="202" width="112" height="46" rx="23" fill="var(--give-soft)" stroke="var(--give)" stroke-width="1.5"/><text x="456" y="230" text-anchor="middle" fill="var(--give)">' + esc(L('Regalar','Give away')) + '</text>' +
-  '<rect x="400" y="317" width="112" height="46" rx="23" fill="var(--recycle-soft)" stroke="var(--recycle)" stroke-width="1.5"/><text x="456" y="345" text-anchor="middle" fill="var(--recycle)">' + esc(L('Reciclar','Recycle')) + '</text></g>' +
-  // devices peeking out of the drawer
-  '<g fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round">' +
-  '<rect x="80" y="150" width="120" height="80" rx="6" transform="rotate(-6 140 190)"/><path d="M68 236 L214 222" />' +
-  '<rect x="200" y="120" width="44" height="86" rx="8" transform="rotate(10 222 163)"/>' +
-  '<rect x="150" y="196" width="70" height="56" rx="6" transform="rotate(4 185 224)"/>' +
-  '</g>' +
-  '<path d="M110 205 c20 -30 40 10 60 -12" fill="none" stroke="var(--sage)" stroke-width="3"/>' +
-  '<path d="M238 212 c 20 10 10 30 30 34" fill="none" stroke="var(--ink)" stroke-width="2"/>' +
-  // drawer box
-  '<rect x="40" y="240" width="270" height="140" rx="14" fill="var(--navbg)"/>' +
-  '<rect x="60" y="250" width="230" height="110" rx="10" fill="var(--sage-soft)"/>' +
-  '<rect x="140" y="345" width="70" height="12" rx="6" fill="var(--navbg)"/>' +
-  '<text x="175" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--muted)">' + esc(L('mi cajón','my drawer')) + '</text>' +
-  '</svg>';
-}
-function stepIcon(i){
-  const s = [
-    '<rect x="8" y="22" width="40" height="26" rx="4"/><path d="M20 22v-8h16v8M22 35h12"/>',
-    '<path d="M28 8v14"/><path d="M28 22 L12 40M28 22v20M28 22l16 18"/><circle cx="12" cy="44" r="4"/><circle cx="28" cy="46" r="4"/><circle cx="44" cy="44" r="4"/>',
-    '<path d="M28 50s-14-13-14-24a14 14 0 0 1 28 0c0 11-14 24-14 24z"/><circle cx="28" cy="26" r="5"/>',
-    '<rect x="9" y="12" width="38" height="36" rx="4"/><path d="M9 22h38M19 8v8M37 8v8M18 32l6 6 12-12"/>'
-  ][i];
-  return '<svg viewBox="0 0 56 56" fill="none" stroke="var(--forest)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + s + '</svg>';
-}
-function renderAbout(){
-  $('pg-about').innerHTML =
-  '<section class="hero">' +
-    '<div><p class="eyebrow">Santiago · La Florida · San Bernardo</p>' +
-    '<h1 style="margin-top:14px">' + esc(L('Ese celular viejo en el cajón: ¿reparar, regalar o reciclar?','That old phone in your drawer: repair, give away or recycle?')) + '</h1>' +
-    '<p class="lead" style="margin-top:18px">' + esc(L('Anota los aparatos que ya no usas. Revive sugiere un camino para cada uno, muestra qué lugares de tu comuna lo reciben y guarda un plan con fecha para la entrega.','List the devices you no longer use. Revive suggests a route for each one, shows which places in your comuna take it, and keeps a dated plan for the handover.')) + '</p>' +
-    '<div class="cta"><a class="btn lime" href="#drawer">' + esc(L('Ordenar mi cajón','Organise my drawer')) + '</a><a class="btn" href="#camera">' + camIcon() + esc(L('Probar la cámara IA','Try the AI camera')) + '</a><a class="btn ghost" href="#how">' + esc(L('Cómo funciona','How it works')) + '</a></div></div>' +
-    '<div class="hero-art">' + heroArt() + '</div>' +
-  '</section>' +
-
-  '<section class="band aicam" id="ai-camera"><div><p class="eyebrow"><span class="aitag">IA</span> ' + esc(L('Cámara IA','AI camera')) + '</p>' +
-    '<h2 style="margin-top:10px">' + esc(L('¿No sabes qué tiene? Muéstraselo a la cámara.','Not sure what\'s wrong with it? Show it to the camera.')) + '</h2>' +
-    '<p class="lead" style="margin-top:14px">' + esc(L('Toma una foto o un video corto y recibe la falla más probable y si parece valer la pena repararlo. Después puedes hacerle más preguntas.','Take a photo or a short video and get the most likely fault and whether it looks worth repairing. Then ask it anything else you want to know.')) + '</p>' +
-    '<ol class="aisteps">' + [
-      [L('Muéstralo','Show it'), L('Toma fotos o graba un video corto del aparato y de la falla.','Take photos or record a short video of the device and the fault.')],
-      [L('Entiende','Understand'), L('La IA describe lo que ve y te dice qué probablemente tiene y si parece reparable.','The AI describes what it sees and tells you what is probably wrong and whether it looks repairable.')],
-      [L('Pregunta','Ask'), L('Hazle preguntas de seguimiento con tus palabras antes de decidir.','Ask follow-up questions in your own words before you decide.')]
-    ].map(s => '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>').join('') + '</ol>' +
-    '<div class="cta" style="margin-top:22px"><a class="btn lime" href="#camera">' + camIcon() + esc(L('Probar la cámara IA','Try the AI camera')) + '</a></div>' +
-    '<p class="small muted" style="margin-top:14px">' + esc(L('Las imágenes solo se usan para la revisión y no se guardan; de un video solo se usan algunas imágenes fijas, sin audio. Es una estimación de IA, no un diagnóstico técnico, y nunca da instrucciones caseras para baterías o electricidad.','Images are only used for the check and are not saved; from a video only a few still frames are used, no audio. It is an AI estimate, not a technical diagnosis, and never gives DIY steps for batteries or mains electricity.')) + '</p></div>' +
-    '<div class="aicam-art">' + aiCamArt() + '</div></section>' +
-
-  '<section class="band">' +
-    '<h2>' + esc(L('Los residuos electrónicos en Chile','Electronic waste in Chile')) + '</h2>' +
-    '<div class="stats">' +
-      stat('220.000 t', L('residuos electrónicos generados al año en Chile (aprox.)','e-waste generated in Chile each year (approx.)'), 'MMA 2026') +
-      stat('4,1–4,9%', L('se recicla formalmente (según la fuente)','formally recycled (depends on source)'), 'MMA 2026 · Decreto 22') +
-      stat('58%', L('de quienes guardan aparatos no ha encontrado dónde llevarlos','of people keeping devices haven\'t found where to take them'), 'IPP UNAB 2024') +
-      stat('94%', L('los llevaría si hubiera un punto cerca de su casa','would take them to a drop-off point near home'), 'IPP UNAB 2024') +
-    '</div>' +
-    '<p class="small muted" style="margin-top:14px">' + esc(L('Estimaciones nacionales y resultados de encuestas, no cifras propias de las tres comunas. El 94% es una intención declarada, no una conducta medida.','National estimates and survey results, not figures for the three comunas. The 94% is stated intent, not measured behaviour.')) + '</p>' +
-    '<h3 style="margin-top:32px">' + esc(L('Por qué los aparatos se quedan en el cajón','Why devices stay in the drawer')) + '</h3>' +
-    '<ul class="why">' + [
-      L('No sabemos si se pueden reparar.','We don\'t know whether they can be repaired.'),
-      L('No sabemos dónde donarlos o reciclarlos.','We don\'t know where to donate or recycle them.'),
-      L('Nos preocupan los datos personales que quedan dentro.','We worry about the personal data left on them.'),
-      L('Desconfiamos de lo que pasa después de entregarlos.','We doubt what happens after we hand them over.')
-    ].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>' +
-
-  '<section class="band" id="how">' +
-    '<h2>' + esc(L('Cómo funciona','How it works')) + '</h2>' +
-    '<ol class="steps">' + [
-      [L('Anota tus aparatos','List your devices'), L('Agrega los celulares, notebooks, cargadores y otros aparatos que tienes guardados. Si quieres, sube fotos o un video y la IA te ayuda a ver qué tiene.','Add the unused phones, laptops, chargers and other electronics sitting around your home. Add photos or a video if you like, and the AI helps you see what is wrong.')],
-      [L('Recibe una recomendación','Get a recommendation'), L('Revive sugiere si reparar, regalar o reciclar cada aparato, y explica por qué.','Revive suggests whether each device should be repaired, given away or recycled, and explains why.')],
-      [L('Encuentra dónde va','Find where it belongs'), L('Ve talleres, reacondicionadores, lugares de donación y puntos de reciclaje que aceptan ese aparato.','See repairers, refurbishers, donation places and recycling points that accept that device.')],
-      [L('Arma un plan','Make a plan'), L('Elige destinos, junta tus aparatos en un solo viaje y fija un recordatorio.','Choose destinations, group your devices into one trip and set a reminder.')]
-    ].map((s,i) => '<li>' + stepIcon(i) + '<h3>' + esc(s[0]) + '</h3><p class="muted">' + esc(s[1]) + '</p></li>').join('') + '</ol>' +
-    '<p class="muted" style="margin-top:20px;max-width:70ch">' + esc(L('Santiago Recicla ya tiene un mapa de puntos de reciclaje. Revive sirve para el paso anterior: decidir si un aparato debería reciclarse, y adónde llevarlo si no.','Santiago Recicla already maps recycling points. Revive is for the step before that: deciding whether a device should be recycled at all, and where it should go if not.')) + ' <a href="https://santiagorecicla.mma.gob.cl/mapa/">Santiago Recicla</a></p></section>' +
-
-  '<section class="band">' +
-    '<h2>' + esc(L('Reciclar va al final','Recycling comes last')) + '</h2>' +
-    '<div class="routes">' +
-      '<div class="route repair"><span class="ord">1</span><h3>' + esc(L('Reparar','Repair')) + '</h3><p>' + esc(L('Muchas veces una pantalla, batería o puerto que falla se puede cambiar, y el aparato sigue en uso.','A failing screen, battery or port can often be replaced, and the device stays in use.')) + '</p></div>' +
-      '<div class="route give"><span class="ord">2</span><h3>' + esc(L('Regalar o donar','Give away or donate')) + '</h3><p>' + esc(L('Otra persona puede reutilizar un aparato que aún funciona.','Someone else can reuse a device that still works.')) + '</p></div>' +
-      '<div class="route recycle"><span class="ord">3</span><h3>' + esc(L('Reciclar','Recycle')) + '</h3><p>' + esc(L('Lo que ya no se puede reutilizar va a un punto de recolección o reciclaje formal.','What can\'t reasonably be reused goes to a formal collection or recycling point.')) + '</p></div>' +
-    '</div>' +
-    '<p class="small muted" style="margin-top:14px">' + esc(L('El decreto de la ley REP para aparatos electrónicos (2026) también cuenta la preparación para la reutilización.','Chile\'s 2026 REP decree for electronics also counts preparation for reuse.')) + '</p></section>' +
-
-  '<section class="band grid2"><div>' +
-    '<h2>' + esc(L('A quién ayuda','Who it helps')) + '</h2>' +
-    '<div class="benefit" style="grid-template-columns:1fr 1fr">' + [
-      [L('Hogares','Households'), L('Saben qué hacer con cada aparato y adónde llevarlo.','Know what to do with each device and where to take it.')],
-      [L('Técnicos','Repairers'), L('Podrían recibir aparatos reparables.','Could receive repairable devices.')],
-      [L('Reacondicionadores','Refurbishers'), L('Encuentran aparatos aptos para reutilizar.','Find devices suitable for reuse.')],
-      [L('Municipios y sistemas de gestión','Municipalities and collection systems'), L('Podrían aumentar la participación de los hogares.','Could raise household participation.')]
-    ].map(b => '<div><h4>' + esc(b[0]) + '</h4><p class="muted small">' + esc(b[1]) + '</p></div>').join('') + '</div></div>' +
-    '<div>' +
-    '<h2>' + esc(L('ODS 12.5','SDG 12.5')) + '</h2>' +
-    '<div class="sdg">' +
-      '<span class="code primary">12.5</span><p>' + esc(L('Reducir la generación de residuos mediante prevención, reducción, reciclaje y reutilización.','Reduce waste through prevention, reduction, recycling and reuse.')) + ' <a href="https://sdgs.un.org/goals/goal12">ONU</a></p>' +
-    '</div></div></section>' +
-
-  '<section class="band" id="sources"><h2 style="font-size:1.4rem">' + esc(L('Fuentes','Sources')) + '</h2>' +
-    '<ul class="sources small" style="margin-top:14px;padding-left:18px">' +
-    src('https://santiagorecicla.mma.gob.cl/se-publica-nuevo-decreto-de-la-ley-rep-que-se-hace-cargo-de-la-gestion-de-residuos-electronicos-en-chile/','MMA Santiago Recicla — nuevo decreto REP para residuos electrónicos (25-05-2026)') +
-    src('https://portalinnova.cl/chile-y-las-nuevas-reglas-para-la-basura-electronica-celulares-y-computadores-entran-en-una-nueva-etapa-de-la-ley-rep/','Portal Innova — Decreto 22, estimación 2025') +
-    src('https://www.diariosustentable.com/2024/04/94-de-la-poblacion-reconoce-estar-poco-o-nada-informada-sobre-la-ley-rep-segun-sondeo-ipp-unab/','Diario Sustentable — encuesta IPP UNAB (n=2.047, 2023)') +
-    src('https://www.paiscircular.cl/economia-circular/el-29-de-los-chilenos-declara-reciclar-con-frecuencia-mientras-persiste-desconfianza-en-el-sistema-a-nivel-colectivo/','País Circular — Barómetro del reciclaje 2026') +
-    src('https://eldesconcierto.cl/hoja-ruta/avanza-el-reciclaje-electronico-nuevas-empresas-se-suman-traee-y-hay-700-puntos-recepcion-aparatos-n5460934','El Desconcierto — red TRAEE, 700+ puntos (30-07-2026)') +
-    src('https://santiagorecicla.mma.gob.cl/mapa/','Santiago Recicla — mapa de puntos de reciclaje') +
-    src('https://sdgs.un.org/goals/goal12','UN — SDG 12') +
-    '</ul></section>';
-}
-function aiCamArt(){
-  return '<svg viewBox="0 0 360 440" role="img" aria-label="' + esc(L('Un celular apunta su cámara a una tablet con la pantalla rota y la IA responde','A phone points its camera at a tablet with a cracked screen and the AI replies')) + '">' +
-  '<rect x="70" y="20" width="220" height="400" rx="30" fill="var(--navbg)"/>' +
-  '<rect x="84" y="54" width="192" height="250" rx="12" fill="var(--sage-soft)"/>' +
-  // tablet in viewfinder
-  '<g transform="rotate(-8 180 180)"><rect x="118" y="110" width="124" height="150" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>' +
-  '<path d="M140 128 L170 170 L158 196 L196 232 L188 250" fill="none" stroke="var(--danger)" stroke-width="2"/><path d="M170 170 L214 160" fill="none" stroke="var(--danger)" stroke-width="1.6"/></g>' +
-  // focus corners
-  '<g fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"><path d="M104 84v-18h18"/><path d="M256 84v-18h-18"/><path d="M104 274v18h18"/><path d="M256 274v18h-18"/></g>' +
-  '<line x1="100" x2="260" y1="150" y2="150" stroke="var(--lime)" stroke-width="2" opacity=".8" class="scan"/>' +
-  // AI bubble
-  '<rect x="96" y="316" width="168" height="64" rx="14" fill="var(--surface)"/>' +
-  '<rect x="108" y="328" width="26" height="16" rx="4" fill="var(--lime)"/><text x="121" y="340" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="var(--lime-ink)">IA</text>' +
-  '<text x="142" y="341" font-family="Figtree, sans-serif" font-size="12" font-weight="700" fill="var(--ink)">' + esc(L('Pantalla rota','Cracked screen')) + '</text>' +
-  '<text x="108" y="365" font-family="Figtree, sans-serif" font-size="11.5" fill="var(--muted)">' + esc(L('¿El táctil responde?','Does touch still work?')) + '</text>' +
-  '<circle cx="180" cy="400" r="9" fill="none" stroke="var(--navink)" stroke-width="2.5"/>' +
-  '</svg>';
-}
-const stat = (n, l, s) => '<div class="stat"><span class="n tnum">' + esc(n) + '</span><span>' + esc(l) + '</span><span class="src">' + esc(s) + '</span></div>';
-const src = (u, t) => '<li><a href="' + u + '">' + esc(t) + '</a></li>';
-
 // ================= DRAWER =================
+// Like the app's My Drawer: the Revo AI chat on top, your devices with a search and route
+// filters, and My impact at the bottom (moved here from the Dashboard).
+let drawerQuery = '', drawerFilter = 'all';
 function renderDrawer(){
   const list = hhDevices();
   $('pg-drawer').innerHTML =
   '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Mi cajón','My drawer')) + '</p>' +
     '<h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Aparatos que ya no usas','Devices you no longer use')) + '</h1>' +
     '<p class="lead" style="margin-top:10px">' + esc(L('Agrega cada aparato. Revive sugiere un camino; tú decides.','Add each device. Revive suggests a route; you decide.')) + '</p></div>' +
-    hhSwitch() + '</div>' +
-  (isSample() ? '<div class="banner" role="note"><b>' + esc(L('Datos de muestra','Sample data')) + '</b><span>' + esc(L('Estás viendo un hogar ficticio con aparatos y destinos inventados. Usa "Mi hogar" para empezar tu propio cajón.','You are viewing a fictional household with made-up devices and destinations. Use "My household" to start your own drawer.')) + '</span></div>' : '<div class="banner" role="note"><b>' + esc(L('Destinos de muestra','Sample destinations')) + '</b><span>' + esc(L('Tus aparatos son tuyos, pero los destinos y campañas de este prototipo son ficticios.','Your devices are yours, but this prototype\'s destinations and campaigns are fictional.')) + '</span></div>') +
+    '</div>' +
+  '<details class="card acc revo" id="revo" open><summary><span class="aitag">IA</span> ' + esc(L('Diagnosticar con Revo IA','Diagnose with Revo AI')) + '</summary><div id="dg-box" class="dgbox"></div></details>' +
   '<div class="drawer" style="margin-top:20px">' +
     '<div class="card formcard">' + deviceForm() + '</div>' +
-    '<div><div class="devlist" id="devlist">' + (list.length ? list.map(deviceCard).join('') : emptyDrawer()) + '</div>' +
+    '<div>' + (list.length ? '<div class="dfind"><label class="mk-search"><input type="search" id="dg-search" placeholder="' + esc(L('Busca por aparato, marca o ID','Search by device, brand or ID')) + '" value="' + esc(drawerQuery) + '" aria-label="' + esc(L('Buscar aparatos','Search devices')) + '" autocomplete="off"></label><div class="cats" id="dfilters" role="group" aria-label="' + esc(L('Camino','Route')) + '"></div></div>' : '') +
+    '<div class="devlist" id="devlist"></div>' +
     (list.length ? planPanel() : '') + '</div>' +
-  '</div>';
+  '</div>' +
+  (list.length ? myImpact() : '');
+  renderDevList();
+  renderDiag();
   bindForm();
   if (focusId){ const el = document.querySelector('[data-dev="' + focusId + '"]'); if (el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); } focusId = null; }
 }
-function hhSwitch(){
-  const opts = ['MINE'].concat(Object.keys(HOUSEHOLDS));
-  return '<label class="f" style="min-width:220px">' + esc(L('Hogar','Household')) +
-    '<select id="hh">' + opts.map(h => '<option value="' + h + '"' + (h===current?' selected':'') + '>' + esc(hhName(h)) + (h!=='MINE' ? ' · ' + HOUSEHOLDS[h] : '') + '</option>').join('') + '</select></label>';
+function renderDevList(){
+  const all = hhDevices(), el = $('devlist'); if (!el) return;
+  const count = r => all.filter(d => r === 'all' || routeOf(d) === r).length;
+  if (drawerFilter !== 'all' && !count(drawerFilter)) drawerFilter = 'all';
+  const f = $('dfilters');
+  if (f) f.innerHTML = ['all','repair','give_away','recycle','needs_info'].filter(r => r === 'all' || count(r))
+    .map(r => '<button type="button" data-act="drawer-filter" data-v="' + r + '" aria-pressed="' + (drawerFilter === r) + '">' + esc((r === 'all' ? L('Todos','All') : L(ROUTES[r][0], ROUTES[r][1])) + ' · ' + count(r)) + '</button>').join('');
+  const q = drawerQuery.trim().toLowerCase();
+  const list = all.filter(d => (drawerFilter === 'all' || routeOf(d) === drawerFilter) && (!q || [d.id, TYPES[d.type][0], TYPES[d.type][1], d.brand, d.model].join(' ').toLowerCase().includes(q)));
+  el.innerHTML = !all.length ? emptyDrawer() : list.length ? list.map(deviceCard).join('') : '<p class="muted" style="text-align:center;padding:24px 0">' + esc(L('Ningún aparato coincide con la búsqueda.','No device matches the search.')) + '</p>';
+}
+// "My impact", moved here from the Dashboard like in the app: devices you've handed over on each route.
+function myImpact(){
+  const delivered = hhDevices().filter(d => d.status === 'delivered'), kg = delivered.reduce((s, d) => s + (WEIGHT[d.type] || 0), 0);
+  return '<section class="card" style="margin-top:24px"><h3>' + esc(L('Mi impacto','My impact')) + '</h3><div class="impact two" style="margin-top:12px">' +
+    '<div class="row"><span></span><span class="hd">' + esc(L('Confirmado','Confirmed')) + '</span></div>' +
+    ['repair','give_away','recycle'].map(r => '<div class="row"><span><span class="pill ' + r + '">' + esc(L(ROUTES[r][0], ROUTES[r][1])) + '</span></span><span class="v">' + delivered.filter(d => routeOf(d) === r).length + '</span></div>').join('') +
+    '<div class="row"><span>' + esc(L('Fuera del cajón','Out of the drawer')) + '</span><span class="v">' + delivered.length + '</span></div>' +
+    '<div class="row"><span>' + esc(L('kg estimados','Est. kg')) + '</span><span class="v">' + fmtKg(kg) + '</span></div></div>' +
+    '<p class="small muted" style="margin-top:12px">' + esc(L('Marcar un aparato como entregado no prueba que se recicló ni que se evitó un residuo. "Confirmado" significa que marcaste la entrega; el destino final es el que declara cada lugar.','Marking a device as delivered does not prove it was recycled or that waste was prevented. "Confirmed" means you marked the handover; the final route is what each place states.')) + '</p></section>';
 }
 function emptyDrawer(){
   return '<div class="empty"><svg viewBox="0 0 56 56" width="56" height="56" fill="none" stroke="var(--sage)" stroke-width="2.4" aria-hidden="true"><rect x="6" y="20" width="44" height="28" rx="5"/><path d="M22 34h12"/></svg>' +
-    '<h3 style="color:var(--ink)">' + esc(L('Tu cajón está vacío','Your drawer is empty')) + '</h3><p>' + esc(L('Agrega tu primer aparato con el formulario. Se guarda solo en este navegador hasta que guardes un plan.','Add your first device with the form. It stays in this browser until you save a plan.')) + '</p>' +
-    '<button class="btn ghost sm" data-act="load-sample">' + esc(L('O carga el hogar de ejemplo H-03','Or load sample household H-03')) + '</button></div>';
+    '<h3 style="color:var(--ink)">' + esc(L('Tu cajón está vacío','Your drawer is empty')) + '</h3><p>' + esc(L('Agrega tu primer aparato con el formulario, o deja que Revo IA lo agregue por ti. Se guarda en este navegador, o en tu cuenta si inicias sesión.','Add your first device with the form, or let Revo AI add it for you. It is saved in this browser, or to your account if you sign in.')) + '</p></div>';
 }
 function deviceForm(){
   const d = editId ? devices.find(x => x.id === editId) : null;
@@ -956,7 +993,7 @@ function planPanel(){
   withDest.forEach(d => (groups[d.dest] = groups[d.dest] || []).push(d));
   const noDest = list.filter(d => !d.dest && d.status === 'in_drawer');
   const defDate = (last && last.date) || nextCampaign() || iso(new Date(TODAY.getTime() + 14*86400000));
-  let h = '<section class="card plan" id="plan"><p class="eyebrow">' + esc(L('Mi plan de entrega','My handover plan')) + '</p><h3 style="margin-top:6px">' + esc(hhName(current) + ' · ' + hhComuna()) + '</h3>';
+  let h = '<section class="card plan" id="plan"><p class="eyebrow">' + esc(L('Mi plan de entrega','My handover plan')) + '</p><h3 style="margin-top:6px">' + esc(L('Mi hogar','My household') + ' · ' + hhComuna()) + '</h3>';
   if (!withDest.length) h += '<p class="muted" style="margin-top:10px">' + esc(L('Elige un destino para al menos un aparato y aparecerá aquí, agrupado en un solo viaje por lugar.','Choose a destination for at least one device and it will appear here, grouped into one trip per place.')) + '</p>';
   else h += '<div class="plan-groups">' + Object.keys(groups).map(id => { const x = DESTS.find(z => z.id === id); return '<div class="pg"><h4>' + esc(x.name) + ' <span class="muted small" style="font-weight:500">· ' + x.comuna + '</span></h4><ul>' + groups[id].map(d => '<li>' + esc(L(TYPES[d.type][0],TYPES[d.type][1])) + ' (' + d.id + ') — ' + esc(L(ROUTES[routeOf(d)][0],ROUTES[routeOf(d)][1])) + (needsWipe(d) && !wipeDone(d) ? ' · <span style="color:var(--warn)">' + esc(L('falta borrar datos','data wipe pending')) + '</span>' : '') + '</li>').join('') + '</ul></div>'; }).join('') + '</div>';
   if (noDest.length) h += '<p class="small muted">' + esc(L(noDest.length + ' aparato(s) aún sin destino.', noDest.length + ' device(s) still without a destination.')) + '</p>';
@@ -1144,7 +1181,7 @@ function aiApply(){
 }
 function aiClick(a, t){
   if (a === 'ai-remove'){ const m = ai.media.splice(Number(t.dataset.i), 1)[0]; if (m) URL.revokeObjectURL(m.url); ai.obs = null; ai.history = []; ai.applied = null; renderAi(); }
-  else if (a === 'ai-camera'){ camOpen(); }
+  else if (a === 'ai-camera'){ camOpen(AI_CAM); }
   else if (a === 'ai-analyze'){ if (ai.consent && ai.media.length) aiAnalyze(); }
   else if (a === 'ai-first'){ if (ai.obs) aiAsk(aiSeedQuestion()); }
   else if (a === 'ai-send'){ const input = $('ai-q'); aiAsk(input ? input.value : ai.draft); }
@@ -1152,11 +1189,252 @@ function aiClick(a, t){
   else if (a === 'ai-stop'){ if (ai.ctl) ai.ctl.abort(); }
   else if (a === 'ai-reset'){ if (ai.ctl) ai.ctl.abort(); Object.assign(ai, {obs:null, history:[], draft:'', applied:null, busy:false, status:'', err:''}); renderAi(); }
 }
+// ---------------- Revo AI: "Diagnose with Revo AI" on My Drawer ----------------
+// Port of the app's chat (app/src/lib/diagnose.ts, components/diagnose-chat.tsx): talk through
+// what is wrong with a device, with photos or a short video. Each photo goes to /api/observe,
+// then the conversation runs on /api/chat. `turns` is what the page shows; `history` is what
+// the API keeps. Its first message carries the device type and the diagnosis rules on top of
+// what the person typed, so the page shows their words, not the rules.
+const DG_MAX = 4;
+const newSession = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = crypto.getRandomValues(new Uint8Array(1))[0] % 16; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
+const blankDiag = () => ({type:null, turns:[], history:[], pending:[], draft:'', consent:false, busy:false, status:'', err:'', ctl:null, unsafe:false, reported:false, session:newSession()});
+let diag = blankDiag();
+const DG_CAM = {list:() => diag.pending, max:() => DG_MAX, changed:() => { diag.err = ''; renderDiag(); }, err:m => { diag.err = m; renderDiag(); }};
+
+// The app turns these tags into buttons under the reply. They stay in English in both languages.
+const DG_ACTIONS =
+  '7) App buttons: at the very end of a reply you may add tags, each on its own line, that the app shows as buttons. ' +
+  'Add one only when it helps, and never mention or explain the tags. ' +
+  '[[ADD_DEVICE {"type": "' + ALL.join('|') + '", "brand": "", "model": "", "age": years or null, ' +
+  '"condition": "works|partly_works|dead|unknown", "swollen": true or false, "problem": "the fault in a few words", ' +
+  '"summary": "one sentence with your conclusion"}]] offers to add the device to the person\'s drawer: use it once you have given ' +
+  'your conclusion, or whenever they ask you to add or save the device. Leave brand and model empty if you don\'t know them. ' +
+  '[[OPEN_FIXES]] links to the common-fixes guides, when a repair is worth trying. ' +
+  '[[OPEN_MARKET]] links to the marketplace, when giving it away or selling it makes sense, or to find a replacement or parts. ' +
+  '8) Fault report: in the reply where you give the likely causes, also add one tag ' +
+  '[[REPORT {"type": "' + ALL.join('|') + '", "brand": "", "model": "", "age": years or null, ' +
+  '"condition": "works|partly_works|dead|unknown", "swollen": true or false, "symptoms": ["what goes wrong, short phrases"], ' +
+  '"visible": ["what the photos showed, short phrases"], "causes": ["up to 4 likely causes, short phrases"], ' +
+  '"route": "repair|give_away|recycle"}]]. Write its values in English whatever language we speak in, ' +
+  'and never put names, addresses, contact details, account names or any other personal information in it. ' +
+  'The app shows nothing for this tag; never mention it.';
+// The diagnosis rules, sent once at the start of the conversation (same text as the app).
+function dgRules(type){
+  const name = L(TYPES[type][0], TYPES[type][1]).toLowerCase();
+  return L(
+    'Estoy tratando de entender qué le pasa a mi ' + name + '. Reglas para tus respuestas: ' +
+      '1) En cada respuesta revisa primero la seguridad. Si algo indica que el aparato está hinchado, muy caliente, echando humo, quemado o mojado, empieza la respuesta con "ALTO:" y dime que deje de usarlo y cargarlo, que lo desenchufe si es seguro y que no lo abra. ' +
+      '2) Haz como máximo 3 preguntas de seguimiento en total, una a la vez, antes de dar las causas. ' +
+      '3) Luego da hasta 4 causas probables, cada una con por qué lo crees y una revisión segura que pueda hacer sin abrir el aparato. ' +
+      '4) Sin porcentajes ni precios inventados. ' +
+      '5) Antes de sugerir un reinicio de fábrica o borrar datos, avisa que se pueden perder los datos. ' +
+      '6) Al final di si conviene repararlo, regalarlo o reciclarlo. Responde en español, en pocas frases. ' + DG_ACTIONS,
+    'I\'m trying to work out what is wrong with my ' + name + '. Rules for your replies: ' +
+      '1) On every reply, check safety first. If anything suggests the device is swollen, very hot, smoking, burnt or wet, start the reply with "STOP:" and tell me to stop using and charging it, unplug it if that is safe, and not open it. ' +
+      '2) Ask at most 3 follow-up questions in total, one at a time, before giving causes. ' +
+      '3) Then give up to 4 likely causes, each with why you think so and one safe check I can do without opening the device. ' +
+      '4) No percentages or invented prices. ' +
+      '5) Before suggesting a factory reset or data wipe, warn that data could be lost. ' +
+      '6) At the end, say whether it is better to repair it, give it away or recycle it. Answer in English, in a few sentences. ' + DG_ACTIONS);
+}
+const DG_TAG = /\[\[\s*(ADD_DEVICE|OPEN_FIXES|OPEN_MARKET|REPORT)\s*(\{[\s\S]*?\})?\s*\]\]/g;
+// The model is told to start with "ALTO:" / "STOP:". The person's own words also count.
+const DG_HAZARD = /hinchad|inflad|humo|quemad|se calienta|muy caliente|mojad|agua|líquido|swell|swollen|bulg|smok|burn|overheat|very hot|wet|water|liquid|spill/i;
+const dgFlagged = r => /^\s*(alto|stop)\s*:/i.test(r);
+const dgStripFlag = r => r.replace(/^\s*(alto|stop)\s*:\s*/i, '');
+const dgJson = j => { try { const o = j ? JSON.parse(j) : {}; return o && typeof o === 'object' ? o : null; } catch(e){ return null; } };
+const dgStr = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+const dgAge = v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 40 ? v : null;
+function dgSpec(json, fallback){
+  const o = dgJson(json); if (!o) return null;
+  const type = ALL.includes(o.type) ? o.type : fallback; if (!type) return null;
+  return {type, brand:dgStr(o.brand, 40), model:dgStr(o.model, 60), age:dgAge(o.age), condition:CONDS[o.condition] ? o.condition : 'unknown', swollen:o.swollen === true, cause:dgStr(o.problem, 200), summary:dgStr(o.summary, 400)};
+}
+// Anonymous fault reports (same rules as the app's lib/reports.ts): personal details Revo AI might
+// still copy in are removed; plain digit runs stay, since error codes are what reports are for.
+const RP_EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g, RP_LINK = /\b(https?:\/\/|www\.)\S+/gi;
+const RP_PHONE = /(^|[\s(:,])(\+\d[\d\s().-]{6,}\d|\d{1,4}(?:[\s.-]\d{2,4}){2,})(?=$|[\s),.;])/g;
+const rpScrub = (s, max) => s.replace(RP_EMAIL, '[removed]').replace(RP_PHONE, '$1[removed]').replace(RP_LINK, '[removed]').replace(/\s+/g, ' ').trim().slice(0, max);
+const rpList = (v, n, max) => Array.isArray(v) ? v.filter(x => typeof x === 'string').map(x => rpScrub(x, max)).filter(Boolean).slice(0, n) : [];
+function dgReport(json, fallback, hazard){
+  const o = dgJson(json); if (!o) return null;
+  const type = ALL.includes(o.type) ? o.type : fallback; if (!type) return null;
+  const r = {type, brand:typeof o.brand === 'string' ? rpScrub(o.brand, 40) : '', model:typeof o.model === 'string' ? rpScrub(o.model, 60) : '', age:dgAge(o.age),
+    condition:CONDS[o.condition] ? o.condition : 'unknown', hazard:hazard || o.swollen === true,
+    symptoms:rpList(o.symptoms, 8, 200), visible:rpList(o.visible, 8, 200), causes:rpList(o.causes, 4, 200),
+    route:['repair','give_away','recycle'].includes(o.route) ? o.route : null};
+  return r.symptoms.length || r.causes.length ? r : null; // nothing to learn from otherwise
+}
+// Reads the tags out of a reply: the text without them, the buttons, and the fault report.
+function dgParse(reply, fallback, hazard){
+  const actions = [], has = k => actions.some(a => a.kind === k); let report = null;
+  for (const m of reply.matchAll(DG_TAG)){
+    if (m[1] === 'OPEN_FIXES' && !has('open_fixes')) actions.push({kind:'open_fixes'});
+    else if (m[1] === 'OPEN_MARKET' && !has('open_market')) actions.push({kind:'open_market'});
+    else if (m[1] === 'REPORT' && !report) report = dgReport(m[2], fallback, hazard);
+    else if (m[1] === 'ADD_DEVICE' && !has('add_device')){ const device = dgSpec(m[2], fallback); if (device) actions.push({kind:'add_device', device}); }
+  }
+  return {text:reply.replace(DG_TAG, '').trim(), actions, report};
+}
+const dgObsText = o => [o.summary].concat(o.observations).filter(Boolean).join('; ') + (o.device_guess ? ' (' + L('parece ser ','looks like ') + o.device_guess + ')' : '');
+function dgQuestion(text, obs, first){
+  return [first ? dgRules(diag.type || 'other') : '',
+    text ? (first ? L('Lo que pasa: ','What is happening: ') : '') + text : L('(Mandé fotos sin mensaje.)','(I sent photos without a message.)'),
+    obs ? L('Lo que se ve en las fotos: ','What the photos show: ') + dgObsText(obs) : ''].filter(Boolean).join('\n');
+}
+// A device from Revo AI's [[ADD_DEVICE]] goes into your drawer, like the device form does.
+function addFromChat(x){
+  const d = {id:'D-' + String(nextNum++).padStart(4,'0'), household:'MINE', type:x.type, brand:x.brand, model:x.model, age:x.age, condition:x.condition,
+    data:DATA_TYPES.includes(x.type) ? null : false, keep:null, inUse:null, swollen:x.swollen, cause:x.cause, comuna:hhComuna(), route:null, dest:null,
+    wipe:blankWipe(), status:'in_drawer', delivered_on:null, dup_of:null, dup:'none', sample:false, ai:x.summary ? {summary:x.summary, at:iso(TODAY)} : undefined};
+  const dup = findDup(d); if (dup){ d.dup_of = dup.id; d.dup = 'pending'; }
+  devices.push(d); persistMine();
+  return d;
+}
+async function dgAddMedia(files){
+  diag.err = '';
+  for (const file of Array.from(files || [])){
+    const room = DG_MAX - diag.pending.length;
+    if (room <= 0){ diag.err = L('Llegaste al máximo de ' + DG_MAX + ' imágenes por mensaje.','You reached the limit of ' + DG_MAX + ' images per message.'); break; }
+    try {
+      if (file.type.startsWith('video/')){
+        diag.status = L('Sacando imágenes del video…','Taking still frames from the video…'); renderDiag();
+        const frames = await videoFrames(file, Math.min(4, room)); if (!frames.length) throw new Error('frames');
+        frames.forEach(b => diag.pending.push({blob:b, url:URL.createObjectURL(b), kind:'frame'}));
+      } else {
+        const u = URL.createObjectURL(file);
+        try { const b = await toJpeg(u, 1600); diag.pending.push({blob:b, url:URL.createObjectURL(b), kind:'photo'}); } finally { URL.revokeObjectURL(u); }
+      }
+    } catch(e){ diag.err = L('No pudimos leer "' + file.name + '". Prueba con una foto JPG o PNG, o un video MP4 corto.','We couldn\'t read "' + file.name + '". Try a JPG or PNG photo, or a short MP4 video.'); }
+  }
+  diag.status = ''; renderDiag();
+}
+// One message: describe any photos, then ask /api/chat. If it fails, the message goes back
+// in the box with its photos, so sending again retries it.
+async function dgSend(){
+  const d = diag, box = $('dg-q'); if (box) d.draft = box.value;
+  const text = d.draft.trim(), media = d.pending;
+  if (d.busy || !d.type || (!text && !media.length) || (media.length && !d.consent)) return;
+  const turn = {role:'user', text, images:media.map(m => m.url), obs:null}, before = d.turns;
+  d.turns = d.turns.concat([turn]); d.draft = ''; d.pending = []; d.busy = true; d.err = ''; d.ctl = new AbortController();
+  if (DG_HAZARD.test(text)) d.unsafe = true;
+  renderDiag();
+  const sig = d.ctl.signal; let imageStep = media.length > 0;
+  try {
+    if (media.length){
+      const results = [];
+      for (let i = 0; i < media.length; i++){
+        d.status = media.length > 1 ? L('Mirando la imagen ' + (i+1) + ' de ' + media.length, 'Looking at image ' + (i+1) + ' of ' + media.length) : L('Mirando la imagen','Looking at the image'); renderDiag();
+        results.push(await API.observe(media[i].blob, sig));
+      }
+      turn.obs = mergeObs(results);
+    }
+    imageStep = false; d.status = L('Pensando','Thinking'); renderDiag();
+    d.history = await API.chat(d.history, dgQuestion(text, turn.obs, d.history.length === 0), sig);
+    const reply = d.history[d.history.length - 1];
+    if (reply && reply.role === 'assistant'){
+      if (dgFlagged(reply.content)) d.unsafe = true;
+      const out = dgParse(reply.content, d.type, d.unsafe);
+      // A swollen battery never goes on the marketplace. One fault report per chat.
+      const t = {role:'assistant', text:out.text, actions:d.unsafe ? out.actions.filter(a => a.kind !== 'open_market') : out.actions, report:out.report && !d.reported ? out.report : null};
+      d.turns = d.turns.concat([t]);
+      if (t.report && shareIssues === 'yes') dgShare(t);
+    }
+  } catch(e){
+    d.err = aiErr(e, imageStep); d.turns = before; d.draft = text; d.pending = media;
+  }
+  d.busy = false; d.status = ''; d.ctl = null; renderDiag();
+  const q = $('dg-q'); if (q && !d.err) q.focus();
+}
+function dgShare(turn){
+  const R = window.__revive || {};
+  if (!turn.report || turn.reportSent || diag.reported) return;
+  turn.reportSent = true; diag.reported = true;
+  if (R.sendReport) R.sendReport(turn.report, diag.session, lang).catch(() => {});
+}
+function renderDiag(){
+  const box = $('dg-box'); if (!box) return;
+  const d = diag, typeName = d.type ? L(TYPES[d.type][0], TYPES[d.type][1]) : '', started = d.turns.length > 0;
+  const bubble = inner => '<div class="aibubble">' + inner + '</div>';
+  let h = '<p class="small muted">' + esc(L('Cuéntale a Revo IA qué le pasa a un aparato o muéstrale fotos o un video corto. Te hace algunas preguntas y te explica las causas probables, cada una con una revisión segura.','Tell Revo AI what is wrong with a device, or show it photos or a short video. It asks a few questions and explains the likely causes, each with a safe check.')) + '</p>';
+  if (!API.base) h += '<p class="small muted">' + esc(L('Revo IA todavía no está conectada a un servidor.','Revo AI isn\'t connected to a server yet.')) + '</p>';
+  if (started) h += '<p class="small muted">' + esc(typeName) + ' · <button type="button" class="linkbtn" data-act="dg-reset">' + esc(L('Empezar de nuevo','Start over')) + '</button></p>';
+  else h += '<div style="display:grid;gap:8px"><span style="font-size:.86rem;font-weight:600">' + esc(L('¿Qué aparato es?','Which device is it?')) + '</span><div class="cats" role="group" aria-label="' + esc(L('Aparato','Device')) + '">' +
+    ALL.map(k => '<button type="button" data-act="dg-type" data-v="' + k + '" aria-pressed="' + (d.type === k) + '">' + esc(L(TYPES[k][0], TYPES[k][1])) + '</button>').join('') + '</div></div>';
+  if (d.type && !started) h += bubble('<div class="lbl"><span class="aitag">IA</span></div><p>' + esc(L('¿Qué le pasa a tu ' + typeName.toLowerCase() + '? Descríbelo, o agrega una foto o un video corto.','What\'s going on with your ' + typeName.toLowerCase() + '? Describe it, or add a photo or a short video.')) + '</p>');
+  d.turns.forEach((t, i) => {
+    if (t.role === 'user'){
+      h += '<div class="aiuser">' + (t.images.length ? '<div class="thumbs" style="margin-bottom:6px">' + t.images.map(u => '<figure><img src="' + u + '" alt=""></figure>').join('') + '</div>' : '') + esc(t.text) + '</div>';
+      if (t.obs) h += bubble('<div class="lbl"><span class="aitag">IA</span> ' + esc(L('Esto es lo que veo','Here is what I can see')) + '</div>' + (t.obs.summary ? '<p>' + esc(t.obs.summary) + '</p>' : '') + (t.obs.observations.length ? '<ul>' + t.obs.observations.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''));
+    } else {
+      h += bubble('<div class="lbl"><span class="aitag">IA</span> Revo</div><p class="reply">' + esc(dgStripFlag(t.text)) + '</p>');
+      if (t.actions && t.actions.length) h += '<div class="aibtns">' + t.actions.map(a => {
+        if (a.kind === 'open_fixes') return '<a class="btn ghost sm" href="#fixes-' + catOf(d.type) + '">' + esc(L('Ver reparaciones comunes','See common fixes')) + ' →</a>';
+        if (a.kind === 'open_market') return '<a class="btn ghost sm" href="#market">' + esc(L('Ver el mercado','Browse the marketplace')) + ' →</a>';
+        const x = a.device, name = [L(TYPES[x.type][0], TYPES[x.type][1]), [x.brand, x.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+        const added = t.addedId && devices.find(z => z.id === t.addedId);
+        return '<div class="dgadd"><span><b>' + esc(name) + '</b><br><span class="small muted">' + esc(L(CONDS[x.condition][0], CONDS[x.condition][1]) + (x.age != null ? ' · ' + x.age + L(' años',' years') : '')) + '</span></span>' +
+          (added ? '<button type="button" class="linkbtn" data-act="dg-view" data-id="' + added.id + '">' + esc(L('Agregado · Ver','Added · View')) + '</button>'
+                 : '<button type="button" class="btn sm" data-act="dg-add" data-i="' + i + '">' + esc(L('Agregar a Mi cajón','Add to My Drawer')) + '</button>') + '</div>';
+      }).join('') + '</div>';
+      if (t.report){
+        if (t.reportSent) h += '<p class="small muted">' + esc(L('Compartiste este caso de forma anónima.','You shared this case anonymously.')) + '</p>';
+        else if (shareIssues === null) h += '<div class="dgshare"><b class="small">' + esc(L('¿Compartir este caso de forma anónima?','Share this case anonymously?')) + '</b><p class="small muted">' +
+          esc(L('Revive guarda reportes anónimos de fallas (el aparato, los síntomas y las causas probables) y puede compartirlos o venderlos a fabricantes para que vean dónde fallan sus productos. Nunca incluye tu cuenta, tu comuna, tus fotos ni lo que escribiste. Puedes cambiarlo en Ajustes.','Revive keeps anonymous fault reports (the device, its symptoms and likely causes) and may share or sell them to manufacturers so they can see where their products break. They never include your account, comuna, photos or what you typed. You can change this in Settings.')) +
+          '</p><div class="aibtns"><button type="button" class="btn sm" data-act="dg-share" data-i="' + i + '">' + esc(L('Compartir','Share')) + '</button><button type="button" class="btn ghost sm" data-act="dg-noshare">' + esc(L('No compartir','Don\'t share')) + '</button></div></div>';
+      }
+    }
+  });
+  if (d.busy) h += bubble('<span class="thinking">' + esc(d.status || L('Revo IA está pensando','Revo AI is thinking')) + '</span> <button type="button" class="linkbtn" data-act="dg-stop">' + esc(L('Detener','Stop')) + '</button>');
+  if (d.err) h += '<div class="alert danger" role="alert"><span>' + esc(d.err) + '</span></div>';
+  if (d.unsafe) h += '<div class="alert danger" role="alert"><strong>' + esc(L('Alto: esto puede ser peligroso','Stop: this may be unsafe')) + '</strong><span>' + esc(L('Si está hinchado, caliente, echando humo o mojado, no lo cargues, no lo uses ni lo abras. Desenchúfalo si es seguro. Puedes seguir preguntando, por ejemplo sobre tus datos o dónde llevarlo.','If it is swollen, hot, smoking or wet, don\'t charge, use or open it. Unplug it if that is safe. You can keep asking, for example about your data or where to take it.')) + '</span></div>';
+  if (d.pending.length){
+    h += '<div class="thumbs">' + d.pending.map((m, i) => '<figure><img src="' + m.url + '" alt="' + esc(L('Imagen ','Image ') + (i+1)) + '">' + (m.kind === 'frame' ? '<span class="fr">video</span>' : '') + '<button type="button" class="x" data-act="dg-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar','Remove')) + '">×</button></figure>').join('') + '</div>';
+    if (!d.consent) h += '<label class="consent"><input type="checkbox" id="dg-consent"><span>' + esc(L('Entiendo que estas imágenes se envían al servidor de Revive y a Revo IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.','I understand these images are sent to the Revive server and Revo AI only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.')) + '</span></label>';
+  }
+  if (d.status && !d.busy) h += '<p class="small muted">' + esc(d.status) + '</p>';
+  const off = !d.type || d.busy || !API.base, noMedia = off || d.pending.length >= DG_MAX;
+  const canSend = !off && (d.draft.trim() || d.pending.length) && (!d.pending.length || d.consent);
+  h += '<div class="dgin"><button type="button" class="btn ghost sm" data-act="dg-camera" aria-label="' + esc(L('Tomar foto o video','Take photo or video')) + '"' + (noMedia ? ' disabled' : '') + '>' + camIcon() + '</button>' +
+    '<input type="file" id="dg-files" accept="image/*,video/*" multiple class="vh"' + (noMedia ? ' disabled' : '') + '><label class="btn ghost sm" for="dg-files"' + (noMedia ? ' aria-disabled="true" style="opacity:.5;pointer-events:none"' : '') + '>' + esc(L('Subir','Upload')) + '</label>' +
+    '<label class="vh" for="dg-q">' + esc(L('Mensaje','Message')) + '</label><textarea id="dg-q" rows="1" maxlength="500" placeholder="' + esc(d.type ? L('Escribe qué pasa…','Describe what is happening…') : L('Primero elige el aparato','Choose the device first')) + '"' + (off ? ' disabled' : '') + '>' + esc(d.draft) + '</textarea>' +
+    '<button type="button" class="btn sm" data-act="dg-send"' + (canSend ? '' : ' disabled') + '>' + esc(L('Enviar','Send')) + '</button></div>';
+  if (started) h += '<p class="small muted">' + esc(L('Es una estimación de Revo IA. Puede equivocarse y no reemplaza a un técnico.','This is a Revo AI estimate. It can be wrong and does not replace a repairer.')) + '</p>';
+  const focused = document.activeElement && document.activeElement.id === 'dg-q';
+  box.innerHTML = h;
+  if (focused){ const q = $('dg-q'); if (q && !q.disabled){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+function dgClick(a, t){
+  const i = Number(t.dataset.i);
+  if (a === 'dg-type'){ diag.type = t.dataset.v; renderDiag(); const q = $('dg-q'); if (q) q.focus(); }
+  else if (a === 'dg-send') dgSend();
+  else if (a === 'dg-stop'){ if (diag.ctl) diag.ctl.abort(); }
+  else if (a === 'dg-camera') camOpen(DG_CAM);
+  else if (a === 'dg-remove'){ const m = diag.pending.splice(i, 1)[0]; if (m) URL.revokeObjectURL(m.url); renderDiag(); }
+  else if (a === 'dg-reset'){ if (diag.ctl) diag.ctl.abort(); diag = Object.assign(blankDiag(), {type:diag.type, consent:diag.consent}); renderDiag(); }
+  else if (a === 'dg-share'){ setShareIssues('yes'); dgShare(diag.turns[i]); renderDiag(); }
+  else if (a === 'dg-noshare'){ setShareIssues('no'); renderDiag(); }
+  else if (a === 'dg-add'){
+    const turn = diag.turns[i], act = turn && (turn.actions || []).find(x => x.kind === 'add_device'); if (!act) return;
+    const d = addFromChat(act.device); turn.addedId = d.id; focusId = d.id; renderDrawer();
+  }
+  else if (a === 'dg-view'){ focusId = t.dataset.id; renderDrawer(); }
+}
+document.addEventListener('input', e => {
+  if (!e.target) return;
+  if (e.target.id === 'dg-q'){ diag.draft = e.target.value; const b = document.querySelector('[data-act="dg-send"]'); if (b) b.disabled = !(diag.type && !diag.busy && API.base && (diag.draft.trim() || diag.pending.length) && (!diag.pending.length || diag.consent)); }
+  else if (e.target.id === 'dg-search'){ drawerQuery = e.target.value; renderDevList(); }
+});
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'dg-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); dgSend(); } });
+
 // ---------------- live camera ----------------
 // A file input's `capture` hint only opens the camera on phones; desktop browsers show a file picker.
 // So "Take photo or video" opens a live preview with getUserMedia instead (needs https or localhost).
 // "Record video" keeps a still every 1.5 s, like an uploaded video: no recording file, no audio.
-const cam = {dlg:null, stream:null, facing:'environment', multi:false, failed:false, rec:null};
+const cam = {dlg:null, stream:null, facing:'environment', multi:false, failed:false, rec:null, target:null};
+// What the camera adds photos to: its list, its limit, and what to redraw.
+const AI_CAM = {list:() => ai.media, max:() => ai.maxCount, changed:() => { ai.obs = null; ai.history = []; ai.applied = null; ai.err = ''; renderAi(); }, err:m => { ai.err = m; renderAi(); }};
+const camT = () => cam.target || AI_CAM;
 function camDialog(){
   if (cam.dlg) return cam.dlg;
   const d = document.createElement('dialog');
@@ -1170,7 +1448,8 @@ function camDialog(){
 }
 function camRender(){
   if (!cam.dlg) return;
-  const full = ai.media.length >= ai.maxCount, b = (k, t, cls) => '<button type="button" class="btn sm ' + (cls || '') + '" data-cam="' + k + '">' + t + '</button>';
+  const T = camT(), n = T.list().length, max = T.max();
+  const full = n >= max, b = (k, t, cls) => '<button type="button" class="btn sm ' + (cls || '') + '" data-cam="' + k + '">' + t + '</button>';
   const v = $('cam-video'); v.classList.toggle('mirror', cam.facing === 'user');
   const rec = $('cam-rec'); rec.hidden = !cam.rec;
   if (cam.rec) rec.textContent = '● ' + L('Grabando','Recording') + ' ' + cam.rec.taken + '/' + cam.rec.room;
@@ -1179,20 +1458,22 @@ function camRender(){
   else if (cam.rec) h = b('stop', esc(L('Detener','Stop')));
   else if (!cam.stream) h = b('close', esc(L('Cerrar','Close')), 'ghost'); // still waiting for the camera / permission
   else h = (full ? '' : b('snap', camIcon() + esc(L('Tomar foto','Take photo'))) + b('record', esc(L('Grabar video','Record video')), 'ghost')) +
-    (cam.multi ? b('flip', esc(L('Cambiar cámara','Switch camera')), 'ghost') : '') + b('close', esc(ai.media.length ? L('Listo','Done') : L('Cerrar','Close')), full ? '' : 'ghost');
+    (cam.multi ? b('flip', esc(L('Cambiar cámara','Switch camera')), 'ghost') : '') + b('close', esc(n ? L('Listo','Done') : L('Cerrar','Close')), full ? '' : 'ghost');
   $('cam-btns').innerHTML = h;
   if (!cam.failed && cam.stream){
-    $('cam-msg').textContent = full ? L('Llegaste al máximo de ' + ai.maxCount + ' imágenes.','You reached the limit of ' + ai.maxCount + ' images.')
+    $('cam-msg').textContent = full ? L('Llegaste al máximo de ' + max + ' imágenes.','You reached the limit of ' + max + ' images.')
       : cam.rec ? L('Mueve la cámara despacio alrededor del aparato y de la falla. Guardamos una imagen cada 1,5 s, sin audio.','Move slowly around the device and the fault. We keep a still every 1.5 s, no audio.')
-      : L(ai.media.length + ' de ' + ai.maxCount + ' imágenes. Enfoca el aparato y la falla.', ai.media.length + ' of ' + ai.maxCount + ' images. Point the camera at the device and the fault.');
+      : L(n + ' de ' + max + ' imágenes. Enfoca el aparato y la falla.', n + ' of ' + max + ' images. Point the camera at the device and the fault.');
   }
 }
-async function camOpen(){
+async function camOpen(target){
+  cam.target = target || null;
+  const T = camT();
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
-    ai.err = L('Este navegador no permite abrir la cámara desde la página (necesita https). Usa "Subir fotos o video".','This browser can\'t open the camera from the page (it needs https). Use "Upload photos or video".'); renderAi(); return;
+    T.err(L('Este navegador no permite abrir la cámara desde la página (necesita https). Usa "Subir fotos o video".','This browser can\'t open the camera from the page (it needs https). Use "Upload photos or video".')); return;
   }
-  if (ai.media.length >= ai.maxCount){ ai.err = L('Llegaste al máximo de ' + ai.maxCount + ' imágenes. Quita alguna para agregar otra.','You reached the limit of ' + ai.maxCount + ' images. Remove one to add another.'); renderAi(); return; }
-  ai.err = ''; renderAi();
+  if (T.list().length >= T.max()){ T.err(L('Llegaste al máximo de ' + T.max() + ' imágenes. Quita alguna para agregar otra.','You reached the limit of ' + T.max() + ' images. Remove one to add another.')); return; }
+  T.err('');
   const d = camDialog(); cam.failed = false; camRender();
   if (!d.open) d.showModal();
   await camStart();
@@ -1224,22 +1505,22 @@ function camGrab(){
   return new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
 }
 async function camSnap(kind){
-  if (ai.media.length >= ai.maxCount) return false;
+  const T = camT();
+  if (T.list().length >= T.max()) return false;
   const blob = await camGrab(); if (!blob) return false;
-  ai.media.push({blob, url:URL.createObjectURL(blob), kind});
-  ai.obs = null; ai.history = []; ai.applied = null; ai.err = '';
-  renderAi(); camRender();
+  T.list().push({blob, url:URL.createObjectURL(blob), kind});
+  T.changed(); camRender();
   return true;
 }
 function camRecord(){
-  const room = Math.min(4, ai.maxCount - ai.media.length); if (room <= 0 || !cam.stream) return;
+  const T = camT(), room = Math.min(4, T.max() - T.list().length); if (room <= 0 || !cam.stream) return;
   cam.rec = {room, taken:0, tries:0, timer:null};
   const tick = async () => {
     if (!cam.rec) return;
     if (await camSnap('frame') && cam.rec) cam.rec.taken++;
     if (!cam.rec) return;
     if (++cam.rec.tries > room + 6) return camStopRec(); // the camera stopped giving frames
-    if (cam.rec.taken >= cam.rec.room || ai.media.length >= ai.maxCount) return camStopRec();
+    if (cam.rec.taken >= cam.rec.room || T.list().length >= T.max()) return camStopRec();
     camRender(); cam.rec.timer = setTimeout(tick, 1500);
   };
   cam.rec.timer = setTimeout(tick, 500); camRender();
@@ -1331,6 +1612,9 @@ document.addEventListener('click', e => {
   else if (a === 'cancel-edit'){ editId = null; resetAi(); renderDrawer(); }
   else if (a.startsWith('ai-')){ aiClick(a, t); }
   else if (a.startsWith('acct-')){ acctClick(a, t); }
+  else if (a.startsWith('dg-')){ dgClick(a, t); }
+  else if (a === 'set-lang'){ setLang(t.dataset.v); }
+  else if (a === 'drawer-filter'){ drawerFilter = t.dataset.v; renderDevList(); }
   else if (a.startsWith('mk-')){ mkClick(a, t, e); }
   else if (a === 'remove'){ d.pendingRemove = true; redraw(); }
   else if (a === 'remove-no'){ d.pendingRemove = false; redraw(); }
@@ -1339,7 +1623,6 @@ document.addEventListener('click', e => {
   else if (a === 'dup-same'){ devices = devices.filter(x => x !== d); redraw(); }
   else if (a === 'answer'){ d.condition = t.dataset.v; d.route = null; focusId = d.id; redraw(); }
   else if (a === 'route'){ d.route = t.dataset.v === suggest(d) ? null : t.dataset.v; if (d.dest){ const x = DESTS.find(z => z.id === d.dest); if (x && SERVICE_ROUTE[x.service] !== routeOf(d)) d.dest = null; } focusId = d.id; redraw(); }
-  else if (a === 'load-sample'){ current = 'H-03'; renderDrawer(); }
   else if (a === 'save-plan' || a === 'retry-save'){ if (a === 'retry-save'){ offlineSim = false; const c = $('offline-sim'); if (c) c.checked = false; } savePlan(); }
   else if (a === 'copy-id'){ const v = t.dataset.v; const ok = () => { t.textContent = L('Copiado','Copied'); }; try { navigator.clipboard.writeText(v).then(ok, () => { t.textContent = v; }); } catch(err){ t.textContent = v; } }
   else if (a === 'to-fixes'){ backTo = d.id; }
@@ -1359,11 +1642,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'hh'){ current = t.value; editId = null; renderPage(curPage()); return; }
   if (t.id === 'offline-sim'){ offlineSim = t.checked; return; }
   if (t.id === 'ai-files'){ addMedia(t.files); t.value = ''; return; }
   if (t.id === 'ai-consent'){ ai.consent = t.checked; renderAi(); return; }
-  if (t.id === 'dash-hh'){ current = t.value; renderDashboard(); return; }
+  if (t.id === 'set-share'){ setShareIssues(t.checked ? 'yes' : 'no'); return; }
+  if (t.id === 'dg-files'){ dgAddMedia(t.files); t.value = ''; return; }
+  if (t.id === 'dg-consent'){ diag.consent = t.checked; renderDiag(); return; }
   const a = t.dataset && t.dataset.act; if (!a) return;
   const d = devices.find(x => x.id === t.dataset.id);
   if (a === 'dest'){ d.dest = t.value; d.blockMsg = null; persistMine(); focusId = null; renderPage(curPage()); }
@@ -1391,12 +1675,9 @@ function renderDashboard(){
     if (d.dup === 'pending') actions.push([d, L('Posible duplicado: ' + n + '.', 'Possible duplicate: ' + n + '.')]);
   });
   const repairable = list.find(d => d.status !== 'delivered' && routeOf(d) === 'repair');
-  const opts = ['MINE'].concat(Object.keys(HOUSEHOLDS));
 
   let h = '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Mi panel','My dashboard')) + '</p><h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Mi panel Revive','My Revive dashboard')) + '</h1>' +
-    '<p class="lead" style="margin-top:8px">' + esc(hhName(current) + ' · ' + hhComuna()) + '</p></div>' +
-    '<label class="f" style="min-width:220px">' + esc(L('Hogar','Household')) + '<select id="dash-hh">' + opts.map(o => '<option value="' + o + '"' + (o===current?' selected':'') + '>' + esc(hhName(o)) + '</option>').join('') + '</select></label></div>' +
-    (isSample() ? '<div class="banner"><b>' + esc(L('Datos de muestra','Sample data')) + '</b><span>' + esc(L('Hogar, aparatos, destinos y fechas ficticios.','Fictional household, devices, destinations and dates.')) + '</span></div>' : '') +
+    '<p class="lead" style="margin-top:8px">' + esc(L('Mi hogar','My household') + ' · ' + hhComuna()) + '</p></div></div>' +
   '<div class="kpis">' +
     kpi(list.length, L('aparatos en el inventario','devices inventoried')) +
     kpi(myPlans.length, L('planes guardados','plans saved')) +
@@ -1430,12 +1711,6 @@ function renderDashboard(){
     '<section class="card"><h3>' + esc(L('Abrir un plan con su ID','Open a plan by ID')) + '</h3><p class="small muted" style="margin-top:4px">' + esc(L('¿Guardaste un plan en otro dispositivo? Escribe su ID.','Saved a plan on another device? Enter its ID.')) + '</p>' +
       '<div class="openplan" style="margin-top:10px"><label class="f" for="open-id">' + esc(L('ID de plan','Plan ID')) + '<input type="text" id="open-id" placeholder="RV-XXXX-XXXX" autocomplete="off" spellcheck="false"></label><button class="btn" data-act="open-plan">' + esc(L('Abrir','Open')) + '</button></div><div id="open-status" style="margin-top:10px" aria-live="polite"></div></section>' +
     '<section class="card"><h3>' + esc(L('Recordatorios','Reminders')) + '</h3><div class="rem" style="margin-top:10px">' + reminders(list, myPlans) + '</div><p class="small muted" style="margin-top:10px">' + esc(L('Recordatorios dentro de la app. Las notificaciones push son una función futura.','In-app reminders. Push notifications are a future feature.')) + '</p></section>' +
-    '<section class="card"><h3>' + esc(L('Mi impacto','My impact')) + '</h3><div class="impact" style="margin-top:12px">' +
-      '<div class="row"><span></span><span class="hd">' + esc(L('Planificado','Planned')) + '</span><span class="hd">' + esc(L('Confirmado','Confirmed')) + '</span></div>' +
-      ['repair','give_away','recycle'].map(r => '<div class="row"><span><span class="pill ' + r + '">' + esc(L(ROUTES[r][0],ROUTES[r][1])) + '</span></span><span class="v">' + planned.filter(d => routeOf(d) === r).length + '</span><span class="v">' + delivered.filter(d => routeOf(d) === r).length + '</span></div>').join('') +
-      '<div class="row"><span>' + esc(L('Fuera del cajón','Out of the drawer')) + '</span><span class="v">' + planned.length + '</span><span class="v">' + delivered.length + '</span></div>' +
-      '<div class="row"><span>' + esc(L('kg estimados','Est. kg')) + '</span><span class="v">' + fmtKg(kg(planned)) + '</span><span class="v">' + fmtKg(kg(delivered)) + '</span></div>' +
-    '</div><p class="small muted" style="margin-top:12px">' + esc(L('Sacar un aparato del cajón no prueba que se recicló ni que se evitó un residuo. "Confirmado" significa que marcaste la entrega; el destino final es el que declara cada lugar.','Moving a device out of the drawer does not prove it was recycled or that waste was prevented. "Confirmed" means you marked the handover; the final route is what each place states.')) + '</p></section>' +
   '</div></div>';
   $('pg-dashboard').innerHTML = h;
 }
@@ -1515,10 +1790,9 @@ function renderRvr(){
   $('rvr').innerHTML = html;
 }
 
-// ================= ACCOUNT =================
-// ================= ACCOUNT =================
-// A username and password (Supabase). Signed in: the drawer syncs, plus your
-// marketplace profile and "Delete my account".
+// ================= SETTINGS =================
+// Like the app's Settings screen: your account (a username and password, through
+// Supabase), your marketplace profile, then language, privacy and About Revive.
 let acctMsg = null, acctProfile = null, acctMode = 'signup';
 const USERNAME = /^[a-z0-9_]{3,20}$/;
 function authErr(e){
@@ -1528,13 +1802,13 @@ function authErr(e){
   if (c === 'weak_password') return L('La contraseña es muy débil. Usa al menos 8 caracteres.','The password is too weak. Use at least 8 characters.');
   return L('Algo falló. Intenta de nuevo.','Something went wrong. Try again.') + (c ? ' (' + c + ')' : '');
 }
-function renderAccount(){
+function renderSettings(){
   const R = window.__revive || {}, u = R.user;
-  let h = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>';
+  let h = '<div style="max-width:640px"><p class="eyebrow">' + esc(L('Ajustes','Settings')) + '</p>';
   if (!R.configured){
     h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Cuentas aún no configuradas','Accounts aren\'t set up yet')) + '</h1>' +
-      '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a Supabase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado; el mercado necesita una cuenta.','This site isn\'t connected to Supabase yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest; the marketplace needs an account.')) + '</p></div>';
-    $('pg-account').innerHTML = h; return;
+      '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a Supabase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado; el mercado necesita una cuenta.','This site isn\'t connected to Supabase yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest; the marketplace needs an account.')) + '</p>';
+    $('pg-settings').innerHTML = h + generalSettings() + '</div>'; return;
   }
   const msg = acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert" style="margin-top:14px"><span>' + esc(acctMsg[1]) + '</span></div>' : '';
   if (u){
@@ -1543,7 +1817,7 @@ function renderAccount(){
       '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>@' + esc(u.name) + '</b></p>' + msg +
       (syncError ? '<div class="alert danger" style="margin-top:14px"><span>' + esc(L('No pudimos guardar tus últimos cambios en tu cuenta. Revisa tu conexión; se reintentará con el próximo cambio.','We couldn\'t save your latest changes to your account. Check your connection; it will retry with your next change.')) + '</span></div>' : '') +
       '<div class="card" style="margin-top:20px;display:grid;gap:10px"><h3>' + esc(L('Tu cajón está guardado en tu cuenta','Your drawer is saved to your account')) + '</h3>' +
-      '<p class="muted small">' + esc(L('Los aparatos y planes de "Mi hogar" se guardan solos. Inicia sesión en otro teléfono y los verás ahí.','Devices and plans in "My household" save automatically. Sign in on another phone and you\'ll see them there.')) + '</p>' +
+      '<p class="muted small">' + esc(L('Tus aparatos y planes se guardan solos. Inicia sesión en otro dispositivo y los verás ahí.','Your devices and plans save automatically. Sign in on another device and you\'ll see them there.')) + '</p>' +
       '<div class="aibtns"><a class="btn sm" href="#drawer">' + esc(L('Ir a mi cajón','Go to my drawer')) + '</a><button type="button" class="btn ghost sm" data-act="acct-logout">' + esc(L('Cerrar sesión','Sign out')) + '</button></div></div>' +
       '<div class="card" style="margin-top:16px;display:grid;gap:12px"><h3>' + esc(L('Tu perfil en el mercado','Your marketplace profile')) + '</h3>' +
       (!p ? '<p class="small muted">' + esc(L('Cargando…','Loading…')) + '</p>' :
@@ -1556,10 +1830,10 @@ function renderAccount(){
       '</div>' +
       '<div class="card" style="margin-top:16px;display:grid;gap:10px"><h3>' + esc(L('Borrar mi cuenta','Delete my account')) + '</h3>' +
       '<p class="small muted">' + esc(L('Borra tu cuenta y todos tus datos de Revive, incluidas tus publicaciones.','Delete your account and all your Revive data, including your listings.')) + '</p><div class="aibtns"><button type="button" class="btn ghost sm" data-act="acct-del"' + (authBusy ? ' disabled' : '') + '>' + esc(L('Borrar mi cuenta…','Delete my account…')) + '</button></div>' +
-      '</div></div>';
-    $('pg-account').innerHTML = h;
-    if (!p) R.market.myProfile().then(x => { acctProfile = x; if (curPage() === 'account') renderAccount(); }).catch(() => {});
-    const save = patch => R.market.updateProfile(patch).then(() => { Object.assign(acctProfile, patch); }).catch(() => { acctMsg = ['danger', L('No se guardó tu perfil. Intenta de nuevo.','Your profile wasn\'t saved. Try again.')]; renderAccount(); });
+      '</div>';
+    $('pg-settings').innerHTML = h + generalSettings() + '</div>';
+    if (!p) R.market.myProfile().then(x => { acctProfile = x; if (curPage() === 'settings') renderSettings(); }).catch(() => {});
+    const save = patch => R.market.updateProfile(patch).then(() => { Object.assign(acctProfile, patch); }).catch(() => { acctMsg = ['danger', L('No se guardó tu perfil. Intenta de nuevo.','Your profile wasn\'t saved. Try again.')]; renderSettings(); });
     const n = $('pf-name'); if (n) n.addEventListener('change', () => save({display_name: n.value.trim() || p.username || ''}));
     const cm = $('pf-comuna'); if (cm) cm.addEventListener('change', () => cm.value && save({comuna: cm.value}));
     return;
@@ -1574,37 +1848,70 @@ function renderAccount(){
       (signup ? '<label class="f" for="a-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="a-pw2" autocomplete="new-password" required></label>' : '') +
       '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button></div>' +
       '<p class="privacy">' + esc(L('No pedimos correo ni teléfono. Guarda bien tu contraseña: sin correo no se puede recuperar.','We don\'t ask for an email or phone number. Keep your password safe: without an email it can\'t be recovered.')) + '</p>' +
-    '</form>' + msg + '</div>';
-  $('pg-account').innerHTML = h;
+    '</form>' + msg;
+  $('pg-settings').innerHTML = h + generalSettings() + '</div>';
   $('acct-form').addEventListener('submit', async e => {
     e.preventDefault();
     const user = $('a-user').value.trim().toLowerCase(), pw = $('a-pw').value;
-    const fail = m => { acctMsg = ['danger', m]; renderAccount(); const f = $('a-user'); if (f) f.value = user; };
+    const fail = m => { acctMsg = ['danger', m]; renderSettings(); const f = $('a-user'); if (f) f.value = user; };
     if (!user || !pw) return fail(L('Escribe tu nombre de usuario y tu contraseña.','Enter your username and password.'));
     if (!USERNAME.test(user)) return fail(L('El nombre de usuario debe tener de 3 a 20 letras, números o _.','The username must be 3 to 20 letters, numbers or _.'));
     if (signup && pw.length < 8) return fail(L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.'));
     if (signup && pw !== $('a-pw2').value) return fail(L('Las contraseñas no coinciden.','The passwords don\'t match.'));
-    authBusy = true; acctMsg = null; renderAccount();
+    authBusy = true; acctMsg = null; renderSettings();
     try { if (signup) await R.signUp(user, pw); else await R.logIn(user, pw); acctMsg = null; } // onAuth re-renders the page as signed in
     catch(err){ authBusy = false; fail(authErr(err)); }
   });
 }
+// The lower half of Settings, as in the app: language, privacy and About Revive (which
+// replaced the About page; #about and #sources still lead here).
+const SOURCES = [
+  ['https://santiagorecicla.mma.gob.cl/se-publica-nuevo-decreto-de-la-ley-rep-que-se-hace-cargo-de-la-gestion-de-residuos-electronicos-en-chile/','MMA Santiago Recicla — nuevo decreto REP para residuos electrónicos (25-05-2026)'],
+  ['https://portalinnova.cl/chile-y-las-nuevas-reglas-para-la-basura-electronica-celulares-y-computadores-entran-en-una-nueva-etapa-de-la-ley-rep/','Portal Innova — Decreto 22, estimación 2025'],
+  ['https://www.diariosustentable.com/2024/04/94-de-la-poblacion-reconoce-estar-poco-o-nada-informada-sobre-la-ley-rep-segun-sondeo-ipp-unab/','Diario Sustentable — encuesta IPP UNAB (n=2.047, 2023)'],
+  ['https://www.paiscircular.cl/economia-circular/el-29-de-los-chilenos-declara-reciclar-con-frecuencia-mientras-persiste-desconfianza-en-el-sistema-a-nivel-colectivo/','País Circular — Barómetro del reciclaje 2026'],
+  ['https://eldesconcierto.cl/hoja-ruta/avanza-el-reciclaje-electronico-nuevas-empresas-se-suman-traee-y-hay-700-puntos-recepcion-aparatos-n5460934','El Desconcierto — red TRAEE, 700+ puntos (30-07-2026)'],
+  ['https://santiagorecicla.mma.gob.cl/mapa/','Santiago Recicla — mapa de puntos de reciclaje'],
+  ['https://sdgs.un.org/goals/goal12','UN — SDG 12']
+];
+function generalSettings(){
+  const li = t => '<li>' + esc(t) + '</li>';
+  return '<p class="eyebrow" style="margin-top:36px">' + esc(L('General','General')) + '</p>' +
+    '<div class="card setrow" style="margin-top:12px"><span>' + esc(L('Idioma','Language')) + '</span><div class="seg" role="group" aria-label="' + esc(L('Idioma','Language')) + '">' +
+      '<button type="button" data-act="set-lang" data-v="es" aria-pressed="' + (lang === 'es') + '">Español</button><button type="button" data-act="set-lang" data-v="en" aria-pressed="' + (lang === 'en') + '">English</button></div></div>' +
+    '<details class="card acc" style="margin-top:12px"><summary>' + esc(L('Privacidad','Privacy')) + '</summary><ul class="small">' +
+      li(L('Solo pedimos la comuna.','We only ask for your comuna.')) +
+      li(L('Fotos y videos: solo se envían a Revo IA para la revisión y no se guardan.','Photos and videos: only sent to Revo AI for the check, never saved.')) +
+      li(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) +
+      li(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) +
+      li(L('Reportes anónimos de fallas (solo si aceptas): el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.','Anonymous fault reports (only if you agree): the device type, brand, model, age and condition, and Revo AI\'s summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.')) +
+      '</ul><label class="consent" style="margin-top:10px"><input type="checkbox" id="set-share"' + (shareIssues === 'yes' ? ' checked' : '') + '><span>' + esc(L('Compartir reportes anónimos de fallas','Share anonymous fault reports')) + '</span></label></details>' +
+    '<details class="card acc" id="set-about" style="margin-top:12px"' + (location.hash === '#sources' ? ' open' : '') + '><summary>' + esc(L('Acerca de Revive','About Revive')) + '</summary>' +
+      '<p class="small">' + esc(L('Una herramienta para que los hogares de Santiago, La Florida y San Bernardo decidan qué hacer con cada aparato en desuso: repararlo, regalarlo o reciclarlo, con el reciclaje al final. Alineada con el ODS 12.5.','A tool for households in Santiago, La Florida and San Bernardo to decide what to do with every unused device: repair it, give it away or recycle it, with recycling last. Aligned with SDG 12.5.')) + '</p>' +
+      '<ul class="small">' + li(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + li(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</ul>' +
+      '<p class="small" style="margin-top:10px"><b>' + esc(L('Fuentes e investigación','Sources and research')) + '</b></p>' +
+      '<ul class="small">' + SOURCES.map(([u, t]) => '<li><a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a></li>').join('') + '</ul></details>';
+}
+// Anonymous fault reports: 'yes' / 'no' once the person has answered, null = ask in the chat.
+let shareIssues = null;
+try { const v = localStorage.getItem('revive-share-issues'); if (v === 'yes' || v === 'no') shareIssues = v; } catch(e){}
+function setShareIssues(v){ shareIssues = v; try { localStorage.setItem('revive-share-issues', v); } catch(e){} }
 async function acctClick(a, t){
   const R = window.__revive || {};
-  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderAccount(); }
+  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderSettings(); }
   else if (a === 'acct-logout'){ await R.logOut(); acctMsg = null; acctProfile = null; }
   else if (a === 'acct-kind'){
     if (!acctProfile) return;
     const kind = t.dataset.v;
     try { await R.market.updateProfile({kind}); acctProfile.kind = kind; } catch(e){ acctMsg = ['danger', L('No se guardó tu perfil. Intenta de nuevo.','Your profile wasn\'t saved. Try again.')]; }
-    renderAccount();
+    renderSettings();
   }
   else if (a === 'acct-del'){
     if (!confirm(L('¿Borrar tu cuenta? Se borran tu cuenta, tu cajón, tus planes, tus publicaciones y tus mensajes. No se puede deshacer.','Delete your account? This deletes your account, drawer, plans, listings and messages. It can\'t be undone.'))) return;
-    authBusy = true; acctMsg = null; renderAccount();
+    authBusy = true; acctMsg = null; renderSettings();
     try { await R.deleteAccount(); acctProfile = null; acctMsg = ['ok', L('Tu cuenta y tus datos se borraron.','Your account and data were deleted.')]; }
     catch(err){ acctMsg = ['danger', authErr(err)]; }
-    authBusy = false; renderAccount();
+    authBusy = false; renderSettings();
   }
 }
 
@@ -1865,11 +2172,11 @@ function renderFooter(){
   $('footer').innerHTML = '<div class="wrap">' +
     '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.','A tool for Santiago households to decide what to do with every unused device.')) + '</p>' +
       '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
-    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
+    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#settings">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
     '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
     '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) + '</li><li>' + esc(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
       '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
-    '<p class="fine">' + esc(L('Prototipo. Todos los hogares, aparatos, destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. All sample households, devices, destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
+    '<p class="fine">' + esc(L('Prototipo. Los destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. The sample destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
   $('footer').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 }
 
