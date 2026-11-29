@@ -7,11 +7,12 @@ Run locally from the api folder:
 import os
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -24,8 +25,14 @@ load_dotenv()
 
 # The website (public/ at the repo root), served at / next to the API.
 PUBLIC_DIR = Path(__file__).resolve().parents[2] / "public"
-# The Android app (app/revive.apk, stored with Git LFS), offered by the "Get the app" button.
-APK_PATH = Path(__file__).resolve().parents[2] / "app" / "revive.apk"
+# The Android app offered by the website's "Get the app" button: the latest EAS build,
+# passed through this server so it downloads as revive-app.apk (EAS names it
+# application-<random>.apk, and browsers ignore our name for downloads from other sites).
+# Set APK_URL to point at a newer build without a code change.
+APK_URL = os.environ.get(
+    "APK_URL", "https://expo.dev/artifacts/eas/CZonpACZ5-CC9m763d8Wi-EzOJXRc3PVRKoKkl9FutI.apk"
+)
+APK_NAME = "revive-app.apk"
 
 app = FastAPI(title="Revive API")
 
@@ -42,7 +49,7 @@ async def no_stale_site(request: Request, call_next):
     # Make browsers check for a new version of the site's pages and scripts on every visit,
     # so changes show up without a hard refresh.
     response = await call_next(request)
-    if request.method == "GET" and not request.url.path.startswith("/api/") and request.url.path != "/revive.apk":
+    if request.method == "GET" and not request.url.path.startswith("/api/") and request.url.path != f"/{APK_NAME}":
         response.headers["Cache-Control"] = "no-cache"
     return response
 
@@ -99,12 +106,22 @@ def chat(body: ChatRequest, model: Model = Depends(get_model)) -> ChatResponse:
     return ChatResponse(history=[*history, Message(role="assistant", content=reply)])
 
 
-@app.get("/revive.apk", include_in_schema=False)
-def download_apk() -> FileResponse:
-    # A Git LFS pointer (repo cloned without the real file) is tiny; don't serve that.
-    if not APK_PATH.is_file() or APK_PATH.stat().st_size < 1_000_000:
-        raise HTTPException(status_code=404, detail="The app download isn't available right now.")
-    return FileResponse(APK_PATH, media_type="application/vnd.android.package-archive", filename="revive.apk")
+@app.get(f"/{APK_NAME}", include_in_schema=False)
+def download_apk():
+    try:
+        upstream = requests.get(APK_URL, stream=True, timeout=30)
+        upstream.raise_for_status()
+    except requests.RequestException:
+        return error(502, "The app download isn't available right now.")
+    headers = {"Content-Disposition": f'attachment; filename="{APK_NAME}"'}
+    if "Content-Length" in upstream.headers:
+        headers["Content-Length"] = upstream.headers["Content-Length"]
+
+    def chunks():
+        with upstream:
+            yield from upstream.iter_content(chunk_size=1 << 20)
+
+    return StreamingResponse(chunks(), media_type="application/vnd.android.package-archive", headers=headers)
 
 
 # Mounted last so /health and /api/* take priority over the website's files.

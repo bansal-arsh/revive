@@ -239,3 +239,44 @@ def test_unknown_route_uses_error_shape(client):
     res = client.get("/nope")
     assert res.status_code == 404
     assert res.json() == {"error": "Not Found"}
+
+
+# /revive-app.apk
+
+
+class FakeUpstream:
+    headers = {"Content-Length": "6"}
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, chunk_size):
+        yield b"apk"
+        yield b"!!!"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+
+def test_apk_downloads_as_revive_app(client, monkeypatch):
+    monkeypatch.setattr("app.main.requests.get", lambda *a, **k: FakeUpstream())
+    r = client.get("/revive-app.apk")
+    assert r.status_code == 200
+    assert r.content == b"apk!!!"
+    assert r.headers["content-disposition"] == 'attachment; filename="revive-app.apk"'
+    assert r.headers["content-type"] == "application/vnd.android.package-archive"
+
+
+def test_apk_unavailable(client, monkeypatch):
+    import requests
+
+    def fail(*a, **k):
+        raise requests.ConnectionError
+
+    monkeypatch.setattr("app.main.requests.get", fail)
+    r = client.get("/revive-app.apk")
+    assert r.status_code == 502
+    assert "error" in r.json()
