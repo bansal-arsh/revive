@@ -92,7 +92,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The AI camera uses models hosted on SPUR: Qwen2.5-VL (`spur-vision`) for `/api/observe` and DeepSeek V4 (`spur-deepseek-v4`) for `/api/chat`. Copy the settings template (from the `api` folder):
+The AI camera uses models hosted on SPUR: Qwen2.5-VL (`spur-vision`) for `/api/observe` and GLM-5.3 (`spur-glm-5-3`) for `/api/chat`. Copy the settings template (from the `api` folder):
 
 ```bash
 cp .env.example .env
@@ -102,7 +102,7 @@ Each model has its own SPUR API key. Put both in `api/.env`:
 
 ```bash
 SPUR_VISION_API_KEY=your-vision-key
-SPUR_CHAT_API_KEY=your-deepseek-key
+SPUR_CHAT_API_KEY=your-glm-key
 ```
 
 An endpoint whose key isn't set answers `503 model not configured`, so `/api/observe` and `/api/chat` can be turned on one at a time. To use different SPUR models, set `SPUR_VISION_MODEL` or `SPUR_CHAT_MODEL`.
