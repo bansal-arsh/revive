@@ -77,8 +77,8 @@ function SignedIn({ uid, name, msg }: { uid: string; name: string; msg: React.Re
     Dialog.alert(
       L('¿Borrar tu cuenta?', 'Delete your account?'),
       L(
-        'Se borran tu cuenta, tu cajón, tus publicaciones y tus mensajes. No se puede deshacer.',
-        "This deletes your account, drawer, listings and messages. It can't be undone.",
+        'Se borran tu cuenta, tu cajón, tus publicaciones del mercado, tus mensajes y tus publicaciones, comentarios y fotos de la comunidad. No se puede deshacer.',
+        "This deletes your account, drawer, marketplace listings, messages, and your community posts, comments and photos. It can't be undone.",
       ),
       [
         { text: L('Cancelar', 'Cancel'), style: 'cancel' },
@@ -303,6 +303,12 @@ function Settings() {
       {right}
     </View>
   );
+  // A small heading inside the Privacy accordion.
+  const h = (t: string, en?: string) => (
+    <T key={t} v="small" bold style={{ marginTop: 6 }}>
+      {en ? L(t, en) : t}
+    </T>
+  );
   const li = (t: string) => (
     <View key={t} style={{ flexDirection: 'row', gap: 8 }}>
       <T v="small">•</T>
@@ -314,14 +320,38 @@ function Settings() {
       <T v="eyebrow">{L('General', 'General')}</T>
       <Card style={{ paddingVertical: 6 }}>{row('globe', L('Idioma', 'Language'), <LangSwitch onDark={false} />)}</Card>
       <Accordion title={L('Privacidad', 'Privacy')}>
-        {li(L('Solo pedimos la comuna.', 'We only ask for your comuna.'))}
-        {li(L('Fotos y videos: solo se envían a Revo IA para la revisión y no se guardan.', 'Photos and videos: only sent to Revo AI for the check, never saved.'))}
-        {li(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.', 'Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.'))}
-        {li(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.', 'On the marketplace, others see your name, comuna and listings.'))}
+        {h(L('Lo que Revive guarda', 'What Revive collects'))}
+        {li(L('Tu comuna y los aparatos que agregas a Mi cajón: tipo, marca, modelo, edad, estado y tus notas.', 'Your comuna and the devices you add to My Drawer: type, brand, model, age, condition and your notes.'))}
+        {li(L('La cuenta es opcional: solo un nombre de usuario y una contraseña. No pedimos correo ni teléfono, así que una contraseña perdida no se puede recuperar.', "An account is optional: just a username and a password. We don't ask for an email or phone number, so a lost password can't be recovered."))}
+
+        {h('Revo IA', 'Revo AI')}
+        {li(L('Las fotos, las imágenes de video y lo que le escribes a Revo IA van al servidor de Revive, que las pasa a un modelo de IA (Google Gemini, o SPUR como respaldo) para la revisión. Revive no las guarda; el proveedor de IA las trata según sus propios términos.', "Photos, video stills and what you type to Revo AI go to Revive's server, which passes them to an AI model (Google Gemini, or SPUR as a backup) for the check. Revive doesn't keep them; the AI provider handles them under its own terms."))}
+        {li(L('Los videos nunca se suben: la app toma algunas imágenes fijas, sin audio. Al guardar un aparato, se guarda con él el resumen de Revo IA.', "Videos are never uploaded: the app takes a few still frames, without audio. When you save a device, Revo AI's summary is saved with it."))}
+
+        {h(L('Tu cuenta y este teléfono', 'Your account and this phone'))}
+        {li(L('Con sesión iniciada, tu cajón, publicaciones, mensajes y proyectos se guardan en Supabase, para verlos en cualquier teléfono. Sin sesión, tu cajón queda solo en este teléfono.', 'Signed in, your drawer, listings, messages and projects are stored with Supabase, so you see them on any phone. Signed out, your drawer stays only on this phone.'))}
+        {li(L('Este teléfono también guarda tu idioma, tu respuesta sobre los reportes de fallas y, por un día, los técnicos encontrados.', 'This phone also keeps your language, your answer about fault reports and, for a day, the repairers it found.'))}
+
+        {h(L('Lo que otros ven', 'What other people see'))}
+        {li(L('En el Mercado y la Comunidad son públicos tu nombre, tu nombre de usuario y tu comuna, tus publicaciones y sus fotos, y tus proyectos, comentarios y me gusta.', 'On the Marketplace and in the Community, your name, username and comuna, your listings and their photos, and your projects, comments and likes are public.'))}
+        {li(L('Tus mensajes solo los ven tú y la otra persona de la conversación.', 'Your messages are only visible to you and the other person in the conversation.'))}
+
+        {h(L('Ubicación', 'Location'))}
         {li(
           L(
-            'Reportes anónimos de fallas (solo si aceptas): el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.',
-            "Anonymous fault reports (only if you agree): the device type, brand, model, age and condition, and Revo AI's summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.",
+            'Buscar quién repare: tu ubicación solo se usa si tocas "Usar mi ubicación", y solo sale del teléfono redondeada a unos 10 km, hacia Overpass de OpenStreetMap. Lo que escribes se envía a Photon, un buscador de OpenStreetMap. No guardamos ninguna de las dos.',
+            'Find a repairer: your location is only used when you tap "Use my location", and only leaves the phone rounded to about 10 km, to OpenStreetMap\'s Overpass. What you type is sent to Photon, an OpenStreetMap search. We save neither.',
+          ),
+        )}
+
+        {h(L('Notificaciones', 'Notifications'))}
+        {li(L('Los avisos de mensajes nuevos se crean en este teléfono y pueden mostrar el texto en tu pantalla bloqueada. Puedes apagarlos en los ajustes del teléfono.', 'New-message notifications are created on this phone and may show the text on your lock screen. You can turn them off in your phone\'s settings.'))}
+
+        {h(L('Reportes anónimos de fallas', 'Anonymous fault reports'))}
+        {li(
+          L(
+            'Activados por defecto; puedes apagarlos aquí cuando quieras. Incluyen el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.',
+            "On by default; you can turn them off here at any time. They contain the device type, brand, model, age and condition, and Revo AI's summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.",
           ),
         )}
         <Toggle
@@ -329,11 +359,29 @@ function Settings() {
           value={S.shareIssues === 'yes'}
           onChange={(v) => setShareIssues(v ? 'yes' : 'no')}
         />
+
+        {h(L('Borrar tus datos', 'Deleting your data'))}
+        {li(L('Borrar tu cuenta (arriba, en Cuenta) elimina tu perfil, cajón, publicaciones, mensajes y proyectos, comentarios, me gusta y fotos. Los reportes anónimos no se pueden borrar, porque nada los une a ti.', 'Deleting your account (Account, above) erases your profile, drawer, listings, messages, and your projects, comments, likes and photos. Anonymous fault reports can\'t be removed, because nothing links them to you.'))}
+        {li(L('Revive es un prototipo. Los datos se guardan en Supabase y el servidor de Revo IA funciona en Render.', 'Revive is a prototype. Data is stored with Supabase and the Revo AI server runs on Render.'))}
       </Accordion>
       <Accordion title={L('Acerca de Revive', 'About Revive')}>
-        <T v="small">{L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.', 'A tool for Santiago households to decide what to do with every unused device.')}</T>
-        {li(L('Contacto: [EQUIPO — agregar]', 'Contact: [TEAM — add]'))}
-        {li(L('Proyecto para un evento sobre los ODS', 'Project for an SDG event'))}
+        <T v="small">
+          {L(
+            'Revive ayuda a los hogares de Santiago, La Florida y San Bernardo a decidir qué hacer con los aparatos que ya no usan: repararlos, regalarlos o reciclarlos, con el reciclaje al final. Alineado con el ODS 12.5.',
+            'Revive helps households in Santiago, La Florida and San Bernardo decide what to do with devices they no longer use: repair, give away or recycle, with recycling last. Aligned with SDG 12.5.',
+          )}
+        </T>
+        {li(L('Mi cajón: anota tus aparatos, conversa con Revo IA sobre lo que les pasa, recibe un camino sugerido, borra tus datos con la lista guiada y ve adónde llevarlos.', 'My Drawer: list your devices, talk through faults with Revo AI, get a suggested route, wipe your data with the guided checklist and see where to take them.'))}
+        {li(L('Comunidad: proyectos que la gente hizo con tecnología vieja, y los tuyos.', 'Community: projects people made from old tech, and yours.'))}
+        {li(L('Mercado: vende, regala o encuentra aparatos y repuestos, conversando sin compartir tu número.', 'Marketplace: sell, give away or find devices and parts, messaging without sharing your number.'))}
+        {li(L('Reparaciones comunes: guías de fallas frecuentes, cinco preguntas antes de decidir y técnicos cerca de ti.', 'Common Fixes: guides to frequent faults, five questions before you decide, and repairers near you.'))}
+        <T v="small" muted>
+          {L(
+            'Revo IA da estimaciones, no diagnósticos técnicos: revisa primero la seguridad y solo sugiere revisiones sin abrir el aparato.',
+            'Revo AI gives estimates, not technical diagnoses: it checks safety first and only suggests checks that don\'t need the device opened.',
+          )}
+        </T>
+        {li(L('Prototipo para K-Dub Hacks 2026, un evento sobre los ODS', 'Prototype for K-Dub Hacks 2026, an SDG event'))}
         <T v="small" bold>{L('Fuentes e investigación', 'Sources and research')}</T>
         {SOURCES.map(([u, t]) => (
           <View key={u} style={{ flexDirection: 'row', gap: 8 }}>
