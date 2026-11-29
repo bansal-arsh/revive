@@ -157,7 +157,7 @@ export function NearbyRepairers() {
         {options.length > 0 && (
           <View
             accessibilityRole="list"
-            style={{ marginTop: 6, borderWidth: 1, borderColor: c.line, borderRadius: Radius.md, backgroundColor: c.surface, overflow: 'hidden' }}>
+            style={{ marginTop: 6, borderWidth: 1, borderColor: c.line, borderRadius: Radius.md, backgroundColor: c.overlay, overflow: 'hidden' }}>
             {options.map((o, i) => (
               <Pressable
                 key={o.lat + ',' + o.lon + o.label}
@@ -177,12 +177,7 @@ export function NearbyRepairers() {
           </View>
         )}
       </View>
-      <T v="small" muted>
-        {L(
-          'Lo que escribes se envía a Photon, un buscador de OpenStreetMap. Tu ubicación solo sale del teléfono redondeada a unos 10 km. No guardamos ninguna de las dos.',
-          'What you type is sent to Photon, an OpenStreetMap search. Your location only leaves the phone rounded to about 10 km. We save neither.',
-        )}
-      </T>
+      {/* What's sent where (Photon, Overpass) is explained in Settings > Privacy. */}
 
       {!!near && (busy || err || list) && (
         <T bold style={{ fontSize: 14.4 }}>
@@ -201,8 +196,8 @@ export function NearbyRepairers() {
           {!list.length && (
             <T v="small" muted>
               {L(
-                'OpenStreetMap aún tiene pocos técnicos registrados en Chile. Prueba los recursos de abajo.',
-                'OpenStreetMap still lists few repairers in Chile. Try the resources below.',
+                'OpenStreetMap aún tiene pocos técnicos registrados en Chile. Prueba con otra dirección o una comuna vecina.',
+                'OpenStreetMap still lists few repairers in Chile. Try another address or a nearby comuna.',
               )}
             </T>
           )}
