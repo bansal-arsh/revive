@@ -308,7 +308,7 @@ footer .fine{grid-column:1/-1;font-size:.8rem;opacity:.8;border-top:1px solid co
 window.__reviveReadyP = new Promise(function (r) { window.__reviveReady = r; });
 window.claude = { use: function (name) { return window.__reviveReadyP.then(function (api) { return name === "db" && api.configured ? api.db : null; }); } };
 </script>
-<script type="module" src="firebase-app.js"></script>
+<script type="module" src="supabase-app.js"></script>
 <script src="revive-api.js"></script>
 </head>
 <body>
@@ -446,7 +446,7 @@ function mineData(){
   const strip = d => { const c = Object.assign({}, d); delete c.pendingRemove; delete c.blockMsg; delete c.filter; return c; };
   return {devices:devices.filter(d=>d.household==='MINE').map(strip), plans:(plans.MINE || []).map(p => ({id:p.id, date:p.date, savedAt:p.savedAt, where:p.where})), nextNum, myComuna:myComuna || null};
 }
-// Signed in: "Mi hogar" is saved to the user's Firestore account. Guest: it stays in this browser.
+// Signed in: "Mi hogar" is saved to the user's Supabase account. Guest: it stays in this browser.
 function persistMine(){
   const R = window.__revive;
   if (R && R.user && R.saveDrawer) { R.saveDrawer(mineData()); return; }
@@ -474,7 +474,9 @@ window.__reviveApp = {
     }
     authBusy = false; rerender();
   },
-  onSyncError(){ syncError = true; rerender(); }
+  onSyncError(){ syncError = true; rerender(); },
+  // An email link (confirm address, reset password) brought the person back: show the account page.
+  onAccountNotice(){ if (curPage() !== 'account') location.hash = '#account'; else rerender(); }
 };
 let authBusy = false, syncError = false;
 
@@ -1502,18 +1504,25 @@ function renderRvr(){
 
 // ================= ACCOUNT =================
 let acctMode = 'signup', acctMsg = null, acctDelete = false;
+// Codes come from Supabase Auth (see supabase-app.js), plus 'network' and 'invalid_argument'.
 function authErr(e){
   const c = (e && e.code) || '';
+  const exists = ['Ya existe una cuenta con ese correo. Inicia sesión.','An account with that email already exists. Sign in instead.'];
+  const tooMany = ['Demasiados intentos. Espera unos minutos y vuelve a intentar.','Too many attempts. Wait a few minutes and try again.'];
+  const expired = ['Tu sesión expiró. Inicia sesión de nuevo.','Your session expired. Sign in again.'];
+  const disabled = ['Las cuentas con correo no están activadas en Supabase (ver SETUP.md).','Email accounts are not turned on in Supabase (see SETUP.md).'];
   const m = {
-    'auth/email-already-in-use':['Ya existe una cuenta con ese correo. Inicia sesión.','An account with that email already exists. Sign in instead.'],
-    'auth/invalid-email':['Ese correo no parece válido.','That email doesn\'t look valid.'],
-    'auth/weak-password':['La contraseña es muy débil. Usa al menos 8 caracteres.','The password is too weak. Use at least 8 characters.'],
-    'auth/invalid-credential':['Correo o contraseña incorrectos.','Wrong email or password.'],
-    'auth/wrong-password':['Contraseña incorrecta.','Wrong password.'],
-    'auth/user-not-found':['No hay una cuenta con ese correo.','There is no account with that email.'],
-    'auth/too-many-requests':['Demasiados intentos. Espera unos minutos y vuelve a intentar.','Too many attempts. Wait a few minutes and try again.'],
-    'auth/network-request-failed':['Sin conexión. Revisa tu internet y vuelve a intentar.','No connection. Check your internet and try again.'],
-    'auth/operation-not-allowed':['El inicio de sesión con correo no está activado en Firebase (ver SETUP.md).','Email sign-in is not enabled in Firebase (see SETUP.md).']
+    user_already_exists:exists, email_exists:exists,
+    email_address_invalid:['Ese correo no parece válido.','That email doesn\'t look valid.'],
+    validation_failed:['Revisa el correo y la contraseña.','Check the email and password.'],
+    weak_password:['La contraseña es muy débil. Usa al menos 8 caracteres, con letras y números.','The password is too weak. Use at least 8 characters, with letters and numbers.'],
+    invalid_credentials:['Correo o contraseña incorrectos.','Wrong email or password.'],
+    email_not_confirmed:['Primero confirma tu correo: abre el enlace que te enviamos.','Confirm your email first: open the link we sent you.'],
+    same_password:['La nueva contraseña debe ser distinta de la anterior.','The new password must be different from the old one.'],
+    over_request_rate_limit:tooMany, over_email_send_rate_limit:tooMany,
+    session_expired:expired, session_not_found:expired, refresh_token_not_found:expired, invalid_argument:expired,
+    email_provider_disabled:disabled, signup_disabled:disabled,
+    network:['Sin conexión. Revisa tu internet y vuelve a intentar.','No connection. Check your internet and try again.']
   }[c];
   return m ? L(m[0], m[1]) : L('Algo falló. Intenta de nuevo.','Something went wrong. Try again.') + (c ? ' (' + c + ')' : '');
 }
@@ -1521,11 +1530,43 @@ function renderAccount(){
   const R = window.__revive || {}, u = R.user;
   let h = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>';
   if (!R.configured){
-    h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Cuentas aún no configuradas','Accounts aren\'t set up yet')) + '</h1>' +
-      '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a un proyecto de Firebase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado.','This site isn\'t connected to a Firebase project yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest.')) + '</p></div>';
+    h += R.loadFailed
+      ? '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('No pudimos conectar con las cuentas','We couldn\'t reach the account service')) + '</h1>' +
+        '<p class="lead" style="margin-top:12px">' + esc(L('Revisa tu conexión y recarga la página. Mientras tanto puedes usar Revive como invitado.','Check your connection and reload the page. Meanwhile you can use Revive as a guest.')) + '</p></div>'
+      : '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Cuentas aún no configuradas','Accounts aren\'t set up yet')) + '</h1>' +
+        '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a un proyecto de Supabase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado.','This site isn\'t connected to a Supabase project yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest.')) + '</p></div>';
     $('pg-account').innerHTML = h; return;
   }
+  // A one-off message from an email link (see supabase-app.js): show it once.
+  if (R.notice === 'confirmed') acctMsg = ['ok', L('Tu correo está confirmado y ya iniciaste sesión.','Your email is confirmed and you\'re signed in.')];
+  else if (R.notice === 'confirmed_signin'){ acctMode = 'login'; acctMsg = ['ok', L('Tu correo está confirmado. Inicia sesión para continuar.','Your email is confirmed. Sign in to continue.')]; }
+  else if (R.notice === 'recovery_other_browser'){ acctMode = 'login'; acctMsg = ['danger', L('Abre el enlace para cambiar la contraseña en el mismo navegador donde lo pediste, o pide uno nuevo aquí.','Open the password link in the same browser where you asked for it, or ask for a new one here.')]; }
+  else if (R.notice === 'link_error') acctMsg = ['danger', L('Ese enlace expiró o ya se usó. Pide uno nuevo.','That link has expired or was already used. Ask for a new one.')];
+  R.notice = null;
   const msg = acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert" style="margin-top:14px"><span>' + esc(acctMsg[1]) + '</span></div>' : '';
+  // Opened a "reset password" email link: Supabase has signed them in; now they choose the new password.
+  if (u && R.recovery){
+    h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Elige una nueva contraseña','Choose a new password')) + '</h1>' +
+      '<p class="lead" style="margin-top:8px">' + esc(L('Para ','For ')) + '<b>' + esc(u.email) + '</b></p>' +
+      '<form id="acct-newpw" class="card" novalidate style="margin-top:14px;display:grid;gap:12px">' +
+        '<label class="f" for="n-pw">' + esc(L('Nueva contraseña','New password')) + ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span><input type="password" id="n-pw" autocomplete="new-password" required></label>' +
+        '<label class="f" for="n-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="n-pw2" autocomplete="new-password" required></label>' +
+        '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Guardar contraseña','Save password')) + '</button>' +
+        '<button type="button" class="btn ghost" data-act="acct-recovery-skip">' + esc(L('Ahora no','Not now')) + '</button></div>' +
+      '</form>' + msg + '</div>';
+    $('pg-account').innerHTML = h;
+    $('acct-newpw').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pw = $('n-pw').value;
+      if (pw.length < 8){ acctMsg = ['danger', L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.')]; renderAccount(); return; }
+      if (pw !== $('n-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
+      authBusy = true; acctMsg = null; renderAccount();
+      try { await R.updatePassword(pw); acctMsg = ['ok', L('Listo: tu contraseña cambió.','Done: your password has been changed.')]; }
+      catch(err){ acctMsg = ['danger', authErr(err)]; }
+      authBusy = false; renderAccount();
+    });
+    return;
+  }
   if (u){
     h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Hola','Hi')) + '</h1>' +
       '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>' + esc(u.email) + '</b></p>' + msg +
@@ -1559,7 +1600,7 @@ function renderAccount(){
       '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required></label>' +
       '<label class="f" for="a-pw">' + esc(L('Contraseña','Password')) + (signup ? ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span>' : '') + '<input type="password" id="a-pw" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required></label>' +
       (signup ? '<label class="f" for="a-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="a-pw2" autocomplete="new-password" required></label>' +
-        '<p class="privacy">' + esc(L('Guardamos tu correo, tu cajón y tus planes en Firebase (Google). No pedimos tu nombre, dirección ni teléfono.','We store your email, drawer and plans in Firebase (Google). We don\'t ask for your name, address or phone number.')) + '</p>' : '') +
+        '<p class="privacy">' + esc(L('Guardamos tu correo, tu cajón y tus planes en Supabase. No pedimos tu nombre, dirección ni teléfono.','We store your email, drawer and plans in Supabase. We don\'t ask for your name, address or phone number.')) + '</p>' : '') +
       '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button>' +
       (signup ? '' : '<button type="button" class="linkbtn small" data-act="acct-reset">' + esc(L('Olvidé mi contraseña','Forgot my password')) + '</button>') + '</div>' +
     '</form>' + msg + '</div>';
@@ -1572,7 +1613,13 @@ function renderAccount(){
     if (signup && pw !== $('a-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
     authBusy = true; acctMsg = null; renderAccount();
     try {
-      if (signup) await R.signUp(email, pw); else await R.logIn(email, pw);
+      const r = signup ? await R.signUp(email, pw) : await R.logIn(email, pw);
+      if (r && r.needsConfirmation){
+        // Supabase sends a confirmation email; the link brings them back here signed in.
+        authBusy = false; acctMode = 'login';
+        acctMsg = ['ok', L('Te enviamos un correo a ' + email + '. Abre el enlace para confirmar tu cuenta. (Si ya tenías una cuenta, inicia sesión.)', 'We sent an email to ' + email + '. Open the link in it to confirm your account. (If you already had an account, just sign in.)')];
+        renderAccount(); const f = $('a-email'); if (f) f.value = email; return;
+      }
       acctMsg = null; // onAuth re-renders the page as signed in
     } catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); const f = $('a-email'); if (f) f.value = email; }
   });
@@ -1583,6 +1630,7 @@ async function acctClick(a, t){
   else if (a === 'acct-logout'){ await R.logOut(); acctMsg = null; }
   else if (a === 'acct-del'){ acctDelete = true; acctMsg = null; renderAccount(); }
   else if (a === 'acct-del-cancel'){ acctDelete = false; renderAccount(); }
+  else if (a === 'acct-recovery-skip'){ R.recovery = false; acctMsg = null; renderAccount(); }
   else if (a === 'acct-reset'){
     const email = ($('a-email') || {}).value || '';
     if (!email.trim()){ acctMsg = ['danger', L('Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".','Enter your email above, then tap "Forgot my password" again.')]; renderAccount(); return; }

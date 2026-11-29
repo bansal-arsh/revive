@@ -1,105 +1,81 @@
-# Setting up Revive on Firebase
+# Setting up Revive accounts on Supabase
 
-This guide connects Revive to your own Firebase project, so people can create accounts. Each account's drawer and saved plans are stored in Firestore, and the AI camera runs on a Cloud Function.
+This guide connects Revive to your own Supabase project, so people can create accounts. Each account's drawer and saved plans are stored in Supabase's database (Postgres). The website and the AI camera are served by the API in `api/` (see the README, step 4 and **Deploy to Render**).
 
-It takes about 20–30 minutes the first time. You need a Google account, Node.js 22 and an Anthropic API key (for the AI camera).
+It takes about 15 minutes. You need a free Supabase account (<https://supabase.com>).
 
-> **Costs.** Accounts, Firestore and Hosting fit in Firebase's free allowance for a hackathon demo. **Cloud Functions need the Blaze plan** (pay-as-you-go, with a free monthly allowance), so the AI camera needs a billing account. Each AI check also uses your Anthropic API credit. The function caps every user at 40 checks per day (`DAILY_LIMIT` in `functions/index.js`). Set a budget alert in Google Cloud and in the Anthropic Console.
+> **Costs and limits.** The free plan is enough for a hackathon demo. Two things to know:
+> - Supabase's built-in email sender only sends a few emails per hour (confirmation and password-reset emails). For more than a quick demo, set up your own email sender (see [Before a real pilot](#before-a-real-pilot)).
+> - Free projects pause after a week without activity. Open the dashboard and click **Restore** if that happens.
 
-## 1. Install the tools
+## 1. Create the project
 
-1. Install **Node.js 22** from <https://nodejs.org> (the LTS installer is fine).
-2. In a terminal, install the Firebase CLI and log in:
+1. Go to <https://supabase.com/dashboard> → **New project**.
+2. Name it, for example `revive`. Choose a strong database password and keep it somewhere safe (the website never needs it).
+3. Pick the region closest to your users, for example **South America (São Paulo)**.
+4. Wait a minute or two while the project starts.
 
-   ```powershell
-   npm install -g firebase-tools
-   ```
+## 2. Create the tables
 
-   ```powershell
-   firebase login
-   ```
+1. In the left menu, open **SQL Editor** → **New query**.
+2. Paste the whole of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It should say *Success. No rows returned*.
+3. Open **Table Editor**: you should see `drawers` and `plans`, each marked as having row level security (RLS) on.
 
-## 2. Create the Firebase project
+Running the file again later is safe; it updates the rules without deleting data.
 
-1. Go to <https://console.firebase.google.com> → **Add project** → name it e.g. `revive-santiago`. Google Analytics is optional; you can turn it off.
-2. **Authentication** → **Get started** → **Sign-in method** → **Email/Password** → turn on **Email/Password** → **Save**.
-3. **Firestore Database** → **Create database** → choose a location near your users (for example `southamerica-west1` (Santiago) or `southamerica-east1`) → start in **production mode**. Our own rules replace the defaults in step 5.
-4. **Project settings** (gear icon) → **General** → **Your apps** → click the **web** icon `</>` → register an app named `Revive` (you don't need to set up Firebase Hosting here; we deploy it in step 5).
-5. Copy the `firebaseConfig` values it shows into **`public/firebase-config.js`**, replacing every `PASTE_...` value and `demo-revive`.
-6. Open **`.firebaserc`** and replace `demo-revive` with your project ID.
+## 3. Turn on email accounts
 
-## 3. Turn on billing for the AI camera (Blaze plan)
+1. **Authentication → Sign In / Providers → Email**: make sure it is **enabled**.
+2. Keep **Confirm email** on (the default). New accounts then get an email with a link; opening it confirms the address and brings them back to Revive, signed in. Turning it off lets people sign in straight away, which is handy for a demo but means anyone can sign up with an address that isn't theirs.
+3. Set the **minimum password length** to **8**, to match what the website asks for.
 
-Firebase console → bottom-left **Upgrade** → **Blaze**. Then, in Google Cloud Billing, set a **budget alert** (for example US$10).
+## 4. Tell Supabase where the website lives
 
-If you skip this step, accounts, the drawer and plans still work. The AI camera then shows an error, and you can demo it from the published Claude page instead.
+Confirmation and password-reset links only send people back to addresses you list here.
 
-## 4. Add the Anthropic API key as a secret
+**Authentication → URL Configuration**:
 
-1. Create a key at <https://platform.claude.com> → **API keys**. Put a spend limit on it.
-2. Store it in Firebase. Don't put it in the code or in `firebase-config.js`.
+- **Site URL**: your live site, for example `https://revive.onrender.com` (or `http://localhost:8000` until it is deployed).
+- **Redirect URLs** → **Add URL**, once for each address you open Revive from:
+  - `http://localhost:8000/**` (the API serving the site on your computer)
+  - `https://revive.onrender.com/**` (your Render address)
 
-   ```powershell
-   firebase functions:secrets:set ANTHROPIC_API_KEY
-   ```
+## 5. Connect the website
 
-   Paste the key when asked.
+1. Open **Project Settings → API** (or the **Connect** button at the top of the dashboard).
+2. Copy the **Project URL** and the **anon / publishable key** into [`public/supabase-config.js`](public/supabase-config.js), replacing both `PASTE_...` values.
 
-## 5. Install and deploy
-
-From the project folder (the one with `firebase.json`):
-
-```powershell
-cd functions; npm install; cd ..
-```
-
-```powershell
-firebase deploy
-```
-
-This deploys the website (Hosting), the security rules (`firestore.rules`) and the `diagnose` function. At the end it prints your site URL, for example `https://revive-santiago.web.app`.
-
-**Region:** the function runs in `us-central1`. To change it, edit `REGION` in `functions/index.js` **and** `FUNCTIONS_REGION` in `public/firebase-config.js` so they match.
+These two values are meant to be public, so committing them is fine: what each person can see is decided by the security rules from step 2. **Never** paste the `service_role` / secret key there; it bypasses those rules. (If you do, the site refuses to use it and says so in the browser console.)
 
 ## 6. Check it works
 
-1. Open the site URL on your phone.
+1. Start the API on your computer (README, step 4) and open <http://localhost:8000>.
 2. **Sign in** (top menu) → **Create account** with an email and a password of at least 8 characters.
-3. In **My Drawer**, choose **My household** and add a device. Open the site on a second phone with the same account: the device is there.
-4. Try the **AI camera** with a photo.
-5. In the Firebase console, **Authentication → Users** shows the new account. **Firestore → users/<uid>/private/drawer** holds the drawer.
+3. Open the confirmation email and click the link. You land back on Revive, signed in.
+4. In **My Drawer**, choose **My household** and add a device. In Supabase, **Table Editor → drawers** now has a row for you. Sign in on a second phone with the same account: the device is there.
+5. Choose a destination, save a plan and copy its ID. Sign out, then **Dashboard → Open a plan by ID**: it opens without signing in.
+6. Sign out, then **Sign in → Forgot my password**. The email link brings you to a **Choose a new password** form.
 
 ## Running it on your computer
 
-**Quick look (no Firebase):** the local preview in Claude (`revive-local` in `.claude/launch.json`) serves `public/`. With the placeholder config, the site runs in guest mode, and accounts and the AI camera say they aren't set up yet.
+The API serves the website, so <http://localhost:8000> is all you need. With the placeholder values in `public/supabase-config.js`, the site runs in guest mode: everything works except accounts, which say they aren't set up yet.
 
-**Full test with the Firebase Emulator Suite** (no real project needed; uses the `demo-revive` project ID):
-
-```powershell
-cd functions; npm install; cd ..
-```
-
-```powershell
-firebase emulators:start
-```
-
-Then open <http://127.0.0.1:5000/?emulators=1>. Accounts and Firestore work locally, and the Emulator UI at <http://127.0.0.1:4000> shows users and data. For the AI camera in the emulator, put `ANTHROPIC_API_KEY=your-key` in `functions/.secret.local`. That file is git-ignored; never commit it.
+If you open the site from another address (for example the Claude preview on port 8765), add that address to the **Redirect URLs** in step 4 too, or email links won't come back to it.
 
 ## What is stored where
 
 | Data | Where | Who can read it |
 |---|---|---|
-| Email + password | Firebase Authentication (Google hashes the password) | Only Firebase. Never stored in Firestore |
-| Profile (created date, language) | `users/<uid>` | Only that user |
-| Drawer, devices, plan list | `users/<uid>/private/drawer` | Only that user |
-| A saved plan | `plans/<plan ID>` | Anyone with the exact ID. Only the owner can change or delete it |
-| AI checks per day | `usage/<uid>_<date>` | Only the Cloud Function |
-| Photos and video frames | Not stored. Sent to the function, then to Claude, for one check | — |
+| Email + password | Supabase Auth (the password is stored only as a hash) | Only Supabase. Not in Revive's tables |
+| Drawer, devices, plan list | `drawers`, one row per account | Only that person |
+| A saved plan | `plans`, one row per plan | Anyone with the exact plan ID, through `get_plan()`. Only the owner can change or delete it; nobody can list other people's plans |
+| Photos and video frames | Not stored. Sent to the Revive API and its AI model for one check | — |
 
-**Delete my account** (on the account page) deletes the account, the drawer and the user's plans. The daily usage counters hold no personal data besides the user ID. You can clean them up with a scheduled job later.
+**Delete my account** (on the account page) asks for the password again, then deletes the login. The drawer and every plan the person saved are deleted with it.
 
 ## Before a real pilot
 
-- Add **App Check** (Firebase console → App Check) so only your site can call the function.
-- Write a privacy notice that names Firebase (Google) and Anthropic as processors, and get your organisers' guidance on consent.
+- Set up your own email sender: **Authentication → Emails → SMTP Settings**. While you're there, translate the email templates into Spanish.
+- Turn on **CAPTCHA** (**Authentication → Attack Protection**) so bots can't mass-create accounts.
+- Write a privacy notice that names Supabase and the AI model provider as processors, and get your organisers' guidance on consent.
 - Replace the fictional destinations with verified ones, and check each publisher's terms first.

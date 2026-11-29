@@ -8,14 +8,9 @@ __pycache__/
 node_modules/
 *.log
 
-# Firebase
-functions/node_modules/
-functions/.secret.local
-functions/.env*
-.firebase/
-firebase-debug.log*
-firestore-debug.log*
-ui-debug.log*
+# Supabase CLI (local state, if you use `supabase` commands)
+supabase/.temp/
+supabase/.branches/
 
 # OS
 .DS_Store
