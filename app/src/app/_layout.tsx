@@ -1,52 +1,60 @@
-// Import each weight from its own file, so only these three are bundled.
-import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
-import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
-import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
+// Import each weight from its own file, so only these are bundled.
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
+import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold';
+import { Archivo_900Black } from '@expo-google-fonts/archivo/900Black';
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
+import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
+import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Medium';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, ThemeProvider } from 'expo-router';
-import { Stack } from 'expo-router/stack';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
-import { Colors, Fonts } from '@/constants/theme';
-
-// Light mode only. The header and screen backgrounds use the app's own ramp.
-const navTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: Colors.text,
-    background: Colors.background,
-    card: Colors.background,
-    text: Colors.text,
-    border: Colors.border,
-  },
-};
+import { ToastHost } from '@/components/sheet';
+import { Fonts } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { LangProvider } from '@/lib/i18n';
 
 export default function RootLayout() {
+  const c = useTheme();
   const [fontsLoaded, fontError] = useFonts({
-    InstrumentSans_400Regular,
-    InstrumentSans_600SemiBold,
-    Fraunces_500Medium,
+    Archivo_700Bold,
+    Archivo_800ExtraBold,
+    Archivo_900Black,
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    JetBrainsMono_400Regular,
+    JetBrainsMono_500Medium,
   });
 
-  // Show the background until the fonts are ready, so text never flashes in the
+  // Show the brand color until the fonts are ready, so text never flashes in the
   // system font. If loading fails, carry on with the system font.
-  if (!fontsLoaded && !fontError) {
-    return <View style={{ flex: 1, backgroundColor: Colors.background }} />;
-  }
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: c.navbg }} />;
 
   return (
-    <ThemeProvider value={navTheme}>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerTitleStyle: { fontFamily: Fonts.semibold, fontSize: 17 },
-          headerShadowVisible: false,
-        }}>
-        <Stack.Screen name="index" options={{ title: 'Revive' }} />
-        <Stack.Screen name="chat" options={{ title: 'Chat' }} />
-      </Stack>
-    </ThemeProvider>
+    <LangProvider>
+      {/* Headers are dark green in both themes, so the status bar text is light. */}
+      <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: c.navbg },
+            headerTintColor: c.navink,
+            headerTitleStyle: { fontFamily: Fonts.display800, fontSize: 18 },
+            headerShadowVisible: false,
+            contentStyle: { backgroundColor: c.bg },
+          }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* The device form opens as its own screen from My Drawer. */}
+          <Stack.Screen name="device" options={{ presentation: 'modal' }} />
+        </Stack>
+        <ToastHost />
+      </View>
+    </LangProvider>
   );
 }

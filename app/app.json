@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "app",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -29,22 +29,31 @@
         "expo-image-picker",
         {
           "photosPermission": "Revive uses your photos so you can show the problem with your device.",
-          "cameraPermission": "Revive uses the camera so you can show the problem with your device.",
-          "microphonePermission": "Revive records sound with videos so you can show noises your device makes."
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#1F3D2B",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Revive uses the camera so you can show the problem with your device.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": false
     },
     "extra": {
       "router": {

@@ -1,30 +1,75 @@
-import { mockChat, mockObserve } from './mock-api';
-import type { ChatRequest, ChatResponse, ObserveRequest } from './types';
+// Revive <-> Revive API (the FastAPI server in server/). Port of the website's
+// public/revive-api.js, with the same calls and error codes:
+//   observe(image)           -> POST /api/observe, one photo per call
+//   chat(history, question)  -> POST /api/chat, returns the updated history
 
-// Set EXPO_PUBLIC_API_URL (for example in app/.env) to use the real API.
-// Without it the app uses the built-in mock so the screens can be tried.
-// Only the base URL goes here. AI keys stay in the API, never in the app.
-const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+// Where the API runs, e.g. "https://revive-api.onrender.com". Set EXPO_PUBLIC_API_URL
+// (for example in app/.env). Without it the AI check says it isn't connected, like the website.
+export const API_BASE = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
-export const usingMock = !API_URL;
-
-export async function observe(req: ObserveRequest): Promise<string[]> {
-  if (!API_URL) return (await mockObserve(req)).observations;
-
-  // The file upload method is still undecided (see "Not decided yet" in
-  // CLAUDE.md). Once the team picks one, send req.media to
-  // `${API_URL}/api/observe` here and return the observations.
-  throw new Error('Photo and video upload is not connected to the API yet.');
+export type ApiErrorCode = 'not_configured' | 'cancelled' | 'offline' | 'http' | 'invalid_json';
+export class ApiError extends Error {
+  code: ApiErrorCode;
+  status: number;
+  constructor(code: ApiErrorCode, status = 0, message?: string) {
+    super(message || code);
+    this.code = code;
+    this.status = status;
+  }
 }
 
-export async function chat(req: ChatRequest): Promise<ChatResponse> {
-  if (!API_URL) return mockChat(req);
+export type ChatMessage = { role: 'user' | 'assistant'; content: string };
+export type Observation = { summary: string; observations: string[]; device_guess: string | null };
 
-  const res = await fetch(`${API_URL}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  });
-  if (!res.ok) throw new Error(`The server answered ${res.status}.`);
-  return (await res.json()) as ChatResponse;
+async function post(path: string, data: unknown, signal?: AbortSignal) {
+  if (!API_BASE) throw new ApiError('not_configured');
+  let res: Response;
+  try {
+    res = await fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+      signal,
+    });
+  } catch (e) {
+    throw new ApiError(e instanceof Error && e.name === 'AbortError' ? 'cancelled' : 'offline');
+  }
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // not JSON
+  }
+  if (!res.ok) {
+    // The API always answers errors as {"error": "..."}.
+    const err = body && typeof (body as { error?: unknown }).error === 'string' ? (body as { error: string }).error : res.statusText;
+    throw new ApiError('http', res.status, err);
+  }
+  if (!body || typeof body !== 'object') throw new ApiError('invalid_json', res.status);
+  return body as Record<string, unknown>;
 }
+
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// The API wants plain base64, without the "data:...;base64," prefix.
+export async function observe(image: { base64: string; mimeType: string }, signal?: AbortSignal): Promise<Observation> {
+  const mime = IMAGE_TYPES.includes(image.mimeType) ? image.mimeType : 'image/jpeg';
+  const b = await post('/api/observe', { image: image.base64, mime_type: mime }, signal);
+  return {
+    summary: typeof b.summary === 'string' ? b.summary : '',
+    observations: Array.isArray(b.observations) ? b.observations.filter((o): o is string => typeof o === 'string') : [],
+    device_guess: typeof b.device_guess === 'string' && b.device_guess ? b.device_guess : null,
+  };
+}
+
+export async function chat(history: ChatMessage[], question: string, signal?: AbortSignal): Promise<ChatMessage[]> {
+  const b = await post('/api/chat', { history, question }, signal);
+  if (!Array.isArray(b.history)) throw new ApiError('invalid_json');
+  return b.history.filter(
+    (m): m is ChatMessage =>
+      !!m && (m.role === 'user' || m.role === 'assistant') && typeof (m as ChatMessage).content === 'string',
+  );
+}
+
+// A hosted server may be asleep; this ping starts waking it before the first photo is sent.
+if (API_BASE) fetch(API_BASE + '/health').catch(() => {});

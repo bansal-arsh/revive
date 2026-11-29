@@ -1,6 +1,8 @@
-import { Colors } from '@/constants/theme';
+import { useColorScheme } from 'react-native';
 
-// The app is light mode only, so this always returns the same colors.
-export function useTheme() {
-  return Colors;
+import { Palettes, type Palette } from '@/constants/theme';
+
+// Follows the phone's light or dark setting, like the website's prefers-color-scheme.
+export function useTheme(): Palette {
+  return useColorScheme() === 'dark' ? Palettes.dark : Palettes.light;
 }
