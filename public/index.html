@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-CL">
+<html lang="es-CL" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Revive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Open+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout: four hash-routed pages under one sticky nav. A drawer that splits into three paths (repair / give away / recycle) is the recurring motif; cards are rounded objects only where they are things you act on (devices, destinations, guides). */
 :root{
@@ -555,6 +555,150 @@ footer .fine{grid-column:1/-1;font-size:.8rem;opacity:.8;border-top:1px solid co
   footer .wrap{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.dev.flash{animation:none}}
+
+/* ===================== FRUTIGER AERO THEME =====================
+   A bright sky-and-water skin over the layout above: frosted glass, glossy "aqua" buttons, bubbles,
+   humanist type. It only overrides colours, surfaces and type, so removing this block restores the
+   original look. The page is always light in this theme (see data-theme on <html>). */
+:root,:root[data-theme="light"]{
+  --bg:rgba(255,255,255,.86); --surface:rgba(255,255,255,.62); --ink:#0a2a46; --muted:#46657e; --line:rgba(24,98,160,.18);
+  --forest:#1477d0; --forest-ink:#fff; --sage:#7ab6dc; --sage-soft:rgba(214,238,253,.75); --lime:#5cc82e; --lime-ink:#fff;
+  --repair:#0f6dbf; --repair-soft:rgba(206,232,255,.9); --give:#23923a; --give-soft:rgba(214,244,204,.92); --recycle:#a06a06; --recycle-soft:rgba(253,238,196,.92);
+  --navbg:#0f63ad; --navink:#fff; --warn:#a35a00; --warn-soft:rgba(255,236,200,.92); --danger:#c42a1c; --danger-soft:rgba(255,222,216,.92);
+  --display:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
+  --body:"Segoe UI","Frutiger","Frutiger Neue","Myriad Pro","Open Sans",system-ui,sans-serif;
+  --r:18px;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.58));
+  --glass-edge:rgba(255,255,255,.95);
+  --glass-shadow:0 14px 34px -16px rgba(16,86,150,.45), inset 0 1px 0 #fff;
+  --aqua:linear-gradient(180deg,#7fd0ff 0%,#2c97ea 48%,#0e72cf 52%,#3aa7f5 100%);
+  --aqua-border:#0b5fae;
+  --grass:linear-gradient(180deg,#b6f28c 0%,#5fc22f 48%,#3fa318 52%,#7dd84b 100%);
+  --grass-border:#2f8512;
+  color-scheme:light;
+}
+html{background:#bfe6ff}
+body{background:transparent;color:var(--ink)}
+h1,h2,h3,h4{font-stretch:normal;letter-spacing:-.01em;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+h1{font-weight:700} h2{font-weight:700} h3{font-weight:650}
+.eyebrow{font-family:var(--body);font-weight:700;color:#1569b3;letter-spacing:.12em}
+.lead{color:#3a5d78}
+a{color:#0f6fc6}
+
+/* sky, hills and floating bubbles behind everything */
+.aero-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 45% 30% at 8% 12%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,#8fd0ff 0%,#c8ebff 28%,#eef9ff 55%,#e6f8dc 78%,#c4eca8 100%)}
+.aero-bg::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-38vh;height:62vh;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%, #a8e57a 0%, #6cc843 40%, #3f9e2a 80%);box-shadow:0 -18px 60px rgba(120,210,90,.45);opacity:.85}
+.aero-bg::after{content:"";position:absolute;left:-10%;right:-30%;top:34%;height:28vh;border-radius:50%;
+  border-top:3px solid rgba(255,255,255,.7);transform:rotate(-6deg);filter:blur(1px);
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}
+.bub{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 27%, rgba(255,255,255,.98) 0 7%, rgba(255,255,255,.35) 15%, rgba(255,255,255,.06) 42%, rgba(140,210,255,.22) 74%, rgba(255,255,255,.78) 97%, rgba(255,255,255,0) 100%);
+  box-shadow:inset -8px -12px 26px rgba(70,160,240,.22), 0 6px 18px rgba(40,140,220,.12);
+  animation:aerofloat 16s ease-in-out infinite}
+.bub:nth-child(1){width:150px;height:150px;left:4%;top:16%}
+.bub:nth-child(2){width:70px;height:70px;left:20%;top:62%;animation-delay:-4s}
+.bub:nth-child(3){width:46px;height:46px;left:44%;top:10%;animation-delay:-9s}
+.bub:nth-child(4){width:210px;height:210px;right:-40px;top:40%;animation-delay:-2s}
+.bub:nth-child(5){width:90px;height:90px;right:18%;top:8%;animation-delay:-11s}
+.bub:nth-child(6){width:34px;height:34px;right:30%;top:72%;animation-delay:-6s}
+.bub:nth-child(7){width:58px;height:58px;left:62%;top:82%;animation-delay:-13s}
+.bub:nth-child(8){width:26px;height:26px;left:10%;top:86%;animation-delay:-3s}
+@keyframes aerofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+/* glossy glass bar */
+body::before{background:#2a8fe6}
+.nav{background:linear-gradient(180deg,rgba(130,205,255,.92) 0%,rgba(34,136,226,.92) 48%,rgba(12,104,196,.94) 52%,rgba(46,150,236,.94) 100%);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  border-bottom:1px solid rgba(255,255,255,.65);box-shadow:0 6px 24px -8px rgba(0,70,140,.5), inset 0 1px 0 rgba(255,255,255,.8)}
+.brand{text-shadow:0 1px 2px rgba(0,50,110,.45);font-stretch:normal;letter-spacing:.08em}
+.nav nav a{opacity:1;text-shadow:0 1px 1px rgba(0,50,110,.4)}
+.nav nav a:hover{background:rgba(255,255,255,.22)}
+.nav nav a[aria-current="page"]{background:var(--grass);color:#fff;border:1px solid var(--grass-border);text-shadow:0 1px 1px rgba(0,60,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(0,60,0,.25)}
+.lang{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lang button[aria-pressed="true"]{background:linear-gradient(#fff,#d9eeff);color:#0b5aa3}
+.avbtn{border-color:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,50,110,.35)}
+
+/* glossy aqua buttons */
+.btn{position:relative;overflow:hidden;background:var(--aqua);border:1px solid var(--aqua-border);color:#fff;
+  text-shadow:0 1px 1px rgba(0,40,90,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px -2px rgba(14,100,190,.45)}
+.btn::after{content:"";position:absolute;left:7%;right:7%;top:1px;height:46%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.08))}
+.btn:not([disabled]):hover{filter:brightness(1.08) saturate(1.1)}
+.btn:not([disabled]):active{filter:brightness(.95);box-shadow:inset 0 2px 6px rgba(0,40,90,.35)}
+.btn.lime,.btn.auth-go:not(.ghost),.next .btn{background:var(--grass);border-color:var(--grass-border);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.45)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,242,255,.75));border-color:rgba(70,150,215,.45);color:#0b4f8f;text-shadow:0 1px 0 #fff;box-shadow:inset 0 1px 0 #fff,0 3px 10px -4px rgba(14,100,190,.35)}
+.btn.ghost::after{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0))}
+.btn.danger{background:linear-gradient(180deg,#ff9b8f 0%,#e24a3a 48%,#c42a1c 52%,#ea5b4a 100%);border-color:#9c1f13;color:#fff}
+.btn.ghost.danger{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,232,228,.8));color:var(--danger);border-color:rgba(196,42,28,.4)}
+.btn.sso{background:linear-gradient(180deg,#fff,#eaf5ff);border-color:rgba(70,150,215,.4);color:#0a2a46;text-shadow:none}
+.btn.sso::after{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.linkbtn{color:#0f6fc6}
+.acctnav .btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,60,0,.3)}
+
+/* frosted glass surfaces */
+.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li,.convs .conv:hover,.mk-search input,.mk-tools select,.cats button,.snav button:hover,.toast{
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
+.card,.kpi,.lcard,.chat,.auth,.menu,.aisteps li{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
+.lcard:hover{box-shadow:0 20px 40px -18px rgba(16,86,150,.55), inset 0 1px 0 #fff}
+.lc-media,.gallery .main,.phgrid figure,.conv .th,.chat-hd .th,.dev-ico{background:linear-gradient(180deg,#e7f5ff,#cfe9fb)}
+.ph{color:#6fb0dc}
+.empty{background:rgba(255,255,255,.45);border-color:rgba(60,140,210,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.why li{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(214,238,253,.7));border:1px solid #fff;box-shadow:var(--glass-shadow)}
+.route,.why-box,.alert,.banner,.aipanel,.backbar{border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px -14px rgba(16,86,150,.4)}
+.route.repair{background:linear-gradient(180deg,rgba(236,247,255,.95),rgba(190,225,252,.85))}
+.route.give{background:linear-gradient(180deg,rgba(240,252,234,.95),rgba(196,236,176,.85))}
+.route.recycle{background:linear-gradient(180deg,rgba(255,250,232,.95),rgba(250,228,170,.85))}
+.stat{border-top-color:#2a93e8}
+section.band{border-top-color:rgba(255,255,255,.8);box-shadow:0 -1px 0 rgba(24,98,160,.12)}
+.chat-log{background:rgba(240,249,255,.6)}
+.msg.me{background:var(--aqua);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.msg.them{background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(16,86,150,.12)}
+
+/* glossy pills, tags and toggles */
+.pill,.ktag{border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(16,86,150,.15)}
+.ktag{background:linear-gradient(180deg,#fff,#e3f2ff)}
+.cats button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(224,241,255,.8));border-color:rgba(70,150,215,.35)}
+.cats button[aria-pressed="true"],.seg button[aria-pressed="true"],.routepick button[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua-border);color:#fff;text-shadow:0 1px 1px rgba(0,40,90,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.seg{background:linear-gradient(180deg,#fff,#e9f5ff);border-color:rgba(70,150,215,.4)}
+.mk-tabs a[aria-current="page"]{border-bottom-color:#2a93e8}
+.switch input:checked + span{background:var(--grass)}
+.switch span{background:linear-gradient(180deg,#c9d9e6,#e9f1f7);box-shadow:inset 0 1px 3px rgba(0,40,90,.25)}
+.fav{background:linear-gradient(180deg,#fff,#e6f3ff);border:1px solid #fff}
+.avatar.ini{background:var(--grass);color:#fff;text-shadow:0 1px 1px rgba(0,60,0,.4)}
+.badge{border-color:#2a8fe6}
+
+/* inputs: white with a soft inner shadow */
+select,input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],input[type=search],textarea{
+  background:linear-gradient(180deg,#fff,#f4faff);border:1px solid rgba(60,140,210,.4);box-shadow:inset 0 1px 3px rgba(0,50,110,.12)}
+.auth .inwrap input{background:linear-gradient(180deg,#fff,#f4faff);border-color:rgba(60,140,210,.4)}
+.auth .inwrap input:focus,select:focus,input:focus,textarea:focus{border-color:#2a93e8;box-shadow:0 0 0 4px rgba(64,160,240,.25), inset 0 1px 3px rgba(0,50,110,.1);outline:none}
+input[readonly]{background:rgba(214,238,253,.6)}
+.prefix span{background:linear-gradient(180deg,#f4faff,#d8ecfb)}
+.cond span{background:rgba(255,255,255,.7)}
+.cond input:checked + span{border-color:#2a93e8;background:linear-gradient(180deg,rgba(236,247,255,.98),rgba(200,230,252,.9));box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(14,100,190,.5)}
+:focus-visible{outline-color:#5cc82e}
+
+/* sign-in panel, dashboard callout, footer, toasts */
+.auth-visual{background:
+    radial-gradient(circle at 80% 18%, rgba(255,255,255,.55) 0 3%, rgba(255,255,255,0) 18%),
+    radial-gradient(ellipse 120% 60% at 50% 115%, #69c93c 0%, rgba(105,201,60,.0) 60%),
+    linear-gradient(165deg,#5cc0ff 0%,#1d86de 50%,#0f62b0 100%);
+  text-shadow:0 1px 2px rgba(0,40,90,.4)}
+.auth-logo .mark{background:var(--aqua);border:1px solid var(--aqua-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.auth-visual .pk{background:var(--grass);color:#fff}
+.next{background:linear-gradient(165deg,#4fb6ff,#1572cc 60%,#0f5fae);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-shadow)}
+footer{background:linear-gradient(180deg,rgba(25,120,205,.95),rgba(11,80,150,.97));border-top:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);text-shadow:0 1px 1px rgba(0,40,90,.35)}
+.toast{background:linear-gradient(180deg,rgba(60,150,230,.95),rgba(14,95,180,.96));border:1px solid rgba(255,255,255,.7)}
+.toast a{color:#d6ffb8}
+.skel{background:linear-gradient(90deg,rgba(214,238,253,.8),rgba(255,255,255,.95),rgba(214,238,253,.8));background-size:200% 100%}
+.camdlg{background:rgba(255,255,255,.92)}
+.mk-search svg{z-index:1;color:#3d84bf}
+@media (prefers-reduced-motion:reduce){.bub{animation:none}}
+@media (max-width:680px){.bub:nth-child(4){width:120px;height:120px}}
 </style>
 
 <script>
@@ -565,6 +709,7 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
 <script src="revive-api.js"></script>
 </head>
 <body>
+<div class="aero-bg" aria-hidden="true"><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span></div>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#about" aria-label="Revive">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>
