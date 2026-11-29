@@ -35,7 +35,7 @@ export default function Inbox() {
 
   if (!S.user)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter, paddingTop: 20 }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter, paddingTop: 20 }}>
         <Stack.Screen options={{ title: L('Mensajes', 'Messages') }} />
         <SignInPrompt why={L('Inicia sesión para ver tus mensajes.', 'Sign in to see your messages.')} />
       </View>
@@ -44,7 +44,7 @@ export default function Inbox() {
 
   return (
     <FlatList
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.screen }}
       contentContainerStyle={{ padding: Gutter, gap: 4, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }}
       data={list || []}
       keyExtractor={(x) => x.id}

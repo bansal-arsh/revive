@@ -6,10 +6,11 @@
 // These are local notifications: they only arrive while the app is running (open
 // or recently in the background), not after the phone has closed it.
 //
-// expo-notifications needs native code that Expo Go doesn't include, and loading it
-// there crashes the app. So it's loaded only when needed, never in Expo Go, and any
-// failure just means no notifications.
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+// expo-notifications needs native code that Expo Go (and older development builds)
+// don't include, and loading it there throws. So the app first checks that those
+// native modules exist and only then loads the package; otherwise there are simply
+// no notifications.
+import { requireOptionalNativeModule } from 'expo';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
@@ -20,7 +21,9 @@ type NotificationsModule = typeof import('expo-notifications');
 type Response = import('expo-notifications').NotificationResponse;
 
 const CHANNEL = 'messages';
-const supported = Platform.OS !== 'web' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+// The native modules expo-notifications loads first (it also pulls in expo-application).
+const NATIVE = ['ExpoApplication', 'ExpoNotificationsEmitter', 'ExpoNotificationScheduler', 'ExpoNotificationPermissionsModule'];
+const supported = Platform.OS !== 'web' && NATIVE.every((m) => !!requireOptionalNativeModule(m));
 
 let loading: Promise<NotificationsModule | null> | null = null;
 function notifications() {

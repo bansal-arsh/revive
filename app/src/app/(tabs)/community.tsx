@@ -82,7 +82,7 @@ export default function Community() {
 
   return (
     <FlatList
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.screen }}
       contentContainerStyle={{ paddingHorizontal: Gutter, paddingBottom: 40, gap: 16, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' }}
       data={items}
       keyExtractor={(x) => (x.kind === 'post' ? x.post.id : x.kind === 'example' ? x.example.id : x.kind)}

@@ -95,21 +95,21 @@ export default function ListingScreen() {
 
   if (l === undefined)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, alignItems: 'center', justifyContent: 'center' }}>
         <Stack.Screen options={{ title: '' }} />
         <ActivityIndicator color={c.muted} />
       </View>
     );
   if (!l)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter }}>
         <Stack.Screen options={{ title: L('Publicación', 'Listing') }} />
         <T muted>{L('Esta publicación ya no está disponible.', 'This listing is no longer available.')}</T>
       </View>
     );
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: 40, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView style={{ flex: 1, backgroundColor: c.screen }} contentContainerStyle={{ paddingBottom: 40, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: L(TYPES[l.category][0], TYPES[l.category][1]) }} />
 
       {/* Photos: swipe sideways, like a marketplace listing. */}
