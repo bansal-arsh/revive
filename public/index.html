@@ -69,6 +69,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.sm{padding:7px 12px;font-size:.84rem}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn svg{width:18px;height:18px;flex:none}
 .linkbtn{background:none;border:0;padding:0;color:var(--forest);text-decoration:underline;cursor:pointer;font-weight:600}
 .page{padding-block:40px 72px}
 .page[hidden]{display:none}
@@ -273,6 +274,212 @@ td .btn{white-space:nowrap}
 .rvr .q{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:.92rem;padding:8px 0;border-bottom:1px solid var(--line)}
 .backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--sage-soft);border-radius:12px;padding:12px 16px;margin-top:16px}
 
+/* PROFILE MENU (nav) */
+.acctnav{position:relative;display:flex;align-items:center}
+.acctnav .btn.lime{padding:8px 16px}
+.avbtn{position:relative;background:none;border:2px solid color-mix(in srgb,var(--navink) 35%,transparent);border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;width:40px;height:40px}
+.avbtn[aria-expanded="true"],.avbtn:hover{border-color:var(--lime)}
+.avatar{border-radius:50%;object-fit:cover;display:block;flex:none;background:var(--sage-soft)}
+.avatar.ini{display:grid;place-items:center;background:var(--lime);color:var(--lime-ink);font-family:var(--display);font-weight:800;font-stretch:108%;line-height:1}
+.badge{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--danger);color:#fff;font:700 .68rem/18px var(--body);text-align:center;border:2px solid var(--navbg)}
+.menu{position:absolute;right:0;top:calc(100% + 10px);z-index:30;min-width:250px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -12px rgb(0 0 0 / .35);padding:6px;display:grid}
+.menu-hd{display:flex;gap:10px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:4px;min-width:0}
+.menu-hd div{display:grid;min-width:0}
+.menu-hd b,.menu-hd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu a,.menu button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.92rem;background:none;border:0;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}
+.menu a:hover,.menu button:hover,.menu a:focus-visible,.menu button:focus-visible{background:var(--sage-soft)}
+.menu svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.menu .count{margin-left:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:.72rem;padding:1px 7px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* TOAST */
+#toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:grid;gap:8px;width:min(92vw,440px);pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:12px;align-items:center;background:var(--navbg);color:var(--navink);border-radius:12px;padding:12px 16px;font-size:.92rem;box-shadow:0 14px 32px -10px rgb(0 0 0 / .45);animation:toastin .25s ease-out}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
+.toast.danger::before{background:var(--danger)} .toast.warn::before{background:var(--warn)}
+.toast a{color:var(--lime);font-weight:700;margin-left:auto;white-space:nowrap}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* SIGN IN / SIGN UP */
+.auth{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-width:1000px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.auth-side{background:var(--navbg);color:var(--navink);padding:40px 36px;display:grid;gap:22px;align-content:space-between;position:relative;overflow:hidden}
+.auth-side h2{font-size:clamp(1.8rem,3vw,2.4rem)}
+.auth-side p{opacity:.85}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.perks li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:.95rem}
+.perks svg{width:28px;height:28px}
+.auth-art{width:100%;max-width:280px;height:auto;display:block}
+.auth-main{padding:40px 40px 36px;display:grid;gap:18px;align-content:start}
+.auth-main h1{font-size:clamp(2rem,3.6vw,2.6rem)}
+.social{display:grid;gap:10px}
+.btn.sso{background:var(--bg);color:var(--ink);border-color:var(--line);width:100%;padding:12px 18px;font-size:.98rem}
+.btn.sso:not([disabled]):hover{border-color:var(--ink)}
+.btn.sso svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.pwf{position:relative}
+.pwf input{padding-right:64px}
+.pwf button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--forest);font-weight:650;font-size:.8rem;cursor:pointer;padding:6px 8px}
+.formrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.auth .seg{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.auth .seg button{padding:9px 12px;font-size:.9rem}
+
+/* SETTINGS */
+.settings{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+.snav{position:sticky;top:84px;display:grid;gap:2px}
+.snav button{display:flex;gap:10px;align-items:center;background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer;color:var(--muted)}
+.snav button:hover{background:var(--sage-soft);color:var(--ink)}
+.snav svg{width:18px;height:18px}
+.sbody{display:grid;gap:20px;min-width:0}
+.scard{display:grid;gap:16px;scroll-margin-top:90px}
+.scard > header{display:grid;gap:4px}
+.scard h2{font-size:1.45rem}
+.avrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.prefix{display:flex;align-items:stretch}
+.prefix span{display:grid;place-items:center;padding:0 10px;border:1px solid var(--line);border-right:0;border-radius:9px 0 0 9px;background:var(--sage-soft);color:var(--muted);font-family:var(--mono)}
+.prefix input{border-radius:0 9px 9px 0}
+input[readonly]{color:var(--muted);background:var(--sage-soft)}
+.toggle{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.toggle:last-child{border-bottom:0}
+.toggle b{font-size:.95rem}
+.toggle .small{grid-column:1}
+.switch{position:relative;width:46px;height:26px;grid-row:1 / span 2;grid-column:2}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .15s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:transform .15s}
+.switch input:checked + span{background:var(--forest)}
+.switch input:checked + span::after{transform:translateX(20px)}
+.switch input:focus-visible + span{outline:3px solid var(--lime);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+
+/* MARKETPLACE */
+.mk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.mk-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:24px}
+.mk-tabs a{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:650;font-size:.93rem;border-bottom:3px solid transparent;margin-bottom:-1px}
+.mk-tabs a:hover{color:var(--ink)}
+.mk-tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--lime)}
+.mk-tabs .count{background:var(--danger);color:#fff;border-radius:999px;font-size:.7rem;padding:1px 7px}
+.mk-tools{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,190px));gap:10px;margin:22px 0 12px}
+.mk-search{position:relative;display:block}
+.mk-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.mk-search input{padding-left:38px;width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;padding-block:10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+.mk-tools select{border-radius:999px;background:var(--surface)}
+.cats button svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:16px}
+.lcard{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-width:0;transition:transform .15s, box-shadow .15s}
+.lcard:hover{transform:translateY(-2px);box-shadow:0 14px 28px -18px rgb(0 0 0 / .45)}
+.lcard.dim .lc-media{opacity:.6}
+.lc-media{display:block;aspect-ratio:4/3;background:var(--sage-soft);overflow:hidden}
+.lc-media img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:grid;place-items:center;color:var(--sage)}
+.ph svg{width:38%;height:38%}
+.ktag{position:absolute;top:10px;left:10px;max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0 / .12)}
+.ktag.k-free{background:var(--give-soft);color:var(--give)}
+.ktag.k-parts{background:var(--recycle-soft);color:var(--recycle)}
+.lc-status{position:absolute;top:44px;left:10px;font:600 .68rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--navbg);color:var(--navink)}
+.fav{position:absolute;z-index:2;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:color-mix(in srgb,var(--surface) 92%,transparent);display:grid;place-items:center;cursor:pointer;color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0 / .15)}
+.fav svg{width:20px;height:20px}
+.fav[aria-pressed="true"]{color:var(--danger)}
+.fav[aria-pressed="true"] svg{fill:currentColor}
+.btn[data-act="mk-fav"][aria-pressed="true"] svg{color:var(--danger);fill:var(--danger)}
+.lc-body{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
+.lc-price{font-family:var(--display);font-weight:850;font-size:1.35rem;font-stretch:108%;line-height:1}
+.lc-price.free{color:var(--give)}
+.lc-body h3{font-size:1rem;font-family:var(--body);font-weight:650;line-height:1.3;font-stretch:100%}
+.lc-body h3 a{color:var(--ink);text-decoration:none}
+.lc-body h3 a::after{content:"";position:absolute;inset:0}
+.lc-body .pill{justify-self:start}
+.lc-loc{display:flex;align-items:center;gap:4px}
+.lc-loc svg{width:14px;height:14px;flex:none}
+.lc-own{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 16px;align-items:center}
+.lc-own select{width:auto;font-size:.82rem;padding:6px 8px;border-radius:999px}
+.lc-own .alert{flex-basis:100%}
+.skel{border-radius:var(--r);background:linear-gradient(90deg,var(--sage-soft),var(--surface),var(--sage-soft));background-size:200% 100%;animation:skel 1.2s linear infinite;aspect-ratio:3/4}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+.ldetail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start;margin-top:20px}
+.gallery{display:grid;gap:10px}
+.gallery .main{aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--sage-soft);border:1px solid var(--line)}
+.gallery .main img{width:100%;height:100%;object-fit:contain;display:block;background:var(--sage-soft)}
+.gthumbs{display:flex;gap:8px;flex-wrap:wrap}
+.gthumbs button{width:72px;height:72px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--sage-soft)}
+.gthumbs button[aria-pressed="true"]{border-color:var(--forest)}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.dside{display:grid;gap:16px;position:sticky;top:84px}
+.dprice{font-family:var(--display);font-weight:850;font-size:clamp(2rem,4vw,2.6rem);font-stretch:110%;line-height:1}
+.dprice.free{color:var(--give)}
+.dfacts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:.9rem}
+.dfacts dt{color:var(--muted);font-weight:600}
+.dfacts dd{margin:0}
+.seller{display:flex;gap:12px;align-items:center}
+.seller div{display:grid;min-width:0}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere}
+.tips{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.88rem}
+.mkform{max-width:860px}
+.mkform .cond{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+textarea{font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;min-height:130px;resize:vertical}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.phgrid figure{position:relative;margin:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sage-soft)}
+.phgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.phgrid .x{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:var(--navbg);color:var(--navink);cursor:pointer;font-size:16px;line-height:1}
+.phgrid .cover{position:absolute;left:5px;bottom:5px;font:600 .64rem var(--mono);background:var(--lime);color:var(--lime-ink);padding:2px 6px;border-radius:5px;text-transform:uppercase}
+.phgrid .mkcover{position:absolute;left:5px;bottom:5px;font:600 .68rem var(--body);background:var(--navbg);color:var(--navink);border:0;padding:3px 7px;border-radius:5px;cursor:pointer}
+.phadd{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;align-content:center;gap:4px;color:var(--muted);cursor:pointer;font-size:.82rem;font-weight:600;text-align:center;background:var(--bg)}
+.phadd:hover{border-color:var(--forest);color:var(--forest)}
+.phadd svg{width:26px;height:26px}
+input.vh:focus-visible + .phadd{outline:3px solid var(--lime);outline-offset:2px}
+.convs{display:grid;gap:0;margin-top:16px}
+.conv{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);border-radius:12px}
+.conv:hover{background:var(--sage-soft)}
+.conv .th{width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--sage-soft);display:grid;place-items:center;color:var(--sage)}
+.conv .th img{width:100%;height:100%;object-fit:cover}
+.conv .th svg{width:28px;height:28px}
+.conv .txt{display:grid;gap:2px;min-width:0}
+.conv .txt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv.unread .snip{color:var(--ink);font-weight:650}
+.conv .when{display:grid;justify-items:end;gap:6px;font-size:.78rem;color:var(--muted)}
+.conv .when .count{background:var(--danger);color:#fff;border-radius:999px;font-size:.7rem;padding:1px 7px;font-weight:700}
+.chat{display:grid;grid-template-rows:auto 1fr auto;max-width:760px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;margin-top:20px}
+.chat-hd{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-hd .th{width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--sage-soft);display:grid;place-items:center;color:var(--sage);flex:none}
+.chat-hd .th img{width:100%;height:100%;object-fit:cover}
+.chat-hd .th svg{width:24px;height:24px}
+.chat-log{display:flex;flex-direction:column;gap:8px;padding:18px 16px;max-height:min(58vh,560px);min-height:240px;overflow-y:auto;background:var(--bg)}
+.msg{max-width:78%;padding:9px 13px;border-radius:14px;font-size:.93rem;white-space:pre-wrap;overflow-wrap:anywhere;display:grid;gap:3px}
+.msg time{font-size:.7rem;opacity:.7}
+.msg.me{align-self:flex-end;background:var(--forest);color:var(--forest-ink);border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-in{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:end}
+.chat-in textarea{min-height:44px;max-height:160px;border-radius:12px}
+.mk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:12px;margin-top:20px}
+@media (max-width:960px){
+  .auth{grid-template-columns:1fr}
+  .auth-side{padding:28px}
+  .auth-art{display:none}
+  .settings{grid-template-columns:1fr}
+  .snav{position:static;display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .snav button{white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .ldetail{grid-template-columns:1fr}
+  .dside{position:static}
+  .mk-tools{grid-template-columns:1fr 1fr 1fr}
+  .mk-search{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .acctnav .btn.lime{padding:6px 10px;font-size:.78rem}
+  .nav .wrap{column-gap:10px}
+  .auth-main{padding:26px 20px}
+  .kinds{grid-template-columns:1fr}
+  .mk-tools{grid-template-columns:1fr 1fr}
+  .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .lc-body{padding:10px 12px 12px}
+  .lc-price{font-size:1.1rem}
+  .mk-stats{grid-template-columns:repeat(3,1fr)}
+  .msg{max-width:88%}
+}
+@media (prefers-reduced-motion:reduce){.lcard,.toast,.skel{animation:none;transition:none}}
+
 footer{background:var(--navbg);color:var(--navink);padding-block:36px}
 footer .wrap{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:24px}
 footer a,footer button.linkbtn{color:var(--navink)}
@@ -321,15 +528,19 @@ window.claude = { use: function (name) { return window.__reviveReadyP.then(funct
     <button type="button" id="lang-es" aria-pressed="true">ES</button>
     <button type="button" id="lang-en" aria-pressed="false">EN</button>
   </div>
+  <div class="acctnav" id="acctnav"></div>
 </div></header>
 
 <main>
   <div class="page wrap" id="pg-about"></div>
   <div class="page wrap" id="pg-drawer" hidden></div>
   <div class="page wrap" id="pg-dashboard" hidden></div>
+  <div class="page wrap" id="pg-market" hidden></div>
   <div class="page wrap" id="pg-fixes" hidden></div>
   <div class="page wrap" id="pg-account" hidden></div>
+  <div class="page wrap" id="pg-settings" hidden></div>
 </main>
+<div id="toast"></div>
 <footer id="footer"></footer>
 
 <script>
@@ -461,6 +672,7 @@ function loadMine(data){
 }
 window.__reviveApp = {
   onAuth(user, cloud){
+    authReady = true;
     if (user){
       let local = null; try { local = JSON.parse(localStorage.getItem('revive-mine') || 'null'); } catch(e){}
       if (cloud) loadMine(cloud);
@@ -468,16 +680,43 @@ window.__reviveApp = {
       else loadMine(null);
       try { localStorage.removeItem('revive-mine'); } catch(e){}
       current = 'MINE';
+      // Language saved in Settings wins; a first sign-in keeps the language already on screen.
+      const p = window.__revive.profile;
+      if (p && (p.lang === 'es' || p.lang === 'en') && p.lang !== lang){ lang = p.lang; try { localStorage.setItem('revive-lang', lang); } catch(e){} }
+      else if (p && !p.lang) window.__revive.saveProfile({lang}).catch(() => {});
     } else {
       loadMine(null); // never leave the previous user's drawer on screen
       if (current === 'MINE') current = 'H-03';
     }
-    authBusy = false; rerender();
+    authBusy = false; setDraft = null; setMsg = {}; setDelete = false; menuOpen = false;
+    mkAuthChanged(user);
+    // After signing in (form, Google / Apple, or an email link) go where the person was heading.
+    let next = null;
+    if (user){
+      try { next = sessionStorage.getItem('revive-next'); sessionStorage.removeItem('revive-next'); } catch(e){}
+      const R = window.__revive;
+      if (!next && (R.notice === 'oauth' || R.notice === 'confirmed')) next = '#dashboard';
+      if (next && !/^#[a-z0-9-]*$/i.test(next)) next = '#dashboard';
+      if (user && !R.recovery) checkReminders();
+    }
+    if (next && next !== location.hash){ renderNav(); renderFooter(); location.hash = next; }
+    else rerender();
   },
   onSyncError(){ syncError = true; rerender(); },
-  // An email link (confirm address, reset password) brought the person back: show the account page.
-  onAccountNotice(){ if (curPage() !== 'account') location.hash = '#account'; else rerender(); }
+  onProviders(){ if (curPage() === 'account') renderAccount(); },
+  // An email link or a Google / Apple sign-in brought the person back.
+  onAccountNotice(){
+    const R = window.__revive || {};
+    if (R.user && !R.recovery && (R.notice === 'oauth' || R.notice === 'confirmed')){
+      toast(R.notice === 'confirmed' ? L('Tu correo está confirmado. ¡Te damos la bienvenida a Revive!','Your email is confirmed. Welcome to Revive!') : L('Sesión iniciada. ¡Hola, ' + displayName() + '!','Signed in. Hi, ' + displayName() + '!'), 'ok');
+      R.notice = null; return;
+    }
+    if (curPage() !== 'account') location.hash = '#account'; else rerender();
+  }
 };
+// Accounts are ready once Supabase has reported the first sign-in state (onAuth), or turned out not to be configured.
+let authReady = false;
+window.__reviveReadyP.then(() => { const first = !authReady; authReady = true; if (first) mkAuthChanged(null); rerender(); });
 let authBusy = false, syncError = false;
 
 const hhDevices = () => devices.filter(d => d.household === current);
@@ -528,41 +767,94 @@ function icon(type){
     small_appliance:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V5h6v3"/>',
     cable_charger:'<path d="M8 3v5M16 3v5"/><rect x="6" y="8" width="12" height="6" rx="2"/><path d="M12 14v3a4 4 0 0 1-4 4"/>',
     battery_pack:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M11 9l-2 3h4l-2 3"/>',
-    other:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>'
+    other:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>',
+    gaming:'<path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.2a2.2 2.2 0 0 1-3.8.8L14.4 15H9.6l-2.1 2.8a2.2 2.2 0 0 1-3.8-.8l-1-3.2A4.5 4.5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11h.01M17.5 13h.01"/>'
   }[type] || '';
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 }
 
 // ---------------- routing ----------------
-const PAGES = ['about','drawer','dashboard','fixes','account'];
+const PAGES = ['about','drawer','dashboard','market','fixes','account','settings'];
 let fixCat = 'all';
 function route(){
   let h = (location.hash || '#about').slice(1);
   let anchor = null;
+  menuOpen = false;
   if (h === 'how' || h === 'sources') { anchor = h; h = 'about'; }
   if (h === 'camera') { anchor = 'ai-box'; h = 'drawer'; editId = null; }
   if (h.startsWith('fixes-')) { fixCat = h.slice(6); if (!CATS[fixCat]) fixCat = 'all'; h = 'fixes'; }
   else if (h === 'fixes') fixCat = 'all';
+  if (/^(market|listing-|chat-)/.test(h)) { mkRoute(h); h = 'market'; }
+  // Signed in, the account page is the Settings page (except while choosing a new password).
+  if (h === 'account' && signedIn() && !(window.__revive || {}).recovery) { h = 'settings'; history.replaceState(null, '', '#settings'); }
   if (!PAGES.includes(h)) h = 'about';
   PAGES.forEach(p => $('pg-' + p).hidden = p !== h);
-  document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  renderNav();
   renderPage(h);
   const el = anchor && document.getElementById(anchor);
   if (el) el.scrollIntoView(); else window.scrollTo(0,0);
 }
-function renderPage(h){ ({about:renderAbout, drawer:renderDrawer, dashboard:renderDashboard, fixes:renderFixes, account:renderAccount})[h](); }
+function renderPage(h){ ({about:renderAbout, drawer:renderDrawer, dashboard:renderDashboard, market:renderMarket, fixes:renderFixes, account:renderAccount, settings:renderSettings})[h](); }
 function curPage(){ return PAGES.find(p => !$('pg-' + p).hidden); }
 function rerender(){ renderNav(); renderFooter(); renderPage(curPage()); }
 window.addEventListener('hashchange', route);
 
 function renderNav(){
-  $('mainnav').innerHTML = [['about',L('Acerca de','About')],['drawer',L('Mi cajón','My Drawer')],['dashboard',L('Mi panel','Dashboard')],['fixes',L('Reparaciones comunes','Common Fixes')],['account', signedIn() ? L('Mi cuenta','My account') : L('Iniciar sesión','Sign in')]]
+  $('mainnav').innerHTML = [['about',L('Acerca de','About')],['drawer',L('Mi cajón','My Drawer')],['dashboard',L('Mi panel','Dashboard')],['market',L('Mercado','Marketplace')],['fixes',L('Reparaciones comunes','Common Fixes')]]
     .map(([k,t]) => '<a href="#' + k + '">' + esc(t) + '</a>').join('');
   const h = curPage(); document.querySelectorAll('#mainnav a').forEach(a => a.getAttribute('href') === '#' + h && a.setAttribute('aria-current','page'));
   $('lang-es').setAttribute('aria-pressed', lang === 'es'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
   document.documentElement.lang = lang === 'es' ? 'es-CL' : 'en';
+  renderAcctNav();
 }
-function setLang(l){ lang = l; try { localStorage.setItem('revive-lang', l); } catch(e){} rerender(); }
+// Profile icon + menu (signed in) or a "Sign in" button.
+let menuOpen = false;
+const ICO = {
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',
+  heart:'<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  pin:'<path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'
+};
+const ico = (k, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + ICO[k] + '</svg>';
+function renderAcctNav(){
+  const box = $('acctnav'); if (!box) return;
+  const R = window.__revive || {};
+  if (!R.user){
+    box.innerHTML = '<a class="btn lime sm" href="#account"' + (curPage() === 'account' ? ' aria-current="page"' : '') + '>' + esc(L('Iniciar sesión','Sign in')) + '</a>';
+    return;
+  }
+  const n = displayName(), un = mk.unread;
+  const item = (href, k, t, extra) => '<a role="menuitem" href="' + href + '">' + ico(k) + '<span>' + esc(t) + '</span>' + (extra || '') + '</a>';
+  box.innerHTML = '<button type="button" class="avbtn" id="avbtn" data-act="nav-menu" aria-haspopup="menu" aria-expanded="' + menuOpen + '" aria-label="' + esc(L('Mi perfil y ajustes','My profile and settings') + (un ? ' · ' + L(un + ' mensaje(s) sin leer', un + ' unread message(s)') : '')) + '">' + avatar(myAvatarUrl(), n, 34) + (un ? '<span class="badge" aria-hidden="true">' + (un > 9 ? '9+' : un) + '</span>' : '') + '</button>' +
+    (menuOpen ? '<div class="menu" role="menu" id="navmenu">' +
+      '<div class="menu-hd">' + avatar(myAvatarUrl(), n, 40) + '<div><b>' + esc(n) + '</b><span class="small muted">' + esc(R.user.email || '') + '</span></div></div>' +
+      item('#settings', 'gear', L('Ajustes','Settings')) +
+      item('#dashboard', 'grid', L('Mi panel','Dashboard')) +
+      item('#market-mine', 'tag', L('Mis publicaciones','My listings')) +
+      item('#market-msgs', 'chat', L('Mensajes','Messages'), un ? '<span class="count">' + un + '</span>' : '') +
+      item('#market-favs', 'heart', L('Favoritos','Favourites')) +
+      '<hr><button type="button" role="menuitem" data-act="nav-logout">' + ico('out') + '<span>' + esc(L('Cerrar sesión','Sign out')) + '</span></button></div>' : '');
+}
+function setLang(l){
+  lang = l; try { localStorage.setItem('revive-lang', l); } catch(e){}
+  const R = window.__revive;
+  if (R && R.user && R.profile && R.profile.lang !== l) R.saveProfile({lang:l}).catch(() => {});
+  rerender();
+}
 $('lang-es').onclick = () => setLang('es'); $('lang-en').onclick = () => setLang('en');
 
 // ================= ABOUT =================
@@ -834,6 +1126,8 @@ function deviceCard(d){
     h += '<div class="routepick"><span class="muted">' + esc(L('Tu elección:','Your choice:')) + '</span>' + ['repair','give_away','recycle'].map(k => '<button type="button" class="' + k + '" data-act="route" data-id="' + d.id + '" data-v="' + k + '" aria-pressed="' + (r === k) + '">' + esc(L(ROUTES[k][0], ROUTES[k][1])) + '</button>').join('') + '</div>';
   }
   if (r === 'repair') h += '<p class="small">' + esc(L('¿Podría tener arreglo?','Could it be fixed?')) + ' <a href="#fixes-' + catOf(d.type) + '" data-act="to-fixes" data-id="' + d.id + '">' + esc(L('Ver problemas comunes de ' + name.toLowerCase(), 'See common ' + name.toLowerCase() + ' problems')) + ' →</a></p>';
+  // Hand it on through the Marketplace: free if it works, "for parts or repair" if it doesn't.
+  if ((r === 'give_away' || r === 'repair') && !d.swollen && d.status !== 'delivered') h += '<p class="small">' + esc(r === 'give_away' ? L('¿Conoces a alguien que lo use? También puedes ','Know someone who would use it? You can also ') : L('¿No vas a repararlo? Un técnico podría aprovecharlo: ','Not repairing it yourself? A repairer could use it: ')) + '<button type="button" class="linkbtn" data-act="mk-from-dev" data-id="' + d.id + '">' + esc(r === 'give_away' ? L('regalarlo o venderlo en el Mercado','give it away or sell it on the Marketplace') : L('ofrecerlo para repuestos o reparación','offer it for parts or repair')) + ' →</button></p>';
 
   // destinations
   if (r !== 'needs_info') h += destFinder(d, r);
@@ -1312,8 +1606,14 @@ async function deletePlan(id){
 
 // ---------------- events ----------------
 document.addEventListener('click', e => {
+  if (menuOpen && !e.target.closest('#acctnav')){ menuOpen = false; renderAcctNav(); }
   const t = e.target.closest('[data-act]'); if (!t) return;
-  const a = t.dataset.act, d = t.dataset.id ? devices.find(x => x.id === t.dataset.id) : null;
+  const a = t.dataset.act;
+  if (a.startsWith('mk-')){ mkClick(a, t, e); return; }
+  if (a.startsWith('set-')){ setClick(a, t); return; }
+  if (a === 'nav-menu'){ menuOpen = !menuOpen; renderAcctNav(); if (menuOpen){ const f = document.querySelector('#navmenu [role=menuitem]'); if (f) f.focus(); } return; }
+  if (a === 'nav-logout'){ menuOpen = false; signOutNow(false); return; }
+  const d = t.dataset.id ? devices.find(x => x.id === t.dataset.id) : null;
   const redraw = () => { persistMine(); renderPage(curPage()); };
   if (a === 'edit'){ editId = d.id; if (curPage() !== 'drawer') location.hash = '#drawer'; else renderDrawer(); setTimeout(() => { const f = $('devform'); if (f) f.scrollIntoView({block:'start'}); }, 0); }
   else if (a === 'cancel-edit'){ editId = null; resetAi(); renderDrawer(); }
@@ -1329,7 +1629,7 @@ document.addEventListener('click', e => {
   else if (a === 'load-sample'){ current = 'H-03'; renderDrawer(); }
   else if (a === 'save-plan' || a === 'retry-save'){ if (a === 'retry-save'){ offlineSim = false; const c = $('offline-sim'); if (c) c.checked = false; } savePlan(); }
   else if (a === 'copy-id'){ const v = t.dataset.v; const ok = () => { t.textContent = L('Copiado','Copied'); }; try { navigator.clipboard.writeText(v).then(ok, () => { t.textContent = v; }); } catch(err){ t.textContent = v; } }
-  else if (a === 'to-fixes'){ backTo = d.id; }
+  else if (a === 'to-fixes'){ backTo = d ? d.id : null; }
   else if (a === 'back-device'){ focusId = backTo; backTo = null; location.hash = '#drawer'; }
   else if (a === 'deliver'){
     if (needsWipe(d) && !wipeDone(d)){ d.blockMsg = L('No se puede marcar como entregado: primero completa la lista de borrado de datos de este aparato.','Can\'t mark as delivered: first complete this device\'s data-wipe checklist.'); renderPage(curPage()); return; }
@@ -1344,8 +1644,12 @@ document.addEventListener('click', e => {
   else if (a === 'rvr'){ rvr[t.dataset.k] = t.dataset.v; renderRvr(); }
   else if (a === 'goto-wipe'){ focusId = d.id; location.hash = '#drawer'; }
 });
+document.addEventListener('click', e => { if (menuOpen && e.target.closest('#navmenu a')) setTimeout(() => { menuOpen = false; renderAcctNav(); }, 0); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen){ menuOpen = false; renderAcctNav(); const b = $('avbtn'); if (b) b.focus(); } });
 document.addEventListener('change', e => {
   const t = e.target;
+  if ((t.id && t.id.startsWith('mk-')) || (t.dataset && (t.dataset.mf || (t.dataset.act || '').startsWith('mk-')))){ mkChange(t); return; }
+  if (t.id && t.id.startsWith('set-')){ setChange(t); return; }
   if (t.id === 'hh'){ current = t.value; editId = null; renderPage(curPage()); return; }
   if (t.id === 'offline-sim'){ offlineSim = t.checked; return; }
   if (t.id === 'ai-files'){ addMedia(t.files); t.value = ''; return; }
@@ -1414,9 +1718,10 @@ function renderDashboard(){
         '<td>' + (d.status !== 'delivered' ? '<button class="btn sm" data-act="deliver" data-id="' + d.id + '">' + esc(L('Marcar entregado','Mark delivered')) + '</button>' : '') + (d.blockMsg ? '<div class="err" style="margin-top:6px">' + esc(d.blockMsg) + ' <button class="linkbtn" data-act="goto-wipe" data-id="' + d.id + '">' + esc(L('Ir a la lista','Go to checklist')) + '</button></div>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></section>' +
   '</div><div>' +
+    dashMarketCard() +
     '<section class="card"><h3>' + esc(L('Abrir un plan con su ID','Open a plan by ID')) + '</h3><p class="small muted" style="margin-top:4px">' + esc(L('¿Guardaste un plan en otro dispositivo? Escribe su ID.','Saved a plan on another device? Enter its ID.')) + '</p>' +
       '<div class="openplan" style="margin-top:10px"><label class="f" for="open-id">' + esc(L('ID de plan','Plan ID')) + '<input type="text" id="open-id" placeholder="RV-XXXX-XXXX" autocomplete="off" spellcheck="false"></label><button class="btn" data-act="open-plan">' + esc(L('Abrir','Open')) + '</button></div><div id="open-status" style="margin-top:10px" aria-live="polite"></div></section>' +
-    '<section class="card"><h3>' + esc(L('Recordatorios','Reminders')) + '</h3><div class="rem" style="margin-top:10px">' + reminders(list, myPlans) + '</div><p class="small muted" style="margin-top:10px">' + esc(L('Recordatorios dentro de la app. Las notificaciones push son una función futura.','In-app reminders. Push notifications are a future feature.')) + '</p></section>' +
+    '<section class="card"><h3>' + esc(L('Recordatorios','Reminders')) + '</h3><div class="rem" style="margin-top:10px">' + reminders(list, myPlans) + '</div><p class="small muted" style="margin-top:10px">' + esc(L('Recordatorios dentro de la app. Con tu cuenta, en Ajustes puedes recibir avisos al abrir Revive cuando se acerca una entrega.','In-app reminders. With an account, Settings can alert you when you open Revive and a handover is coming up.')) + '</p></section>' +
     '<section class="card"><h3>' + esc(L('Mi impacto','My impact')) + '</h3><div class="impact" style="margin-top:12px">' +
       '<div class="row"><span></span><span class="hd">' + esc(L('Planificado','Planned')) + '</span><span class="hd">' + esc(L('Confirmado','Confirmed')) + '</span></div>' +
       ['repair','give_away','recycle'].map(r => '<div class="row"><span><span class="pill ' + r + '">' + esc(L(ROUTES[r][0],ROUTES[r][1])) + '</span></span><span class="v">' + planned.filter(d => routeOf(d) === r).length + '</span><span class="v">' + delivered.filter(d => routeOf(d) === r).length + '</span></div>').join('') +
@@ -1502,8 +1807,139 @@ function renderRvr(){
   $('rvr').innerHTML = html;
 }
 
-// ================= ACCOUNT =================
-let acctMode = 'signup', acctMsg = null, acctDelete = false;
+// ================= SHARED: toast, avatars, sign-in gate, photos =================
+function toast(msg, kind, link){
+  const box = $('toast'); if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind && kind !== 'ok' ? ' ' + kind : '');
+  el.setAttribute('role', kind === 'danger' ? 'alert' : 'status');
+  el.innerHTML = '<span>' + esc(msg) + '</span>' + (link ? '<a href="' + esc(link[0]) + '">' + esc(link[1]) + '</a>' : '');
+  el.addEventListener('click', ev => { if (ev.target.closest('a')) el.remove(); });
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => el.remove(), 5500);
+}
+function sysNotify(body){
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Revive', {body, tag:'revive'}); } catch(e){} // some phones only allow service-worker notifications
+}
+const myProfile = () => (window.__revive || {}).profile || null;
+function displayName(){
+  const R = window.__revive || {}, p = R.profile, u = R.user;
+  return (p && p.full_name) || (u && u.name) || (p && p.username ? '@' + p.username : '') || (u && u.email ? u.email.split('@')[0] : '');
+}
+function myAvatarUrl(){ const R = window.__revive || {}; if (R.profile) return R.profile.avatar_url || ''; return (R.user && R.user.picture) || ''; }
+function initials(n){ const s = String(n || '').replace(/^@/, '').trim(); if (!s) return '?'; const w = s.split(/\s+/); return ((w[0][0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
+function avatar(url, name, size){
+  size = size || 36;
+  const st = 'width:' + size + 'px;height:' + size + 'px';
+  return /^https:\/\//.test(url || '')
+    ? '<img class="avatar" src="' + esc(url) + '" alt="" style="' + st + '" referrerpolicy="no-referrer" loading="lazy">'
+    : '<span class="avatar ini" aria-hidden="true" style="' + st + ';font-size:' + Math.round(size * .4) + 'px">' + esc(initials(name)) + '</span>';
+}
+// Signed out: remember where they were heading and open the sign-in page. Returns true when signed in.
+function needAccount(next){
+  const R = window.__revive || {};
+  if (!R.configured){ toast(L('Las cuentas aún no están activadas en este sitio (ver SETUP.md).','Accounts aren\'t set up on this site yet (see SETUP.md).'), 'warn'); return false; }
+  if (R.user) return true;
+  try { sessionStorage.setItem('revive-next', next || location.hash || '#dashboard'); } catch(e){}
+  acctMode = 'login'; acctMsg = null;
+  toast(L('Inicia sesión o crea una cuenta para continuar.','Sign in or create an account to continue.'));
+  location.hash = '#account';
+  return false;
+}
+function signInPrompt(title, text, next){
+  return '<div class="empty" style="margin-top:24px">' + ico('user', ' width="44" height="44" style="color:var(--sage)"') + '<h3 style="color:var(--ink)">' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+    '<div class="aibtns" style="justify-content:center"><button type="button" class="btn" data-act="mk-signin" data-v="' + esc(next) + '">' + esc(L('Iniciar sesión','Sign in')) + '</button><button type="button" class="btn ghost" data-act="mk-signup" data-v="' + esc(next) + '">' + esc(L('Crear cuenta','Create account')) + '</button></div></div>';
+}
+async function signOutNow(everywhere){
+  const R = window.__revive || {};
+  if (!R.logOut) return;
+  await R.logOut(everywhere);
+  toast(everywhere ? L('Cerraste sesión en todos tus dispositivos.','You\'re signed out on all your devices.') : L('Cerraste sesión.','You\'re signed out.'));
+  if (curPage() === 'settings' || (curPage() === 'market' && !['explore','detail'].includes(mk.view))) location.hash = '#about';
+}
+const loadingHtml = () => '<div class="empty" style="margin-top:24px"><span class="thinking">' + esc(L('Cargando','Loading')) + '</span></div>';
+function unavailableHtml(){
+  const R = window.__revive || {};
+  return R.loadFailed
+    ? '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('No pudimos conectar con las cuentas','We couldn\'t reach the account service')) + '</h1>' +
+      '<p class="lead" style="margin-top:12px">' + esc(L('Revisa tu conexión y recarga la página. Mientras tanto puedes usar Revive como invitado.','Check your connection and reload the page. Meanwhile you can use Revive as a guest.')) + '</p>'
+    : '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Cuentas aún no configuradas','Accounts aren\'t set up yet')) + '</h1>' +
+      '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a un proyecto de Supabase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado.','This site isn\'t connected to a Supabase project yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest.')) + '</p>';
+}
+// Errors from the database, Storage or photo handling, in plain words.
+function dataErr(e){
+  const c = (e && e.code) || '', m = (e && e.message) || '';
+  if (c === '23505') return L('Ese nombre de usuario ya está en uso. Prueba otro.','That username is taken. Try another one.');
+  if (['42P01','PGRST205','PGRST202','42883'].includes(c) || /bucket not found|does not exist|schema cache/i.test(m)) return L('Falta preparar la base de datos para esto: ejecuta el supabase/schema.sql actualizado (ver SETUP.md).','The database isn\'t set up for this yet: run the updated supabase/schema.sql (see SETUP.md).');
+  if (c === 'PGRST116') return L('No encontramos ese dato. Recarga la página e intenta de nuevo.','We couldn\'t find that. Reload the page and try again.');
+  if (c === '23514' || c === '22P02' || c === '22001') return L('Revisa los datos: alguno no es válido o es demasiado largo.','Check the details: something isn\'t valid or is too long.');
+  if (c === '42501') return L('No tienes permiso para hacer eso. Vuelve a iniciar sesión.','You don\'t have permission to do that. Try signing in again.');
+  if (c === 'too_big' || m === 'too_big' || /payload too large|exceeded the maximum/i.test(m)) return L('La foto es demasiado grande.','That photo is too large.');
+  if (m === 'decode') return L('No pudimos leer esa imagen. Prueba con una foto JPG o PNG.','We couldn\'t read that image. Try a JPG or PNG photo.');
+  if (/mime type|invalid_mime/i.test(m)) return L('Ese tipo de archivo no se acepta. Usa JPG, PNG o WebP.','That file type isn\'t accepted. Use JPG, PNG or WebP.');
+  if (c === 'network' || /failed to fetch|networkerror|load failed/i.test(m)) return L('Sin conexión. Revisa tu internet y vuelve a intentar.','No connection. Check your internet and try again.');
+  return authErr(e);
+}
+// Resize a photo before upload: longest side ≤ max px, as JPEG. square: centre-crop (profile photos).
+function shrinkPhoto(file, max, square){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+      if (!sw || !sh) return rej(new Error('decode'));
+      if (square){ const s = Math.min(sw, sh); sx = (sw - s) / 2; sy = (sh - s) / 2; sw = sh = s; }
+      const k = Math.min(1, max / Math.max(sw, sh));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      (async () => {
+        for (const q of [0.85, 0.75, 0.6]){ const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); if (b && b.size <= 1.9 * 1024 * 1024){ c.width = c.height = 0; return res(b); } }
+        c.width = c.height = 0; rej(new Error('too_big'));
+      })();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+
+// ---------------- notifications: unread messages, plan reminders ----------------
+const NOTIFY_DEFAULT = {messages:true, browser:false, reminders:true};
+const notifyPrefs = () => Object.assign({}, NOTIFY_DEFAULT, ((myProfile() || {}).notify) || {});
+let pollTimer = null;
+function startPoll(){ stopPoll(); pollUnread(true); pollTimer = setInterval(() => { if (!document.hidden) pollUnread(false); }, 20000); }
+function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pollTimer) pollUnread(false); });
+async function pollUnread(first){
+  const M = mkApi(); if (!M || !signedIn()) return;
+  let n; try { n = await M.unread(); } catch(e){ return; }
+  const prev = mk.unread; mk.unread = n;
+  if (n !== prev){ renderAcctNav(); if (curPage() === 'market') mkTabsCount(); }
+  const p = notifyPrefs();
+  if (first && n > 0 && p.messages) toast(L('Tienes ' + n + ' mensaje(s) sin leer.','You have ' + n + ' unread message(s).'), 'ok', ['#market-msgs', L('Ver','View')]);
+  if (!first && n > prev){
+    if (curPage() === 'market' && mk.view === 'chat') mkLoadThread(true);
+    else if (curPage() === 'market' && mk.view === 'msgs') mkLoadInbox();
+    else if (p.messages) toast(L('Tienes un mensaje nuevo.','You have a new message.'), 'ok', ['#market-msgs', L('Ver','View')]);
+    if (p.browser && document.hidden) sysNotify(L('Tienes un mensaje nuevo en el Mercado.','You have a new Marketplace message.'));
+  }
+}
+function checkReminders(){
+  if (!notifyPrefs().reminders) return;
+  const key = 'revive-rem-' + iso(TODAY);
+  try { if (sessionStorage.getItem(key)) return; } catch(e){}
+  const soon = (plans.MINE || []).filter(p => p.date && (parseISO(p.date) - TODAY) / 86400000 >= 0 && (parseISO(p.date) - TODAY) / 86400000 <= 2);
+  if (!soon.length) return;
+  try { sessionStorage.setItem(key, '1'); } catch(e){}
+  const p = soon[0], msg = L('Recordatorio: tu entrega ' + p.id + ' es el ' + fmtLong(p.date) + '.', 'Reminder: your handover ' + p.id + ' is on ' + fmtLong(p.date) + '.');
+  setTimeout(() => toast(msg, 'warn', ['#dashboard', L('Ver plan','See plan')]), 600);
+  if (notifyPrefs().browser) sysNotify(msg);
+}
+
+// ================= ACCOUNT: sign in / create account / forgot password =================
+let acctMode = 'login', acctMsg = null, acctEmail = '', acctName = '';
 // Codes come from Supabase Auth (see supabase-app.js), plus 'network' and 'invalid_argument'.
 function authErr(e){
   const c = (e && e.code) || '';
@@ -1519,6 +1955,9 @@ function authErr(e){
     invalid_credentials:['Correo o contraseña incorrectos.','Wrong email or password.'],
     email_not_confirmed:['Primero confirma tu correo: abre el enlace que te enviamos.','Confirm your email first: open the link we sent you.'],
     same_password:['La nueva contraseña debe ser distinta de la anterior.','The new password must be different from the old one.'],
+    reauthentication_needed:['Por seguridad, cierra sesión y vuelve a entrar antes de cambiar la contraseña.','For security, sign out and back in before changing your password.'],
+    email_mismatch:['El correo no coincide con el de tu cuenta.','That email doesn\'t match your account.'],
+    provider_disabled:['Ese método de inicio de sesión no está activado (ver SETUP.md).','That sign-in method isn\'t turned on (see SETUP.md).'],
     over_request_rate_limit:tooMany, over_email_send_rate_limit:tooMany,
     session_expired:expired, session_not_found:expired, refresh_token_not_found:expired, invalid_argument:expired,
     email_provider_disabled:disabled, signup_disabled:disabled,
@@ -1526,118 +1965,892 @@ function authErr(e){
   }[c];
   return m ? L(m[0], m[1]) : L('Algo falló. Intenta de nuevo.','Something went wrong. Try again.') + (c ? ' (' + c + ')' : '');
 }
+const GOOGLE_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const APPLE_LOGO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.4-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>';
+function authSide(signup){
+  const perks = [
+    [L('Tu cajón y tus planes, en cualquier teléfono','Your drawer and plans, on any phone'), 'grid'],
+    [L('Vende, regala o encuentra aparatos usados en el Mercado','Sell, give away or find used devices on the Marketplace'), 'tag'],
+    [L('Conversa con vecinos sin compartir tu número','Chat with neighbours without sharing your number'), 'chat'],
+    [L('Tu idioma y tus avisos, a tu manera','Your language and alerts, your way'), 'bell']
+  ];
+  return '<aside class="auth-side"><div style="display:grid;gap:14px">' +
+      '<span class="brand" style="font-size:1.15rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>REVIVE</span>' +
+      '<h2>' + esc(signup ? L('Dale una segunda vida a tus aparatos','Give your devices a second life') : L('Qué bueno verte de nuevo','Good to see you again')) + '</h2>' +
+      '<p>' + esc(L('Una sola cuenta guarda tu cajón y te abre el Mercado de Revive.','One account saves your drawer and opens the Revive Marketplace.')) + '</p></div>' +
+    '<ul class="perks">' + perks.map(([t, k]) => '<li><span style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--lime-ink)">' + ico(k, ' width="16" height="16"') + '</span><span>' + esc(t) + '</span></li>').join('') + '</ul>' +
+    '<svg class="auth-art" viewBox="0 0 280 70" aria-hidden="true"><path d="M20 35 H260" stroke="var(--sage)" stroke-width="2" stroke-dasharray="4 8"/>' +
+      [['var(--repair-soft)','var(--repair)',L('Reparar','Repair'),10],['var(--give-soft)','var(--give)',L('Regalar','Give'),100],['var(--recycle-soft)','var(--recycle)',L('Reciclar','Recycle'),190]].map(([bg, fg, t, x]) => '<rect x="' + x + '" y="17" width="80" height="36" rx="18" fill="' + bg + '" stroke="' + fg + '" stroke-width="1.5"/><text x="' + (x + 40) + '" y="40" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="' + fg + '">' + esc(t) + '</text>').join('') +
+    '</svg></aside>';
+}
 function renderAccount(){
   const R = window.__revive || {}, u = R.user;
-  let h = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>';
-  if (!R.configured){
-    h += R.loadFailed
-      ? '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('No pudimos conectar con las cuentas','We couldn\'t reach the account service')) + '</h1>' +
-        '<p class="lead" style="margin-top:12px">' + esc(L('Revisa tu conexión y recarga la página. Mientras tanto puedes usar Revive como invitado.','Check your connection and reload the page. Meanwhile you can use Revive as a guest.')) + '</p></div>'
-      : '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Cuentas aún no configuradas','Accounts aren\'t set up yet')) + '</h1>' +
-        '<p class="lead" style="margin-top:12px">' + esc(L('Este sitio todavía no está conectado a un proyecto de Supabase. Sigue SETUP.md para activarlo. Mientras tanto puedes usar Revive como invitado.','This site isn\'t connected to a Supabase project yet. Follow SETUP.md to turn it on. Meanwhile you can use Revive as a guest.')) + '</p></div>';
-    $('pg-account').innerHTML = h; return;
-  }
-  // A one-off message from an email link (see supabase-app.js): show it once.
-  if (R.notice === 'confirmed') acctMsg = ['ok', L('Tu correo está confirmado y ya iniciaste sesión.','Your email is confirmed and you\'re signed in.')];
-  else if (R.notice === 'confirmed_signin'){ acctMode = 'login'; acctMsg = ['ok', L('Tu correo está confirmado. Inicia sesión para continuar.','Your email is confirmed. Sign in to continue.')]; }
-  else if (R.notice === 'recovery_other_browser'){ acctMode = 'login'; acctMsg = ['danger', L('Abre el enlace para cambiar la contraseña en el mismo navegador donde lo pediste, o pide uno nuevo aquí.','Open the password link in the same browser where you asked for it, or ask for a new one here.')]; }
+  if (!R.configured){ $('pg-account').innerHTML = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>' + unavailableHtml() + '</div>'; return; }
+  // Signed in, this page is Settings (route() normally catches this; this covers signing in while here).
+  if (u && !R.recovery){ location.replace('#settings'); return; }
+  // A one-off message from an email link or a Google / Apple return (see supabase-app.js): show it once.
+  if (R.notice === 'confirmed_signin'){ acctMode = 'login'; acctMsg = ['ok', L('Tu correo está confirmado. Inicia sesión para continuar.','Your email is confirmed. Sign in to continue.')]; }
+  else if (R.notice === 'recovery_other_browser'){ acctMode = 'reset'; acctMsg = ['danger', L('Abre el enlace para cambiar la contraseña en el mismo navegador donde lo pediste, o pide uno nuevo aquí.','Open the password link in the same browser where you asked for it, or ask for a new one here.')]; }
   else if (R.notice === 'link_error') acctMsg = ['danger', L('Ese enlace expiró o ya se usó. Pide uno nuevo.','That link has expired or was already used. Ask for a new one.')];
-  R.notice = null;
-  const msg = acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert" style="margin-top:14px"><span>' + esc(acctMsg[1]) + '</span></div>' : '';
+  else if (R.notice === 'oauth_error'){ acctMode = 'login'; acctMsg = ['danger', L('No se completó el inicio de sesión con Google o Apple. Intenta de nuevo o usa tu correo.','Signing in with Google or Apple didn\'t finish. Try again or use your email.')]; }
+  if (R.notice !== 'oauth' && R.notice !== 'confirmed') R.notice = null;
+  const msg = acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert"><span>' + esc(acctMsg[1]) + '</span></div>' : '';
+  const dis = authBusy ? ' disabled' : '';
   // Opened a "reset password" email link: Supabase has signed them in; now they choose the new password.
   if (u && R.recovery){
-    h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Elige una nueva contraseña','Choose a new password')) + '</h1>' +
+    $('pg-account').innerHTML = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>' +
+      '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Elige una nueva contraseña','Choose a new password')) + '</h1>' +
       '<p class="lead" style="margin-top:8px">' + esc(L('Para ','For ')) + '<b>' + esc(u.email) + '</b></p>' +
       '<form id="acct-newpw" class="card" novalidate style="margin-top:14px;display:grid;gap:12px">' +
         '<label class="f" for="n-pw">' + esc(L('Nueva contraseña','New password')) + ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span><input type="password" id="n-pw" autocomplete="new-password" required></label>' +
         '<label class="f" for="n-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="n-pw2" autocomplete="new-password" required></label>' +
-        '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Guardar contraseña','Save password')) + '</button>' +
+        '<div class="aibtns"><button class="btn" type="submit"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Guardar contraseña','Save password')) + '</button>' +
         '<button type="button" class="btn ghost" data-act="acct-recovery-skip">' + esc(L('Ahora no','Not now')) + '</button></div>' +
-      '</form>' + msg + '</div>';
-    $('pg-account').innerHTML = h;
+      '</form><div style="margin-top:14px">' + msg + '</div></div>';
     $('acct-newpw').addEventListener('submit', async e => {
       e.preventDefault();
       const pw = $('n-pw').value;
       if (pw.length < 8){ acctMsg = ['danger', L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.')]; renderAccount(); return; }
       if (pw !== $('n-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
       authBusy = true; acctMsg = null; renderAccount();
-      try { await R.updatePassword(pw); acctMsg = ['ok', L('Listo: tu contraseña cambió.','Done: your password has been changed.')]; }
+      try { await R.updatePassword(pw); authBusy = false; toast(L('Listo: tu contraseña cambió.','Done: your password has been changed.'), 'ok'); location.hash = '#dashboard'; return; }
       catch(err){ acctMsg = ['danger', authErr(err)]; }
       authBusy = false; renderAccount();
     });
     return;
   }
-  if (u){
-    h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Hola','Hi')) + '</h1>' +
-      '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>' + esc(u.email) + '</b></p>' + msg +
-      (syncError ? '<div class="alert danger" style="margin-top:14px"><span>' + esc(L('No pudimos guardar tus últimos cambios en tu cuenta. Revisa tu conexión; se reintentará con el próximo cambio.','We couldn\'t save your latest changes to your account. Check your connection; it will retry with your next change.')) + '</span></div>' : '') +
-      '<div class="card" style="margin-top:20px;display:grid;gap:10px"><h3>' + esc(L('Tu cajón está guardado en tu cuenta','Your drawer is saved to your account')) + '</h3>' +
-      '<p class="muted small">' + esc(L('Los aparatos y planes de "Mi hogar" se guardan solos. Inicia sesión en otro teléfono y los verás ahí.','Devices and plans in "My household" save automatically. Sign in on another phone and you\'ll see them there.')) + '</p>' +
-      '<div class="aibtns"><a class="btn sm" href="#drawer">' + esc(L('Ir a mi cajón','Go to my drawer')) + '</a><button type="button" class="btn ghost sm" data-act="acct-logout">' + esc(L('Cerrar sesión','Sign out')) + '</button></div></div>' +
-      '<div class="card" style="margin-top:16px;display:grid;gap:10px"><h3>' + esc(L('Borrar mi cuenta','Delete my account')) + '</h3>' +
-      (acctDelete
-        ? '<p class="small">' + esc(L('Esto borra tu cuenta, tu cajón y todos tus planes guardados. No se puede deshacer. Escribe tu contraseña para confirmar.','This deletes your account, your drawer and all your saved plans. It can\'t be undone. Enter your password to confirm.')) + '</p>' +
-          '<form id="acct-del" novalidate style="display:grid;gap:10px"><label class="f" for="del-pw">' + esc(L('Contraseña','Password')) + '<input type="password" id="del-pw" autocomplete="current-password" required></label>' +
-          '<div class="aibtns"><button class="btn sm" type="submit" style="background:var(--danger);border-color:var(--danger);color:#fff"' + (authBusy ? ' disabled' : '') + '>' + esc(L('Sí, borrar mi cuenta','Yes, delete my account')) + '</button><button type="button" class="btn ghost sm" data-act="acct-del-cancel">' + esc(L('Cancelar','Cancel')) + '</button></div></form>'
-        : '<p class="small muted">' + esc(L('Borra tu cuenta y todos tus datos de Revive.','Delete your account and all your Revive data.')) + '</p><div class="aibtns"><button type="button" class="btn ghost sm" data-act="acct-del">' + esc(L('Borrar mi cuenta…','Delete my account…')) + '</button></div>') +
-      '</div></div>';
-    $('pg-account').innerHTML = h;
-    const df = $('acct-del');
-    if (df) df.addEventListener('submit', async e => {
-      e.preventDefault(); const pw = $('del-pw').value; if (!pw) return;
-      authBusy = true; acctMsg = null; renderAccount();
-      try { await R.deleteAccount(pw); acctDelete = false; acctMsg = ['ok', L('Tu cuenta y tus datos se borraron.','Your account and data were deleted.')]; }
-      catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; }
-      renderAccount();
-    });
-    return;
+  const mode = acctMode, signup = mode === 'signup', reset = mode === 'reset';
+  const P = R.providers || {};
+  const sso = (k, label, logo) => '<button type="button" class="btn sso" data-act="acct-oauth" data-v="' + k + '"' + (P[k] === false || authBusy ? ' disabled' : '') + (P[k] === false ? ' title="' + esc(L('Aún no está activado en este sitio','Not turned on for this site yet')) + '"' : '') + '>' + logo + '<span>' + esc(label) + '</span></button>';
+  const pwField = (id, label, auto, hint) => '<label class="f" for="' + id + '"><span>' + esc(label) + (hint ? ' <span class="opt">(' + esc(hint) + ')</span>' : '') + '</span>' +
+    '<span class="pwf"><input type="password" id="' + id + '" autocomplete="' + auto + '" required minlength="' + (auto === 'new-password' ? 8 : 1) + '"><button type="button" data-act="acct-showpw" data-v="' + id + '" aria-pressed="false" aria-label="' + esc(L('Mostrar contraseña','Show password')) + '">' + esc(L('Ver','Show')) + '</button></span></label>';
+  let main = '<div class="auth-main"><div><p class="eyebrow">' + esc(reset ? L('Recuperar acceso','Account recovery') : L('Mi cuenta','My account')) + '</p>' +
+    '<h1 style="margin-top:8px">' + esc(reset ? L('¿Olvidaste tu contraseña?','Forgot your password?') : signup ? L('Crea tu cuenta','Create your account') : L('Inicia sesión','Sign in')) + '</h1>' +
+    '<p class="muted" style="margin-top:8px">' + esc(reset ? L('Escribe tu correo y te enviaremos un enlace para elegir una nueva.','Enter your email and we\'ll send you a link to choose a new one.') : signup ? L('Gratis. Toma menos de un minuto.','Free. Takes less than a minute.') : L('Entra para ver tu cajón, tus publicaciones y tus mensajes.','Sign in to see your drawer, listings and messages.')) + '</p></div>';
+  if (reset){
+    main += '<form id="acct-reset-form" novalidate style="display:grid;gap:14px">' +
+        '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required value="' + esc(acctEmail) + '"></label>' +
+        '<button class="btn" type="submit" style="width:100%;padding:13px"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Enviar enlace','Send reset link')) + '</button></form>' + msg +
+      '<button type="button" class="linkbtn small" data-act="acct-mode" data-v="login" style="justify-self:start">← ' + esc(L('Volver a iniciar sesión','Back to sign in')) + '</button>';
+  } else {
+    main += '<div class="seg" role="group" aria-label="' + esc(L('Tipo de acceso','Sign-in type')) + '"><button type="button" data-act="acct-mode" data-v="login" aria-pressed="' + !signup + '">' + esc(L('Iniciar sesión','Sign in')) + '</button><button type="button" data-act="acct-mode" data-v="signup" aria-pressed="' + signup + '">' + esc(L('Crear cuenta','Create account')) + '</button></div>' +
+      '<div class="social">' + sso('google', L('Continuar con Google','Continue with Google'), GOOGLE_LOGO) + sso('apple', L('Continuar con Apple','Continue with Apple'), APPLE_LOGO) + '</div>' +
+      (P.google === false || P.apple === false ? '<p class="small muted" style="margin-top:-8px">' + esc(L('Los botones desactivados aún no están configurados en este sitio (ver SETUP.md).','Greyed-out buttons aren\'t set up for this site yet (see SETUP.md).')) + '</p>' : '') +
+      '<div class="or">' + esc(L('o con tu correo','or with email')) + '</div>' +
+      '<form id="acct-form" novalidate style="display:grid;gap:14px">' +
+        (signup ? '<label class="f" for="a-name"><span>' + esc(L('Tu nombre','Your name')) + ' <span class="opt">(' + esc(L('opcional; se muestra en tus publicaciones','optional; shown on your listings')) + ')</span></span><input type="text" id="a-name" autocomplete="name" maxlength="80" value="' + esc(acctName) + '"></label>' : '') +
+        '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required value="' + esc(acctEmail) + '"></label>' +
+        pwField('a-pw', L('Contraseña','Password'), signup ? 'new-password' : 'current-password', signup ? L('mínimo 8 caracteres','at least 8 characters') : '') +
+        (signup ? pwField('a-pw2', L('Repite la contraseña','Repeat the password'), 'new-password', '') +
+          '<p class="privacy">' + esc(L('Guardamos tu correo, tu perfil, tu cajón, tus planes y lo que publiques en Supabase. Nunca pedimos tu dirección ni tu teléfono.','We store your email, profile, drawer, plans and anything you post in Supabase. We never ask for your address or phone number.')) + '</p>'
+          : '<div class="formrow" style="margin-top:-6px"><span></span><button type="button" class="linkbtn small" data-act="acct-mode" data-v="reset">' + esc(L('¿Olvidaste tu contraseña?','Forgot your password?')) + '</button></div>') +
+        '<button class="btn" type="submit" style="width:100%;padding:13px"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button>' +
+      '</form>' + msg +
+      '<p class="small muted" style="text-align:center">' + esc(signup ? L('¿Ya tienes cuenta? ','Already have an account? ') : L('¿Eres nuevo en Revive? ','New to Revive? ')) + '<button type="button" class="linkbtn" data-act="acct-mode" data-v="' + (signup ? 'login' : 'signup') + '">' + esc(signup ? L('Inicia sesión','Sign in') : L('Crea una cuenta','Create an account')) + '</button></p>';
   }
-  const signup = acctMode === 'signup';
-  h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(signup ? L('Crea tu cuenta','Create your account') : L('Inicia sesión','Sign in')) + '</h1>' +
-    '<p class="lead" style="margin-top:8px">' + esc(L('Guarda tu cajón y tus planes, y ábrelos en cualquier teléfono.','Save your drawer and plans, and open them on any phone.')) + '</p>' +
-    '<div class="seg" role="group" style="margin-top:18px"><button type="button" data-act="acct-mode" data-v="signup" aria-pressed="' + signup + '">' + esc(L('Crear cuenta','Create account')) + '</button><button type="button" data-act="acct-mode" data-v="login" aria-pressed="' + !signup + '">' + esc(L('Iniciar sesión','Sign in')) + '</button></div>' +
-    '<form id="acct-form" class="card" novalidate style="margin-top:14px;display:grid;gap:12px">' +
-      '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required></label>' +
-      '<label class="f" for="a-pw">' + esc(L('Contraseña','Password')) + (signup ? ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span>' : '') + '<input type="password" id="a-pw" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required></label>' +
-      (signup ? '<label class="f" for="a-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="a-pw2" autocomplete="new-password" required></label>' +
-        '<p class="privacy">' + esc(L('Guardamos tu correo, tu cajón y tus planes en Supabase. No pedimos tu nombre, dirección ni teléfono.','We store your email, drawer and plans in Supabase. We don\'t ask for your name, address or phone number.')) + '</p>' : '') +
-      '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button>' +
-      (signup ? '' : '<button type="button" class="linkbtn small" data-act="acct-reset">' + esc(L('Olvidé mi contraseña','Forgot my password')) + '</button>') + '</div>' +
-    '</form>' + msg + '</div>';
-  $('pg-account').innerHTML = h;
-  $('acct-form').addEventListener('submit', async e => {
+  $('pg-account').innerHTML = '<div class="auth">' + authSide(signup) + main + '</div></div>';
+  const rf = $('acct-reset-form');
+  if (rf) rf.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = $('a-email').value.trim(), pw = $('a-pw').value;
+    const email = $('a-email').value.trim(); acctEmail = email;
+    if (!email){ acctMsg = ['danger', L('Escribe tu correo.','Enter your email.')]; renderAccount(); return; }
+    authBusy = true; acctMsg = null; renderAccount();
+    try { await R.resetPassword(email); acctMsg = ['ok', L('Si existe una cuenta con ese correo, te enviamos un enlace para cambiar la contraseña. Ábrelo en este mismo navegador.','If an account exists for that email, we sent a link to reset the password. Open it in this same browser.')]; }
+    catch(err){ acctMsg = ['danger', authErr(err)]; }
+    authBusy = false; renderAccount();
+  });
+  const f = $('acct-form');
+  if (f) f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('a-email').value.trim(), pw = $('a-pw').value, name = signup ? $('a-name').value.trim() : '';
+    acctEmail = email; acctName = name;
     if (!email || !pw){ acctMsg = ['danger', L('Escribe tu correo y tu contraseña.','Enter your email and password.')]; renderAccount(); return; }
     if (signup && pw.length < 8){ acctMsg = ['danger', L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.')]; renderAccount(); return; }
     if (signup && pw !== $('a-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
     authBusy = true; acctMsg = null; renderAccount();
+    // Where to go once signed in: wherever the person was heading, else the dashboard.
+    try { if (!sessionStorage.getItem('revive-next')) sessionStorage.setItem('revive-next', '#dashboard'); } catch(err){}
     try {
-      const r = signup ? await R.signUp(email, pw) : await R.logIn(email, pw);
+      const r = signup ? await R.signUp(email, pw, name) : await R.logIn(email, pw);
       if (r && r.needsConfirmation){
         // Supabase sends a confirmation email; the link brings them back here signed in.
         authBusy = false; acctMode = 'login';
-        acctMsg = ['ok', L('Te enviamos un correo a ' + email + '. Abre el enlace para confirmar tu cuenta. (Si ya tenías una cuenta, inicia sesión.)', 'We sent an email to ' + email + '. Open the link in it to confirm your account. (If you already had an account, just sign in.)')];
-        renderAccount(); const f = $('a-email'); if (f) f.value = email; return;
+        acctMsg = ['ok', L('Te enviamos un correo a ' + email + '. Abre el enlace en este navegador para confirmar tu cuenta. (Si ya tenías una cuenta, inicia sesión.)', 'We sent an email to ' + email + '. Open the link in this browser to confirm your account. (If you already had an account, just sign in.)')];
+        renderAccount(); return;
       }
-      acctMsg = null; // onAuth re-renders the page as signed in
-    } catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); const f = $('a-email'); if (f) f.value = email; }
+      acctMsg = null; // onAuth takes the person to where they were heading
+    } catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); }
   });
 }
+document.addEventListener('input', e => { if (e.target.id === 'a-email') acctEmail = e.target.value; else if (e.target.id === 'a-name') acctName = e.target.value; });
 async function acctClick(a, t){
   const R = window.__revive || {};
-  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderAccount(); }
-  else if (a === 'acct-logout'){ await R.logOut(); acctMsg = null; }
-  else if (a === 'acct-del'){ acctDelete = true; acctMsg = null; renderAccount(); }
-  else if (a === 'acct-del-cancel'){ acctDelete = false; renderAccount(); }
-  else if (a === 'acct-recovery-skip'){ R.recovery = false; acctMsg = null; renderAccount(); }
-  else if (a === 'acct-reset'){
-    const email = ($('a-email') || {}).value || '';
-    if (!email.trim()){ acctMsg = ['danger', L('Escribe tu correo arriba y vuelve a tocar "Olvidé mi contraseña".','Enter your email above, then tap "Forgot my password" again.')]; renderAccount(); return; }
-    try { await R.resetPassword(email.trim()); acctMsg = ['ok', L('Si existe una cuenta con ese correo, te enviamos un enlace para cambiar la contraseña.','If an account exists for that email, we sent a link to reset the password.')]; }
-    catch(err){ acctMsg = ['danger', authErr(err)]; }
-    renderAccount(); const f = $('a-email'); if (f) f.value = email;
+  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderAccount(); const f = $(acctMode === 'signup' ? 'a-name' : 'a-email'); if (f) f.focus(); }
+  else if (a === 'acct-showpw'){
+    const i = $(t.dataset.v); if (!i) return;
+    const show = i.type === 'password'; i.type = show ? 'text' : 'password';
+    t.textContent = show ? L('Ocultar','Hide') : L('Ver','Show'); t.setAttribute('aria-pressed', show);
+    t.setAttribute('aria-label', show ? L('Ocultar contraseña','Hide password') : L('Mostrar contraseña','Show password'));
   }
+  else if (a === 'acct-oauth'){
+    const p = t.dataset.v;
+    if ((R.providers || {})[p] === false){ acctMsg = ['danger', authErr({code:'provider_disabled'})]; renderAccount(); return; }
+    try { if (!sessionStorage.getItem('revive-next')) sessionStorage.setItem('revive-next', '#dashboard'); } catch(e){}
+    authBusy = true; acctMsg = null; renderAccount();
+    try { await R.signInWith(p); } // the browser now leaves for Google / Apple
+    catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); }
+  }
+  else if (a === 'acct-logout'){ await signOutNow(false); acctMsg = null; }
+  else if (a === 'acct-recovery-skip'){ R.recovery = false; acctMsg = null; location.hash = '#settings'; }
+}
+window.addEventListener('pageshow', e => { if (e.persisted && authBusy){ authBusy = false; if (curPage() === 'account') renderAccount(); } }); // back from Google / Apple
+
+// ================= SETTINGS =================
+let setDraft = null, setMsg = {}, setBusy = '', setDelete = false;
+function setNote(k){ const m = setMsg[k]; return m ? '<div class="alert ' + m[0] + '" role="' + (m[0] === 'danger' ? 'alert' : 'status') + '"><span>' + esc(m[1]) + '</span></div>' : ''; }
+function renderSettings(){
+  const R = window.__revive || {}, el = $('pg-settings');
+  if (!authReady){ el.innerHTML = loadingHtml(); return; }
+  if (!R.configured){ el.innerHTML = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Ajustes','Settings')) + '</p>' + unavailableHtml() + '</div>'; return; }
+  if (!R.user){ el.innerHTML = '<p class="eyebrow">' + esc(L('Ajustes','Settings')) + '</p>' + signInPrompt(L('Inicia sesión para ver tus ajustes','Sign in to see your settings'), L('Tu perfil, idioma, avisos y seguridad se guardan en tu cuenta.','Your profile, language, notifications and security live in your account.'), '#settings'); return; }
+  const u = R.user, p = R.profile, n = notifyPrefs(), dis = setBusy ? ' disabled' : '';
+  if (!setDraft) setDraft = {full_name:(p ? p.full_name : u.name) || '', username:(p && p.username) || '', comuna:(p && p.comuna) || ''};
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const sec = (id, k, title, sub, body, extra) => '<section class="card scard" id="set-' + id + '"' + (extra || '') + '><header><h2>' + esc(title) + '</h2>' + (sub ? '<p class="small muted">' + esc(sub) + '</p>' : '') + '</header>' + body + '</section>';
+  const tog = (k, title, sub) => '<div class="toggle"><label for="set-n-' + k + '"><b>' + esc(title) + '</b></label><span class="switch"><input type="checkbox" role="switch" id="set-n-' + k + '"' + (n[k] ? ' checked' : '') + dis + '><span></span></span><p class="small muted">' + esc(sub) + '</p></div>';
+  const provName = {email:L('Correo y contraseña','Email and password'), google:'Google', apple:'Apple'};
+  const nav = [['profile','user',L('Perfil','Profile')],['prefs','globe',L('Idioma','Language')],['notify','bell',L('Notificaciones','Notifications')],['security','lock',L('Contraseña y acceso','Password & sign-in')],['account','trash',L('Cuenta','Account')]];
+  let h = '<div class="drawer-head"><div><p class="eyebrow">' + esc(L('Ajustes','Settings')) + '</p><h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Tu cuenta Revive','Your Revive account')) + '</h1>' +
+      '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>' + esc(u.email || '') + '</b></p></div></div>' +
+    (!p ? '<div class="alert warn" style="margin-top:8px"><span>' + esc(L('No pudimos cargar tu perfil. Si administras este sitio, ejecuta el supabase/schema.sql actualizado (ver SETUP.md).','We couldn\'t load your profile. If you run this site, run the updated supabase/schema.sql (see SETUP.md).')) + '</span></div>' : '') +
+    (syncError ? '<div class="alert danger" style="margin-top:8px"><span>' + esc(L('No pudimos guardar tus últimos cambios del cajón. Revisa tu conexión; se reintentará con el próximo cambio.','We couldn\'t save your latest drawer changes. Check your connection; it will retry with your next change.')) + '</span></div>' : '') +
+    '<div class="settings"><nav class="snav" aria-label="' + esc(L('Secciones de ajustes','Settings sections')) + '">' + nav.map(([k, i, t]) => '<button type="button" data-act="set-jump" data-v="' + k + '">' + ico(i) + esc(t) + '</button>').join('') + '</nav><div class="sbody">';
+
+  h += sec('profile', 'user', L('Perfil','Profile'), L('Tu nombre, @usuario, foto y comuna se muestran a quienes ven tus publicaciones o te escriben. Tu correo nunca.','Your name, @username, photo and comuna are shown to people who see your listings or message you. Never your email.'),
+    '<div class="avrow">' + avatar(myAvatarUrl(), displayName(), 88) + '<div style="display:grid;gap:8px"><div class="aibtns">' +
+      '<input type="file" id="set-avatar" class="vh" accept="image/jpeg,image/png,image/webp,image/*"' + (p ? dis : ' disabled') + '><label for="set-avatar" class="btn ghost sm">' + ico('camera') + esc(myAvatarUrl() ? L('Cambiar foto','Change photo') : L('Subir foto','Upload photo')) + '</label>' +
+      (p && p.avatar_url ? '<button type="button" class="btn ghost sm" data-act="set-avatar-remove"' + dis + '>' + esc(L('Quitar','Remove')) + '</button>' : '') + '</div>' +
+      '<p class="small muted">' + esc(setBusy === 'avatar' ? L('Subiendo…','Uploading…') : L('JPG, PNG o WebP. La recortamos en un cuadrado.','JPG, PNG or WebP. We crop it to a square.')) + '</p></div></div>' +
+    '<form id="set-profile-form" novalidate style="display:grid;gap:14px">' +
+      '<div class="row2"><label class="f" for="set-name">' + esc(L('Nombre','Name')) + '<input type="text" id="set-name" maxlength="80" autocomplete="name" value="' + esc(setDraft.full_name) + '"></label>' +
+      '<label class="f" for="set-username">' + esc(L('Nombre de usuario','Username')) + '<span class="prefix"><span>@</span><input type="text" id="set-username" maxlength="20" autocomplete="username" spellcheck="false" autocapitalize="off" value="' + esc(setDraft.username) + '"></span></label></div>' +
+      '<p class="small muted" style="margin-top:-6px">' + esc(L('Usuario: de 3 a 20 letras minúsculas, números o _ (sin espacios).','Username: 3–20 lowercase letters, numbers or _ (no spaces).')) + '</p>' +
+      '<div class="row2"><label class="f" for="set-comuna">' + esc(L('Ubicación (comuna)','Location (comuna)')) + '<input type="text" id="set-comuna" list="set-comunas" maxlength="60" autocomplete="address-level2" value="' + esc(setDraft.comuna) + '"><datalist id="set-comunas">' + COMUNAS.map(c => '<option value="' + c + '">').join('') + '</datalist></label>' +
+      '<label class="f" for="set-email">' + esc(L('Correo','Email')) + '<input type="email" id="set-email" value="' + esc(u.email || '') + '" readonly></label></div>' +
+      '<div class="aibtns"><button class="btn" type="submit"' + (p ? dis : ' disabled') + '>' + esc(setBusy === 'profile' ? L('Guardando…','Saving…') : L('Guardar perfil','Save profile')) + '</button></div></form>' + setNote('profile'));
+
+  h += sec('prefs', 'globe', L('Idioma','Language'), L('Se aplica en este dispositivo y en cualquier otro donde inicies sesión.','Applies on this device and on any other where you sign in.'),
+    '<div class="toggle" style="border:0;padding:0"><b>' + esc(L('Idioma de Revive','Revive language')) + '</b><div class="seg" role="group" aria-label="' + esc(L('Idioma','Language')) + '" style="grid-row:1 / span 2;grid-column:2"><button type="button" data-act="set-lang" data-v="es" aria-pressed="' + (lang === 'es') + '">Español</button><button type="button" data-act="set-lang" data-v="en" aria-pressed="' + (lang === 'en') + '">English</button></div><p class="small muted">' + esc(L('Los textos de las publicaciones quedan en el idioma en que se escribieron.','Listing texts stay in the language they were written in.')) + '</p></div>' + setNote('prefs'));
+
+  h += sec('notify', 'bell', L('Notificaciones','Notifications'), L('Revive no envía publicidad. Estos avisos aparecen mientras usas el sitio.','Revive never sends marketing. These alerts appear while you use the site.'),
+    '<div>' + tog('messages', L('Mensajes nuevos','New messages'), L('Un aviso en Revive cuando alguien te escribe por una publicación.','An alert in Revive when someone messages you about a listing.')) +
+      tog('reminders', L('Recordatorios de entrega','Handover reminders'), L('Un aviso al abrir Revive si tu plan de entrega es en los próximos 2 días.','An alert when you open Revive if a handover plan is in the next 2 days.')) +
+      tog('browser', L('Notificaciones del navegador','Browser notifications'), L('Avisos del sistema en este dispositivo mientras Revive está abierto, aunque estés en otra pestaña.','System alerts on this device while Revive is open, even in another tab.') +
+        (perm === 'denied' ? ' ' + L('Ahora están bloqueadas en la configuración de tu navegador.','They are currently blocked in your browser settings.') : perm === 'unsupported' ? ' ' + L('Este navegador no las permite.','This browser doesn\'t support them.') : '')) + '</div>' + setNote('notify'));
+
+  h += sec('security', 'lock', L('Contraseña y acceso','Password & sign-in'), '',
+    '<div style="display:grid;gap:8px"><b class="small">' + esc(L('Formas de iniciar sesión','Ways you sign in')) + '</b><div class="chips">' + (u.providers || []).filter(k => provName[k]).map(k => '<span class="pill give_away">' + ico('check', ' width="14" height="14"') + esc(provName[k]) + '</span>').join('') + '</div></div>' +
+    '<form id="set-pw-form" novalidate style="display:grid;gap:14px;border-top:1px solid var(--line);padding-top:16px"><input type="email" class="vh" autocomplete="username" value="' + esc(u.email || '') + '" readonly tabindex="-1" aria-hidden="true"><h3>' + esc(u.hasPassword ? L('Cambiar contraseña','Change password') : L('Crear una contraseña','Create a password')) + '</h3>' +
+      (u.hasPassword ? '<label class="f" for="set-pw-cur">' + esc(L('Contraseña actual','Current password')) + '<input type="password" id="set-pw-cur" autocomplete="current-password" required></label>'
+        : '<p class="small muted">' + esc(L('Entraste con Google o Apple. Crea una contraseña si también quieres entrar con tu correo.','You signed in with Google or Apple. Create a password if you also want to sign in with your email.')) + '</p>') +
+      '<div class="row2"><label class="f" for="set-pw-new"><span>' + esc(L('Nueva contraseña','New password')) + ' <span class="opt">(' + esc(L('mín. 8','min. 8')) + ')</span></span><input type="password" id="set-pw-new" autocomplete="new-password" required></label>' +
+      '<label class="f" for="set-pw-new2">' + esc(L('Repite la nueva','Repeat new password')) + '<input type="password" id="set-pw-new2" autocomplete="new-password" required></label></div>' +
+      '<div class="aibtns"><button class="btn" type="submit"' + dis + '>' + esc(setBusy === 'password' ? L('Guardando…','Saving…') : L('Guardar contraseña','Save password')) + '</button></div></form>' + setNote('password'));
+
+  h += sec('account', 'trash', L('Cuenta','Account'), '',
+    '<div class="formrow"><div><b>' + esc(L('Cerrar sesión','Sign out')) + '</b><p class="small muted">' + esc(L('Tu cajón, publicaciones y mensajes quedan guardados en tu cuenta.','Your drawer, listings and messages stay saved in your account.')) + '</p></div><div class="aibtns"><button type="button" class="btn ghost sm" data-act="set-logout">' + ico('out') + esc(L('Cerrar sesión','Sign out')) + '</button><button type="button" class="btn ghost sm" data-act="set-logout-all">' + esc(L('En todos mis dispositivos','On all my devices')) + '</button></div></div>' +
+    '<div style="border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px"><b style="color:var(--danger)">' + esc(L('Borrar mi cuenta','Delete my account')) + '</b>' +
+      (setDelete
+        ? '<p class="small">' + esc(L('Esto borra tu cuenta, perfil, cajón, planes, publicaciones con sus fotos, favoritos y mensajes. No se puede deshacer.','This deletes your account, profile, drawer, plans, listings and their photos, favourites and messages. It can\'t be undone.')) + ' ' + esc(u.hasPassword ? L('Escribe tu contraseña para confirmar.','Enter your password to confirm.') : L('Escribe tu correo para confirmar.','Type your email address to confirm.')) + '</p>' +
+          '<form id="set-del-form" novalidate style="display:grid;gap:10px;max-width:380px"><input type="email" class="vh" autocomplete="username" value="' + esc(u.email || '') + '" readonly tabindex="-1" aria-hidden="true">' + (u.hasPassword
+            ? '<label class="f" for="set-del-pw">' + esc(L('Contraseña','Password')) + '<input type="password" id="set-del-pw" autocomplete="current-password" required></label>'
+            : '<label class="f" for="set-del-email">' + esc(L('Tu correo','Your email')) + '<input type="email" id="set-del-email" autocomplete="off" placeholder="' + esc(u.email || '') + '" required></label>') +
+          '<div class="aibtns"><button class="btn sm danger" type="submit"' + dis + '>' + esc(setBusy === 'delete' ? L('Borrando…','Deleting…') : L('Sí, borrar mi cuenta','Yes, delete my account')) + '</button><button type="button" class="btn ghost sm" data-act="set-del-cancel">' + esc(L('Cancelar','Cancel')) + '</button></div></form>'
+        : '<p class="small muted">' + esc(L('Borra tu cuenta y todos tus datos de Revive.','Delete your account and all your Revive data.')) + '</p><div class="aibtns"><button type="button" class="btn ghost sm danger" data-act="set-del">' + esc(L('Borrar mi cuenta…','Delete my account…')) + '</button></div>') +
+      setNote('delete') + '</div>');
+
+  h += '</div></div>';
+  el.innerHTML = h;
+  const R2 = R;
+  const pf = $('set-profile-form');
+  if (pf) pf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('set-name').value.trim(), un = $('set-username').value.trim().replace(/^@/, '').toLowerCase(), com = $('set-comuna').value.trim();
+    setDraft = {full_name:name, username:un, comuna:com};
+    if (un && !/^[a-z0-9_]{3,20}$/.test(un)){ setMsg.profile = ['danger', L('El nombre de usuario debe tener de 3 a 20 letras minúsculas, números o _.','Usernames need 3–20 lowercase letters, numbers or _.')]; renderSettings(); return; }
+    setBusy = 'profile'; setMsg.profile = null; renderSettings();
+    try { await R2.saveProfile({full_name:name || null, username:un || null, comuna:com || null}); setMsg.profile = ['ok', L('Perfil guardado.','Profile saved.')]; setDraft = null; }
+    catch(err){ setMsg.profile = ['danger', dataErr(err)]; }
+    setBusy = ''; renderSettings(); renderAcctNav();
+  });
+  const pw = $('set-pw-form');
+  if (pw) pw.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cur = $('set-pw-cur') ? $('set-pw-cur').value : '', n1 = $('set-pw-new').value, n2 = $('set-pw-new2').value;
+    if (u.hasPassword && !cur){ setMsg.password = ['danger', L('Escribe tu contraseña actual.','Enter your current password.')]; renderSettings(); return; }
+    if (n1.length < 8){ setMsg.password = ['danger', L('La nueva contraseña debe tener al menos 8 caracteres.','The new password must be at least 8 characters.')]; renderSettings(); return; }
+    if (n1 !== n2){ setMsg.password = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderSettings(); return; }
+    setBusy = 'password'; setMsg.password = null; renderSettings();
+    try { await R2.changePassword(cur, n1); setMsg.password = ['ok', L('Contraseña actualizada.','Password updated.')]; if (R2.user) R2.user.hasPassword = true; }
+    catch(err){ setMsg.password = ['danger', err.code === 'invalid_credentials' ? L('La contraseña actual no es correcta.','Your current password is wrong.') : authErr(err)]; }
+    setBusy = ''; renderSettings();
+  });
+  const df = $('set-del-form');
+  if (df) df.addEventListener('submit', async e => {
+    e.preventDefault();
+    const conf = $('set-del-pw') ? {password:$('set-del-pw').value} : {email:$('set-del-email').value};
+    if (!(conf.password || conf.email)) return;
+    setBusy = 'delete'; setMsg.delete = null; renderSettings();
+    try { await R2.deleteAccount(conf); setBusy = ''; setDelete = false; toast(L('Tu cuenta y tus datos se borraron.','Your account and data were deleted.'), 'ok'); location.hash = '#about'; }
+    catch(err){ setBusy = ''; setMsg.delete = ['danger', authErr(err)]; renderSettings(); }
+  });
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!setDraft) return;
+  if (t.id === 'set-name') setDraft.full_name = t.value; else if (t.id === 'set-username') setDraft.username = t.value; else if (t.id === 'set-comuna') setDraft.comuna = t.value;
+});
+async function setClick(a, t){
+  const R = window.__revive || {};
+  if (a === 'set-jump'){ const el = $('set-' + t.dataset.v); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  else if (a === 'set-lang'){ setMsg.prefs = ['ok', t.dataset.v === 'es' ? 'Idioma guardado: español.' : 'Language saved: English.']; setLang(t.dataset.v); }
+  else if (a === 'set-avatar-remove'){
+    setBusy = 'avatar'; renderSettings();
+    try { await R.removeAvatar(); setMsg.profile = ['ok', L('Foto quitada.','Photo removed.')]; } catch(e){ setMsg.profile = ['danger', dataErr(e)]; }
+    setBusy = ''; renderSettings(); renderAcctNav();
+  }
+  else if (a === 'set-logout') signOutNow(false);
+  else if (a === 'set-logout-all') signOutNow(true);
+  else if (a === 'set-del'){ setDelete = true; setMsg.delete = null; renderSettings(); const f = $('set-del-pw') || $('set-del-email'); if (f) f.focus(); }
+  else if (a === 'set-del-cancel'){ setDelete = false; setMsg.delete = null; renderSettings(); }
+}
+async function setChange(t){
+  const R = window.__revive || {};
+  if (t.id === 'set-avatar'){
+    const f = t.files && t.files[0]; t.value = ''; if (!f) return;
+    if (!/^image\//.test(f.type)){ setMsg.profile = ['danger', dataErr({message:'mime type'})]; renderSettings(); return; }
+    setBusy = 'avatar'; setMsg.profile = null; renderSettings();
+    try { const blob = await shrinkPhoto(f, 512, true); await R.uploadAvatar(blob); setMsg.profile = ['ok', L('Foto actualizada.','Photo updated.')]; }
+    catch(e){ setMsg.profile = ['danger', dataErr(e)]; }
+    setBusy = ''; renderSettings(); renderAcctNav(); return;
+  }
+  const m = /^set-n-(messages|reminders|browser)$/.exec(t.id);
+  if (!m) return;
+  const k = m[1]; let on = t.checked; setMsg.notify = null;
+  if (k === 'browser' && on){
+    if (!('Notification' in window)){ on = false; setMsg.notify = ['danger', L('Este navegador no permite notificaciones.','This browser doesn\'t support notifications.')]; }
+    else {
+      let perm = Notification.permission;
+      if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch(e){ perm = 'denied'; } }
+      if (perm !== 'granted'){ on = false; setMsg.notify = ['danger', L('El navegador bloqueó las notificaciones. Permítelas en la configuración del sitio y vuelve a intentar.','Your browser blocked notifications. Allow them in the site settings and try again.')]; }
+    }
+  }
+  const notify = Object.assign(notifyPrefs(), {[k]: on});
+  setBusy = 'notify'; renderSettings();
+  try {
+    await R.saveProfile({notify});
+    if (!setMsg.notify) setMsg.notify = ['ok', L('Preferencias guardadas.','Preferences saved.')];
+    if (k === 'browser' && on) sysNotify(L('Listo: así se verán tus avisos.','All set: this is how your alerts will look.'));
+  } catch(e){ setMsg.notify = ['danger', dataErr(e)]; }
+  setBusy = ''; renderSettings();
+}
+
+// ================= MARKETPLACE =================
+const MK_CATS = {all:['Todo','All'], phones:['Celulares','Phones'], laptops:['Notebooks','Laptops'], computers:['Computadores','Computers'], tablets:['Tablets','Tablets'], accessories:['Accesorios','Accessories'], gaming:['Videojuegos','Gaming'], other:['Otros','Other']};
+const MK_CAT_ICON = {phones:'phone', laptops:'laptop', computers:'desktop', tablets:'tablet', accessories:'cable_charger', gaming:'gaming', other:'other'};
+const MK_KINDS = {
+  sale:['En venta','For sale','Pon un precio justo en pesos.','Set a fair price in pesos.'],
+  free:['Regalar','Give away free','Gratis para quien lo necesite.','Free for whoever needs it.'],
+  parts:['Para repuestos o reparar','For parts or repair','Dañado: sirve a técnicos y aficionados.','Damaged: useful to repairers and tinkerers.']
+};
+const MK_COND = {
+  like_new:['Como nuevo','Like new','Casi sin uso, sin detalles.','Barely used, no marks.'],
+  good:['Buen estado','Good','Funciona bien, con uso normal.','Works well, normal wear.'],
+  fair:['Con detalles','Fair','Funciona, con marcas o fallas menores.','Works, with marks or minor faults.'],
+  damaged:['Dañado','Damaged','No funciona o falla.','Broken or faulty.']
+};
+const MK_STATUS = {active:['Disponible','Available'], reserved:['Reservado','Reserved'], sold:['Vendido / entregado','Sold / handed over']};
+const MK_SORT = {new:['Más recientes','Newest'], price_asc:['Precio: menor a mayor','Price: low to high'], price_desc:['Precio: mayor a menor','Price: high to low']};
+const MK_DATA_CATS = ['phones','laptops','computers','tablets'];
+const MK_MAX_PHOTOS = 6;
+const mk = {view:'explore', id:null, other:null, q:'', cat:'all', kind:'all', comuna:'all', sort:'new', rows:[], count:0, loading:false, loaded:false, err:null, seq:0,
+  favs:new Set(), favRows:null, favErr:null, sellers:{}, detail:null, detailErr:null, photoIdx:0, mine:null, mineErr:null, inbox:null, inboxErr:null,
+  thread:null, threadErr:null, threadListing:null, draft:'', sending:false, form:null, formErr:null, prefill:null, busy:false, status:'', photoBusy:false, confirmDel:null, unread:0};
+const mkApi = () => { const r = window.__revive; return r && r.configured && r.market ? r.market : null; };
+const myUid = () => signedIn() ? window.__revive.user.uid : null;
+function mkMode(){ if (!authReady) return 'loading'; return mkApi() ? 'live' : 'sample'; }
+const mkT = v => Array.isArray(v) ? L(v[0], v[1]) : (v || '');
+const mkImg = p => /^(https:|blob:)/.test(p) ? p : (mkApi() ? mkApi().imageUrl(p) : '');
+const clp = n => '$' + Number(n || 0).toLocaleString('es-CL', {maximumFractionDigits:0});
+function priceText(x){ return x.kind === 'free' || !x.price ? (x.kind === 'parts' ? L('Gratis · para repuestos','Free · for parts') : L('Gratis','Free')) : clp(x.price); }
+const isFree = x => x.kind === 'free' || !x.price;
+function timeAgo(ts){
+  const s = Math.max(0, (Date.now() - new Date(ts).getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(lang === 'es' ? 'es-CL' : 'en-GB', {numeric:'auto'});
+  if (s < 60) return rtf.format(0, 'second');
+  let u = ['minute', 60];
+  for (const x of [['minute',60],['hour',3600],['day',86400],['week',604800],['month',2629800],['year',31557600]]) if (s >= x[1]) u = x;
+  return rtf.format(-Math.floor(s / u[1]), u[0]);
+}
+const fmtTime = ts => new Date(ts).toLocaleString(lang === 'es' ? 'es-CL' : 'en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+function sellerName(id){ const s = mk.sellers[id] || {}; return mkT(s.full_name) ||(s.username ? '@' + s.username : L('Vecino/a de Revive','Revive neighbour')); }
+function renderIfMarket(v){ if (curPage() === 'market' && mk.view === v) mkRerenderKeep(); }
+function mkRerenderKeep(){ const y = window.scrollY; renderMarket(); window.scrollTo(0, y); }
+
+// Fictional listings shown while the site has no Supabase project (guest mode), like the sample households.
+const mkAgo = d => new Date(Date.now() - d * 3600000).toISOString();
+const MK_SAMPLE_SELLERS = {
+  'sample-a':{id:'sample-a', full_name:['Vecina de ejemplo A','Sample neighbour A'], comuna:'Santiago'},
+  'sample-b':{id:'sample-b', full_name:['Vecino de ejemplo B','Sample neighbour B'], comuna:'La Florida'},
+  'sample-c':{id:'sample-c', full_name:['Taller de ejemplo','Sample repair shop'], comuna:'San Bernardo'}
+};
+const MK_SAMPLE = [
+  {id:'sample-1', owner_id:'sample-a', category:'laptops', kind:'sale', condition:'good', price:120000, comuna:'Santiago', created_at:mkAgo(5), title:['Notebook Marca C 14" (2019)','Brand C 14" laptop (2019)'], description:['8 GB de RAM y SSD de 256 GB. La batería dura unas 3 horas. Incluye cargador. Ya lo restablecí de fábrica.','8 GB RAM and a 256 GB SSD. Battery lasts about 3 hours. Charger included. Already factory-reset.']},
+  {id:'sample-2', owner_id:'sample-b', category:'phones', kind:'parts', condition:'damaged', price:0, comuna:'La Florida', created_at:mkAgo(20), title:['Celular Marca B con pantalla rota','Brand B phone with a cracked screen'], description:['Enciende, pero la pantalla está trizada y el táctil falla abajo. Ideal para un técnico o para sacar piezas.','Turns on, but the screen is cracked and touch fails at the bottom. Ideal for a repairer or for parts.']},
+  {id:'sample-3', owner_id:'sample-c', category:'computers', kind:'free', condition:'good', price:0, comuna:'San Bernardo', created_at:mkAgo(30), title:['Monitor 22" Marca D','Brand D 22" monitor'], description:['Funciona perfecto, con cable HDMI. Lo regalo a quien lo retire.','Works perfectly, with an HDMI cable. Free to whoever picks it up.']},
+  {id:'sample-4', owner_id:'sample-a', category:'gaming', kind:'sale', condition:'fair', price:85000, comuna:'Santiago', created_at:mkAgo(52), title:['Consola Marca G + 2 controles','Brand G console + 2 controllers'], description:['Funciona bien. Un control tiene el botón L un poco duro. Sin juegos.','Works well. One controller has a slightly stiff L button. No games.']},
+  {id:'sample-5', owner_id:'sample-b', category:'tablets', kind:'sale', condition:'fair', price:45000, comuna:'La Florida', created_at:mkAgo(75), title:['Tablet Marca A 10"','Brand A 10" tablet'], description:['Rayas en la parte de atrás, pantalla sin daños. La batería ya no dura mucho.','Scratches on the back, screen undamaged. Battery doesn\'t last long anymore.']},
+  {id:'sample-6', owner_id:'sample-a', category:'accessories', kind:'free', condition:'good', price:0, comuna:'Santiago', created_at:mkAgo(100), title:['Lote de cargadores y cables USB-C','Bundle of USB-C chargers and cables'], description:['Tres cargadores y cinco cables. Todos probados.','Three chargers and five cables. All tested.']},
+  {id:'sample-7', owner_id:'sample-c', category:'computers', kind:'parts', condition:'damaged', price:15000, comuna:'San Bernardo', created_at:mkAgo(140), title:['Computador de escritorio Marca E (no enciende)','Brand E desktop (won\'t turn on)'], description:['Probablemente la fuente de poder. Sin disco duro. Sirve para repuestos: RAM, gabinete, lector.','Probably the power supply. No hard drive. Good for parts: RAM, case, drive.']},
+  {id:'sample-8', owner_id:'sample-b', category:'accessories', kind:'sale', condition:'like_new', price:12000, comuna:'La Florida', created_at:mkAgo(170), title:['Audífonos Bluetooth Marca F','Brand F Bluetooth headphones'], description:['Casi sin uso, en su caja.','Barely used, in the box.']}
+].map(x => Object.assign(x, {images:[], status:'active', sample:true}));
+function mkSampleFiltered(){
+  const q = mk.q.trim().toLowerCase();
+  const r = MK_SAMPLE.filter(x => (mk.cat === 'all' || x.category === mk.cat) && (mk.kind === 'all' || x.kind === mk.kind) && (mk.comuna === 'all' || x.comuna === mk.comuna) &&
+    (!q || (x.title.concat(x.description).join(' ')).toLowerCase().includes(q)));
+  if (mk.sort === 'price_asc') r.sort((a, b) => a.price - b.price); else if (mk.sort === 'price_desc') r.sort((a, b) => b.price - a.price); else r.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return r;
+}
+
+// ---------------- marketplace: routes and loading ----------------
+function mkRoute(h){
+  let m;
+  if (h === 'market') mk.view = 'explore';
+  else if (h === 'market-mine') mk.view = 'mine';
+  else if (h === 'market-favs') mk.view = 'favs';
+  else if (h === 'market-msgs') mk.view = 'msgs';
+  else if (h === 'market-new'){ mk.view = 'form'; mk.id = null; }
+  else if ((m = /^market-edit-(.+)$/.exec(h))){ mk.view = 'form'; mk.id = m[1]; }
+  else if ((m = /^listing-(.+)$/.exec(h))){ mk.view = 'detail'; mk.id = m[1]; }
+  else if ((m = /^chat-([0-9a-f-]{36})-([0-9a-f-]{36})$/i.exec(h))){ mk.view = 'chat'; mk.id = m[1]; mk.other = m[2]; }
+  else mk.view = 'explore';
+  mk.confirmDel = null;
+  if (mk.view !== 'form') mk.formErr = null;
+  mkEnter();
+}
+function mkEnter(){
+  const v = mk.view;
+  if (v === 'explore'){ if (!mk.loaded && !mk.loading) mkLoad(false); }
+  else if (v === 'detail') mkLoadDetail();
+  else if (v === 'mine') mkLoadMine();
+  else if (v === 'favs') mkLoadFavs();
+  else if (v === 'msgs') mkLoadInbox();
+  else if (v === 'chat') mkLoadThread(false);
+  else if (v === 'form') mkInitForm();
+}
+function mkAuthChanged(user){
+  mk.loaded = false; mk.loading = false; mk.rows = []; mk.count = 0; mk.mine = null; mk.inbox = null; mk.thread = null; mk.favRows = null; mk.favs = new Set(); mk.unread = 0;
+  if (!user && mk.form){ mkClearForm(); mk.form = null; }
+  stopPoll();
+  const M = mkApi();
+  if (user && M){ M.favIds().then(ids => { mk.favs = new Set(ids); mkSyncFavButtons(); }).catch(() => {}); startPoll(); }
+  if (curPage() === 'market' || /^#(market|listing-|chat-)/.test(location.hash)) mkEnter();
+}
+async function mkLoadSellers(ids){
+  const M = mkApi(); if (!M) return;
+  const need = [...new Set(ids)].filter(id => id && !mk.sellers[id]);
+  if (!need.length) return;
+  try { (await M.profiles(need)).forEach(p => { mk.sellers[p.id] = p; }); } catch(e){}
+  need.forEach(id => { if (!mk.sellers[id]) mk.sellers[id] = {id}; });
+}
+async function mkLoad(more){
+  const mode = mkMode();
+  if (mode === 'loading') return;
+  if (mode === 'sample'){ Object.assign(mk.sellers, MK_SAMPLE_SELLERS); mk.rows = mkSampleFiltered(); mk.count = mk.rows.length; mk.loaded = true; mk.err = null; mkRenderResults(); return; }
+  const seq = ++mk.seq; mk.loading = true; mk.err = null;
+  mkRenderResults();
+  try {
+    const r = await mkApi().search({q:mk.q, category:mk.cat, kind:mk.kind, comuna:mk.comuna, sort:mk.sort, offset: more ? mk.rows.length : 0});
+    if (seq !== mk.seq) return;
+    await mkLoadSellers(r.rows.map(x => x.owner_id));
+    if (seq !== mk.seq) return;
+    mk.rows = more ? mk.rows.concat(r.rows) : r.rows; mk.count = r.count;
+  } catch(e){ if (seq !== mk.seq) return; mk.err = dataErr(e); }
+  mk.loading = false; mk.loaded = true; mkRenderResults();
+}
+async function mkLoadDetail(){
+  const id = mk.id; mk.detailErr = null; mk.photoIdx = 0;
+  const mode = mkMode();
+  if (mode === 'loading'){ mk.detail = null; return; }
+  if (mode === 'sample'){ Object.assign(mk.sellers, MK_SAMPLE_SELLERS); mk.detail = MK_SAMPLE.find(x => x.id === id) || null; if (!mk.detail) mk.detailErr = 'not_found'; return renderIfMarket('detail'); }
+  const cached = mk.rows.concat(mk.mine || [], mk.favRows || [], mk.detail ? [mk.detail] : []).find(x => x.id === id) || null;
+  mk.detail = cached; renderIfMarket('detail');
+  try {
+    const x = await mkApi().get(id);
+    if (mk.id !== id) return;
+    if (!x){ mk.detail = null; mk.detailErr = 'not_found'; } else { await mkLoadSellers([x.owner_id]); mk.detail = x; }
+  } catch(e){ if (mk.id !== id) return; if (!cached) mk.detailErr = dataErr(e); }
+  renderIfMarket('detail');
+}
+async function mkLoadMine(){
+  if (mkMode() !== 'live' || !signedIn()) return renderIfMarket('mine');
+  try { mk.mine = await mkApi().mine(); mk.mineErr = null; } catch(e){ mk.mineErr = dataErr(e); }
+  renderIfMarket('mine');
+}
+async function mkLoadFavs(){
+  if (mkMode() !== 'live' || !signedIn()) return renderIfMarket('favs');
+  try {
+    const ids = await mkApi().favIds(); mk.favs = new Set(ids);
+    const rows = await mkApi().byIds(ids);
+    await mkLoadSellers(rows.map(r => r.owner_id));
+    mk.favRows = rows.sort((a, b) => (a.status === 'sold') - (b.status === 'sold') || b.created_at.localeCompare(a.created_at)); mk.favErr = null;
+  } catch(e){ mk.favErr = dataErr(e); }
+  renderIfMarket('favs');
+}
+async function mkLoadInbox(){
+  if (mkMode() !== 'live' || !signedIn()) return renderIfMarket('msgs');
+  try {
+    const me = myUid(), msgs = await mkApi().inbox(), map = new Map();
+    msgs.forEach(m => {
+      const other = m.sender_id === me ? m.recipient_id : m.sender_id, k = m.listing_id + '|' + other;
+      let c = map.get(k);
+      if (!c){ c = {listing_id:m.listing_id, other, last:m, unread:0}; map.set(k, c); } // newest first, so the first one seen is the last message
+      if (m.recipient_id === me && !m.read_at) c.unread++;
+    });
+    const convs = [...map.values()];
+    const listings = await mkApi().byIds(convs.map(c => c.listing_id)), lm = new Map(listings.map(l => [l.id, l]));
+    convs.forEach(c => { c.listing = lm.get(c.listing_id) || null; });
+    await mkLoadSellers(convs.map(c => c.other));
+    mk.inbox = convs; mk.inboxErr = null;
+  } catch(e){ mk.inboxErr = dataErr(e); }
+  renderIfMarket('msgs');
+}
+async function mkLoadThread(quiet){
+  if (mkMode() !== 'live' || !signedIn()) return renderIfMarket('chat');
+  const lid = mk.id, other = mk.other;
+  if (!quiet){ mk.thread = null; mk.threadErr = null; mk.threadListing = mk.threadListing && mk.threadListing.id === lid ? mk.threadListing : null; renderIfMarket('chat'); }
+  try {
+    const [listing, msgs] = await Promise.all([mkApi().get(lid), mkApi().thread(lid, other)]);
+    if (mk.id !== lid || mk.other !== other) return;
+    await mkLoadSellers([other]);
+    mk.threadListing = listing; mk.thread = msgs; mk.threadErr = null;
+    if (msgs.some(m => m.sender_id === other && !m.read_at)){ try { await mkApi().markRead(lid, other); } catch(e){} pollUnread(false); }
+  } catch(e){ if (!quiet) mk.threadErr = dataErr(e); }
+  const focused = document.activeElement && document.activeElement.id === 'mk-msg';
+  renderIfMarket('chat'); mkScrollChat();
+  if (focused){ const t = $('mk-msg'); if (t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+}
+function mkScrollChat(){ const log = $('mk-log'); if (log) log.scrollTop = log.scrollHeight; }
+function mkTabsCount(){ const c = document.querySelector('.mk-tabs a[href="#market-msgs"]'); if (c) c.innerHTML = esc(L('Mensajes','Messages')) + (mk.unread ? ' <span class="count">' + mk.unread + '</span>' : ''); }
+
+// ---------------- marketplace: page ----------------
+function renderMarket(){
+  const v = mk.view, mode = mkMode();
+  const tabOf = {explore:'explore', detail:'explore', form:'mine', mine:'mine', favs:'favs', msgs:'msgs', chat:'msgs'}[v];
+  const tab = (href, k, t, extra) => '<a href="' + href + '"' + (tabOf === k ? ' aria-current="page"' : '') + '>' + esc(t) + (extra || '') + '</a>';
+  let h = '<div class="mk-head"><div><p class="eyebrow">' + esc(L('Mercado Revive','Revive Marketplace')) + '</p>' +
+    (v === 'explore' ? '<h1 style="font-size:clamp(2rem,4.4vw,3.2rem);margin-top:8px">' + esc(L('Que tus aparatos sigan en uso','Keep devices in use')) + '</h1>' +
+      '<p class="lead" style="margin-top:10px">' + esc(L('Compra, vende o regala electrónica usada entre vecinos. Los aparatos dañados también cuentan: alguien puede repararlos o aprovechar sus piezas.','Buy, sell or give away used electronics between neighbours. Damaged devices count too: someone can repair them or use their parts.')) + '</p>' : '') +
+    '</div><a class="btn lime" href="#market-new">' + ico('plus') + esc(L('Publicar un aparato','List a device')) + '</a></div>' +
+    '<nav class="mk-tabs" aria-label="' + esc(L('Secciones del mercado','Marketplace sections')) + '">' +
+      tab('#market', 'explore', L('Explorar','Explore')) + tab('#market-mine', 'mine', L('Mis publicaciones','My listings')) + tab('#market-favs', 'favs', L('Favoritos','Favourites')) +
+      tab('#market-msgs', 'msgs', L('Mensajes','Messages'), mk.unread ? ' <span class="count">' + mk.unread + '</span>' : '') + '</nav>';
+  if (mode === 'sample') h += '<div class="banner" role="note" style="margin-top:16px"><b>' + esc(L('Datos de muestra','Sample data')) + '</b><span>' + esc(L('Estas publicaciones son ficticias. Conecta Supabase (SETUP.md) para publicar, guardar favoritos y enviar mensajes de verdad.','These listings are fictional. Connect Supabase (SETUP.md) to post, save favourites and send messages for real.')) + '</span></div>';
+  if (mode === 'loading') h += loadingHtml();
+  else h += ({explore:mkExploreHtml, detail:mkDetailHtml, form:mkFormHtml, mine:mkMineHtml, favs:mkFavsHtml, msgs:mkInboxHtml, chat:mkChatHtml})[v]();
+  $('pg-market').innerHTML = h;
+  const form = $('mk-form'); if (form) form.addEventListener('submit', e => { e.preventDefault(); mkSubmit(); });
+  const cf = $('mk-chat-form'); if (cf) cf.addEventListener('submit', e => { e.preventDefault(); mkSend(); });
+  if (v === 'chat') mkScrollChat();
+}
+// Sample mode, or signed out: what to show instead of a personal view.
+function mkGate(title, text, next){
+  if (mkMode() === 'sample') return '<div class="empty" style="margin-top:24px"><h3 style="color:var(--ink)">' + esc(L('Las cuentas aún no están activadas','Accounts aren\'t set up yet')) + '</h3><p>' + esc(L('Para publicar, guardar favoritos y enviar mensajes, conecta este sitio a Supabase (ver SETUP.md). Mientras tanto puedes explorar las publicaciones de ejemplo.','To post, save favourites and send messages, connect this site to Supabase (see SETUP.md). Meanwhile you can browse the sample listings.')) + '</p><a class="btn ghost sm" href="#market">' + esc(L('Explorar','Explore')) + '</a></div>';
+  if (!signedIn()) return signInPrompt(title, text, next);
+  return null;
+}
+const mkErrBox = (msg, retry) => '<div class="alert danger" role="alert" style="margin-top:20px"><span>' + esc(msg) + '</span>' + (retry ? '<div class="acts"><button type="button" class="btn sm" data-act="mk-retry">' + esc(L('Reintentar','Retry')) + '</button></div>' : '') + '</div>';
+const mkSkeleton = n => '<div class="mk-grid">' + Array.from({length:n || 8}, () => '<div class="skel" aria-hidden="true"></div>').join('') + '</div>';
+const mkEmpty = (k, title, text, actions) => '<div class="empty" style="margin-top:20px">' + ico(k, ' width="44" height="44" style="color:var(--sage)"') + '<h3 style="color:var(--ink)">' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (actions ? '<div class="aibtns" style="justify-content:center">' + actions + '</div>' : '') + '</div>';
+function mkExploreHtml(){
+  const opt = (obj, cur, allLabel) => (allLabel ? '<option value="all">' + esc(allLabel) + '</option>' : '') + Object.keys(obj).map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + esc(L(obj[k][0], obj[k][1])) + '</option>').join('');
+  return '<div class="mk-tools">' +
+      '<label class="mk-search">' + ico('search') + '<input type="search" id="mk-q" placeholder="' + esc(L('Busca celulares, notebooks, consolas…','Search phones, laptops, consoles…')) + '" value="' + esc(mk.q) + '" aria-label="' + esc(L('Buscar en el mercado','Search the marketplace')) + '" autocomplete="off"></label>' +
+      '<select id="mk-kind" aria-label="' + esc(L('Tipo de publicación','Listing type')) + '">' + opt(MK_KINDS, mk.kind, L('Todos los tipos','All types')) + '</select>' +
+      '<select id="mk-comuna" aria-label="Comuna"><option value="all">' + esc(L('Todas las comunas','All comunas')) + '</option>' + COMUNAS.map(c => '<option' + (mk.comuna === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>' +
+      '<select id="mk-sort" aria-label="' + esc(L('Ordenar','Sort')) + '">' + opt(MK_SORT, mk.sort) + '</select></div>' +
+    '<div class="cats" role="group" aria-label="' + esc(L('Categorías','Categories')) + '">' + Object.keys(MK_CATS).map(k => '<button type="button" data-act="mk-cat" data-v="' + k + '" aria-pressed="' + (mk.cat === k) + '">' + (k === 'all' ? '' : icon(MK_CAT_ICON[k])) + esc(L(MK_CATS[k][0], MK_CATS[k][1])) + '</button>').join('') + '</div>' +
+    '<div id="mk-results" aria-live="polite">' + mkResultsHtml() + '</div>';
+}
+function mkResultsHtml(){
+  if (mk.err) return mkErrBox(mk.err, true);
+  if (!mk.loaded) return mkSkeleton(8);
+  const filtered = mk.q.trim() || mk.cat !== 'all' || mk.kind !== 'all' || mk.comuna !== 'all';
+  if (!mk.rows.length) return filtered
+    ? mkEmpty('search', L('Nada coincide con tu búsqueda','Nothing matches your search'), L('Prueba con otra palabra o quita algunos filtros.','Try another word or clear some filters.'), '<button type="button" class="btn ghost sm" data-act="mk-clear">' + esc(L('Quitar filtros','Clear filters')) + '</button>')
+    : mkEmpty('tag', L('Aún no hay publicaciones','No listings yet'), L('Sé la primera persona en darle una segunda vida a un aparato.','Be the first to give a device a second life.'), '<a class="btn sm" href="#market-new">' + esc(L('Publicar un aparato','List a device')) + '</a>');
+  return '<p class="small muted" style="margin-top:14px">' + esc(L(mk.count + ' publicación(es)', mk.count + ' listing(s)')) + (mk.loading ? ' · <span class="thinking">' + esc(L('Actualizando','Updating')) + '</span>' : '') + '</p>' +
+    '<div class="mk-grid"' + (mk.loading ? ' style="opacity:.6"' : '') + '>' + mk.rows.map(x => mkCard(x)).join('') + '</div>' +
+    (mk.rows.length < mk.count ? '<div style="text-align:center;margin-top:22px"><button type="button" class="btn ghost" data-act="mk-more"' + (mk.loading ? ' disabled' : '') + '>' + esc(L('Ver más','Load more')) + '</button></div>' : '');
+}
+function mkRenderResults(){ const el = $('mk-results'); if (el) el.innerHTML = mkResultsHtml(); }
+const condCls = c => ({like_new:'give_away', good:'give_away', fair:'repair', damaged:'recycle'})[c] || 'grey';
+function favBtn(x){ const on = mk.favs.has(x.id); return '<button type="button" class="fav" data-act="mk-fav" data-id="' + esc(x.id) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? L('Quitar de favoritos','Remove from favourites') : L('Guardar en favoritos','Save to favourites')) + '">' + ico('heart') + '</button>'; }
+function mkCard(x, owner){
+  const img = x.images && x.images[0], href = '#listing-' + esc(x.id);
+  let h = '<article class="lcard' + (x.status !== 'active' ? ' dim' : '') + '">' +
+    '<a class="lc-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + (img ? '<img src="' + esc(mkImg(img)) + '" alt="" loading="lazy">' : '<span class="ph">' + icon(MK_CAT_ICON[x.category]) + '</span>') + '</a>' +
+    '<span class="ktag k-' + x.kind + '">' + esc(L(MK_KINDS[x.kind][0], MK_KINDS[x.kind][1])) + '</span>' +
+    (x.status !== 'active' ? '<span class="lc-status">' + esc(L(MK_STATUS[x.status][0], MK_STATUS[x.status][1])) + '</span>' : '') +
+    (owner ? '' : favBtn(x)) +
+    '<div class="lc-body"><p class="lc-price' + (isFree(x) ? ' free' : '') + '">' + esc(isFree(x) ? L('Gratis','Free') : clp(x.price)) + '</p>' +
+      '<h3><a href="' + href + '">' + esc(mkT(x.title)) + '</a></h3>' +
+      '<span class="pill ' + condCls(x.condition) + '">' + esc(L(MK_COND[x.condition][0], MK_COND[x.condition][1])) + '</span>' +
+      '<p class="lc-loc small muted">' + ico('pin') + '<span>' + esc(x.comuna) + ' · ' + esc(timeAgo(x.created_at)) + '</span></p></div>';
+  if (owner) h += '<div class="lc-own"><a class="btn ghost sm" href="#market-edit-' + esc(x.id) + '">' + esc(L('Editar','Edit')) + '</a>' +
+    '<select data-act="mk-status" data-id="' + esc(x.id) + '" aria-label="' + esc(L('Estado de ','Status of ') + mkT(x.title)) + '">' + Object.keys(MK_STATUS).map(k => '<option value="' + k + '"' + (x.status === k ? ' selected' : '') + '>' + esc(L(MK_STATUS[k][0], MK_STATUS[k][1])) + '</option>').join('') + '</select>' +
+    '<button type="button" class="btn ghost sm danger" data-act="mk-del" data-id="' + esc(x.id) + '">' + esc(L('Borrar','Delete')) + '</button>' + (mk.confirmDel === x.id ? mkDelConfirm(x.id) : '') + '</div>';
+  return h + '</article>';
+}
+const mkDelConfirm = id => '<div class="alert warn"><span>' + esc(L('¿Borrar esta publicación y sus fotos? No se puede deshacer.','Delete this listing and its photos? This can\'t be undone.')) + '</span><div class="acts"><button type="button" class="btn sm danger" data-act="mk-del-yes" data-id="' + esc(id) + '">' + esc(L('Sí, borrar','Yes, delete')) + '</button><button type="button" class="btn ghost sm" data-act="mk-del-no">' + esc(L('Cancelar','Cancel')) + '</button></div></div>';
+function mkDetailHtml(){
+  const back = '<p style="margin-top:18px"><a href="#market" style="font-weight:600;text-decoration:none">← ' + esc(L('Volver al mercado','Back to the marketplace')) + '</a></p>';
+  if (mk.detailErr) return back + (mk.detailErr === 'not_found'
+    ? mkEmpty('tag', L('Esta publicación ya no está','This listing is no longer here'), L('Quizás se borró. Mira otras publicaciones.','It may have been deleted. Have a look at other listings.'), '<a class="btn sm" href="#market">' + esc(L('Explorar','Explore')) + '</a>')
+    : mkErrBox(mk.detailErr, true));
+  const x = mk.detail; if (!x) return back + loadingHtml();
+  const own = !x.sample && x.owner_id === myUid(), s = mk.sellers[x.owner_id] || {}, name = sellerName(x.owner_id);
+  const imgs = x.images || [], i = Math.min(mk.photoIdx, Math.max(0, imgs.length - 1)), fav = mk.favs.has(x.id);
+  const sb = {active:[['reserved', L('Marcar reservado','Mark reserved')], ['sold', L('Marcar vendido / entregado','Mark sold / handed over')]], reserved:[['active', L('Volver a disponible','Mark available')], ['sold', L('Marcar vendido / entregado','Mark sold / handed over')]], sold:[['active', L('Volver a publicar','Relist')]]}[x.status] || [];
+  const since = s.member_since ? new Date(s.member_since).toLocaleDateString(lang === 'es' ? 'es-CL' : 'en-GB', {month:'long', year:'numeric'}) : '';
+  return back + '<div class="ldetail"><div class="gallery">' +
+      '<div class="main">' + (imgs.length ? '<img src="' + esc(mkImg(imgs[i])) + '" alt="' + esc(mkT(x.title) + ' — ' + L('foto ','photo ') + (i + 1) + '/' + imgs.length) + '">' : '<span class="ph">' + icon(MK_CAT_ICON[x.category]) + '</span>') + '</div>' +
+      (imgs.length > 1 ? '<div class="gthumbs">' + imgs.map((p, k) => '<button type="button" data-act="mk-photo" data-i="' + k + '" aria-pressed="' + (k === i) + '" aria-label="' + esc(L('Ver foto ','Show photo ') + (k + 1)) + '"><img src="' + esc(mkImg(p)) + '" alt="" loading="lazy"></button>').join('') + '</div>' : '') +
+      '<section class="card" style="display:grid;gap:10px"><h2 style="font-size:1.3rem">' + esc(L('Descripción','Description')) + '</h2><p class="desc">' + esc(mkT(x.description) || L('Sin descripción.','No description.')) + '</p></section>' +
+      (x.kind === 'parts' ? '<div class="alert warn"><strong>' + esc(L('Para repuestos o reparación','For parts or repair')) + '</strong><span>' + esc(L('Se ofrece dañado: puede no funcionar. Pregunta qué falla antes de retirarlo. Ojo con baterías hinchadas: no las cargues.','Offered damaged: it may not work. Ask what is wrong before you pick it up. Beware of swollen batteries: don\'t charge them.')) + '</span></div>' : '') +
+    '</div><aside class="dside"><div class="card" style="display:grid;gap:14px">' +
+      '<div class="chips"><span class="ktag k-' + x.kind + '" style="position:static;box-shadow:none;border:1px solid var(--line)">' + esc(L(MK_KINDS[x.kind][0], MK_KINDS[x.kind][1])) + '</span>' + (x.status !== 'active' ? '<span class="pill needs_info">' + esc(L(MK_STATUS[x.status][0], MK_STATUS[x.status][1])) + '</span>' : '') + (x.sample ? '<span class="pill grey">' + esc(L('ejemplo','sample')) + '</span>' : '') + '</div>' +
+      '<h1 style="font-size:clamp(1.6rem,3vw,2.2rem)">' + esc(mkT(x.title)) + '</h1>' +
+      '<p class="dprice' + (isFree(x) ? ' free' : '') + '">' + esc(priceText(x)) + '</p>' +
+      '<dl class="dfacts"><dt>' + esc(L('Estado','Condition')) + '</dt><dd><span class="pill ' + condCls(x.condition) + '">' + esc(L(MK_COND[x.condition][0], MK_COND[x.condition][1])) + '</span> <span class="small muted">' + esc(L(MK_COND[x.condition][2], MK_COND[x.condition][3])) + '</span></dd>' +
+        '<dt>' + esc(L('Categoría','Category')) + '</dt><dd>' + esc(L(MK_CATS[x.category][0], MK_CATS[x.category][1])) + '</dd>' +
+        '<dt>' + esc(L('Ubicación','Location')) + '</dt><dd>' + esc(x.comuna) + '</dd>' +
+        '<dt>' + esc(L('Publicado','Posted')) + '</dt><dd>' + esc(timeAgo(x.created_at)) + '</dd></dl>' +
+      (own
+        ? '<div class="alert ok"><span>' + esc(L('Esta es tu publicación.','This is your listing.')) + '</span></div><div class="aibtns"><a class="btn sm" href="#market-edit-' + esc(x.id) + '">' + esc(L('Editar','Edit')) + '</a>' +
+            sb.map(([k, t]) => '<button type="button" class="btn ghost sm" data-act="mk-status-btn" data-id="' + esc(x.id) + '" data-v="' + k + '">' + esc(t) + '</button>').join('') +
+            '<button type="button" class="btn ghost sm danger" data-act="mk-del" data-id="' + esc(x.id) + '">' + esc(L('Borrar','Delete')) + '</button></div>' + (mk.confirmDel === x.id ? mkDelConfirm(x.id) : '')
+        : '<div class="aibtns"><button type="button" class="btn" data-act="mk-contact" style="flex:1"' + (x.status === 'sold' ? ' disabled' : '') + '>' + ico('chat') + esc(L('Escribir a quien publica','Message the seller')) + '</button>' +
+            '<button type="button" class="btn ghost" data-act="mk-fav" data-id="' + esc(x.id) + '" data-text="1" aria-pressed="' + fav + '">' + ico('heart') + '<span>' + esc(fav ? L('Guardado','Saved') : L('Guardar','Save')) + '</span></button>' +
+            '<button type="button" class="btn ghost" data-act="mk-share" data-id="' + esc(x.id) + '" aria-label="' + esc(L('Compartir','Share')) + '">' + ico('share') + '</button></div>' +
+          (x.status === 'reserved' ? '<p class="small muted">' + esc(L('Está reservado para otra persona, pero puedes escribir por si se libera.','It\'s reserved for someone else, but you can write in case it becomes free.')) + '</p>' : x.status === 'sold' ? '<p class="small muted">' + esc(L('Este aparato ya se entregó.','This device has already been handed over.')) + '</p>' : '')) +
+    '</div>' +
+    '<div class="card seller">' + avatar(s.avatar_url, name, 48) + '<div><b>' + esc(name) + '</b><span class="small muted">' + esc([s.username ? '@' + s.username : '', since ? L('En Revive desde ','On Revive since ') + since : ''].filter(Boolean).join(' · ') || L('Vecino/a de Revive','Revive neighbour')) + '</span></div></div>' +
+    '<div class="card" style="display:grid;gap:8px"><h3 style="font-size:1rem">' + esc(L('Para una entrega segura','For a safe handover')) + '</h3><ul class="tips">' +
+      '<li>' + esc(L('Junta en un lugar público y de día.','Meet in a public place, in daylight.')) + '</li>' +
+      '<li>' + esc(L('Prueba que encienda (salvo que sea para repuestos).','Check it turns on (unless it\'s for parts).')) + '</li>' +
+      '<li>' + esc(L('No pagues por adelantado ni compartas códigos de verificación.','Don\'t pay in advance or share verification codes.')) + '</li>' +
+      '<li>' + esc(L('Si entregas un celular o computador, borra tus datos antes (ver la lista en "Mi cajón").','If you hand over a phone or computer, erase your data first (see the checklist in "My Drawer").')) + '</li></ul>' +
+      '<p class="small muted">' + esc(L('Revive no revisa las publicaciones ni participa en los pagos.','Revive doesn\'t check listings or take part in payments.')) + '</p></div>' +
+  '</aside></div>';
+}
+function mkMineHtml(){
+  const g = mkGate(L('Inicia sesión para ver tus publicaciones','Sign in to see your listings'), L('Publica aparatos para vender, regalar o para repuestos, y adminístralos aquí.','List devices to sell, give away or for parts, and manage them here.'), '#market-mine'); if (g) return g;
+  if (mk.mineErr) return mkErrBox(mk.mineErr, true);
+  if (!mk.mine) return mkSkeleton(4);
+  const list = mk.mine, c = s => list.filter(x => x.status === s).length;
+  if (!list.length) return mkEmpty('tag', L('Aún no publicas nada','You haven\'t listed anything yet'), L('Publica un aparato aquí, o desde "Mi cajón" con el enlace de cada aparato.','List a device here, or from "My Drawer" using the link on each device.'), '<a class="btn sm" href="#market-new">' + esc(L('Publicar un aparato','List a device')) + '</a><a class="btn ghost sm" href="#drawer">' + esc(L('Ir a mi cajón','Go to my drawer')) + '</a>');
+  return '<div class="mk-stats">' + kpi(c('active'), L('disponibles','available')) + kpi(c('reserved'), L('reservados','reserved')) + kpi(c('sold'), L('entregados','handed over')) + '</div>' +
+    '<div class="mk-grid">' + list.map(x => mkCard(x, true)).join('') + '</div>';
+}
+function mkFavsHtml(){
+  const g = mkGate(L('Inicia sesión para ver tus favoritos','Sign in to see your favourites'), L('Toca el corazón en una publicación para guardarla aquí.','Tap the heart on a listing to save it here.'), '#market-favs'); if (g) return g;
+  if (mk.favErr) return mkErrBox(mk.favErr, true);
+  if (!mk.favRows) return mkSkeleton(4);
+  const rows = mk.favRows.filter(x => mk.favs.has(x.id));
+  if (!rows.length) return mkEmpty('heart', L('Aún no tienes favoritos','No favourites yet'), L('Toca el corazón en cualquier publicación para guardarla.','Tap the heart on any listing to save it.'), '<a class="btn sm" href="#market">' + esc(L('Explorar','Explore')) + '</a>');
+  return '<div class="mk-grid">' + rows.map(x => mkCard(x)).join('') + '</div>';
+}
+function mkInboxHtml(){
+  const g = mkGate(L('Inicia sesión para ver tus mensajes','Sign in to see your messages'), L('Conversa con quienes publican sin compartir tu teléfono.','Talk to people who list devices without sharing your phone number.'), '#market-msgs'); if (g) return g;
+  if (mk.inboxErr) return mkErrBox(mk.inboxErr, true);
+  if (!mk.inbox) return loadingHtml();
+  if (!mk.inbox.length) return mkEmpty('chat', L('Aún no tienes mensajes','No messages yet'), L('Cuando escribas por una publicación, o alguien te escriba por una tuya, la conversación aparecerá aquí.','When you message someone about a listing, or someone writes about yours, the conversation appears here.'), '<a class="btn sm" href="#market">' + esc(L('Explorar','Explore')) + '</a>');
+  const me = myUid();
+  return '<div class="convs">' + mk.inbox.map(c => {
+    const l = c.listing, img = l && l.images && l.images[0], mine = c.last.sender_id === me;
+    return '<a class="conv' + (c.unread ? ' unread' : '') + '" href="#chat-' + esc(c.listing_id) + '-' + esc(c.other) + '"><span class="th">' + (img ? '<img src="' + esc(mkImg(img)) + '" alt="" loading="lazy">' : icon(l ? MK_CAT_ICON[l.category] : 'other')) + '</span>' +
+      '<span class="txt"><b>' + esc(sellerName(c.other)) + '</b><span class="small muted">' + esc((l ? mkT(l.title) : L('Publicación borrada','Deleted listing')) + (l && l.owner_id === me ? ' · ' + L('tu publicación','your listing') : '')) + '</span>' +
+      '<span class="small snip">' + esc((mine ? L('Tú: ','You: ') : '') + c.last.body) + '</span></span>' +
+      '<span class="when"><span>' + esc(timeAgo(c.last.created_at)) + '</span>' + (c.unread ? '<span class="count">' + c.unread + '</span>' : '') + '</span></a>';
+  }).join('') + '</div>';
+}
+function mkChatHtml(){
+  const g = mkGate(L('Inicia sesión para escribir','Sign in to send messages'), L('Así quien publica puede responderte sin que compartas tu teléfono.','So the person who listed it can reply without you sharing your phone number.'), location.hash); if (g) return g;
+  const back = '<p style="margin-top:18px"><a href="#market-msgs" style="font-weight:600;text-decoration:none">← ' + esc(L('Mensajes','Messages')) + '</a></p>';
+  const me = myUid();
+  if (mk.other === me) return back + mkEmpty('chat', L('Esta es tu publicación','This is your own listing'), L('Aquí verás los mensajes cuando alguien te escriba.','You\'ll see messages here when someone writes to you.'), '<a class="btn sm" href="#market-msgs">' + esc(L('Mis mensajes','My messages')) + '</a>');
+  if (mk.threadErr) return back + mkErrBox(mk.threadErr, true);
+  if (!mk.thread) return back + loadingHtml();
+  const l = mk.threadListing;
+  if (!l) return back + mkEmpty('tag', L('Esta publicación ya no está','This listing is no longer here'), L('Se borró, junto con su conversación.','It was deleted, together with its conversation.'), '<a class="btn sm" href="#market">' + esc(L('Explorar','Explore')) + '</a>');
+  const s = mk.sellers[mk.other] || {}, name = sellerName(mk.other), iAmOwner = l.owner_id === me;
+  const canWrite = !iAmOwner || mk.thread.some(m => m.sender_id === mk.other);
+  const img = l.images && l.images[0];
+  return back + '<div class="chat"><div class="chat-hd">' + avatar(s.avatar_url, name, 40) +
+      '<div style="display:grid;flex:1;min-width:140px"><b>' + esc(name) + '</b><span class="small muted">' + esc(iAmOwner ? L('Le interesa tu publicación','Interested in your listing') : L('Publicó este aparato','Listed this device')) + '</span></div>' +
+      '<a class="seller" href="#listing-' + esc(l.id) + '" style="text-decoration:none;color:inherit"><span class="th">' + (img ? '<img src="' + esc(mkImg(img)) + '" alt="">' : icon(MK_CAT_ICON[l.category])) + '</span><span style="display:grid"><span class="small" style="font-weight:650">' + esc(mkT(l.title)) + '</span><span class="small muted">' + esc(priceText(l) + ' · ' + L(MK_STATUS[l.status][0], MK_STATUS[l.status][1])) + '</span></span></a></div>' +
+    '<div class="chat-log" id="mk-log">' + (mk.thread.length
+      ? mk.thread.map(m => '<div class="msg ' + (m.sender_id === me ? 'me' : 'them') + '"><span>' + esc(m.body) + '</span><time datetime="' + esc(m.created_at) + '">' + esc(fmtTime(m.created_at)) + '</time></div>').join('')
+      : '<p class="small muted" style="margin:auto;text-align:center;max-width:42ch">' + esc(iAmOwner ? L('Podrás responder cuando esta persona te escriba.','You can reply once this person writes to you.') : L('Saluda y pregunta si sigue disponible. Acuerden un punto de encuentro público.','Say hello and ask whether it\'s still available. Agree on a public meeting point.')) + '</p>') + '</div>' +
+    (canWrite ? '<form class="chat-in" id="mk-chat-form" novalidate><label class="vh" for="mk-msg">' + esc(L('Mensaje','Message')) + '</label><textarea id="mk-msg" rows="1" maxlength="2000" placeholder="' + esc(L('Escribe un mensaje…','Write a message…')) + '">' + esc(mk.draft) + '</textarea><button class="btn" type="submit"' + (mk.sending ? ' disabled' : '') + '>' + esc(L('Enviar','Send')) + '</button></form>' : '') + '</div>' +
+    '<p class="small muted" style="margin-top:10px;max-width:760px">' + esc(L('Nunca compartas contraseñas, códigos de verificación ni datos bancarios por mensaje. Revive no revisa las conversaciones.','Never share passwords, verification codes or bank details by message. Revive doesn\'t review conversations.')) + '</p>';
+}
+
+// ---------------- marketplace: create / edit form ----------------
+function mkBlankForm(){
+  const p = myProfile();
+  return {id:null, uid:myUid(), title:'', description:'', category:'phones', kind:'sale', condition:'good', price:'', comuna:(p && p.comuna) || myComuna || '', images:[], removed:[], uploaded:[], wiped:false};
+}
+function mkFormFrom(x){
+  return {id:x.id, uid:myUid(), title:x.title, description:x.description || '', category:x.category, kind:x.kind, condition:x.condition, price:x.price ? String(x.price) : '', comuna:x.comuna, images:(x.images || []).map(p => ({path:p, url:mkImg(p)})), removed:[], uploaded:[], wiped:true};
+}
+function mkClearForm(){
+  const f = mk.form; if (!f) return;
+  f.images.forEach(i => { if (i.blob) URL.revokeObjectURL(i.url); });
+  if (f.uploaded && f.uploaded.length && mkApi()) mkApi().removeImages(f.uploaded).catch(() => {}); // uploaded but never saved
+}
+async function mkInitForm(){
+  if (mkMode() !== 'live' || !signedIn()){ return renderIfMarket('form'); }
+  if (mk.form && mk.form.id === mk.id && mk.form.uid === myUid()) return renderIfMarket('form'); // keep a draft in progress
+  mkClearForm(); mk.form = null; mk.formErr = null;
+  if (!mk.id){
+    let pre = mk.prefill;
+    if (!pre){ try { pre = JSON.parse(sessionStorage.getItem('revive-prefill') || 'null'); } catch(e){} }
+    try { sessionStorage.removeItem('revive-prefill'); } catch(e){}
+    mk.prefill = null;
+    mk.form = Object.assign(mkBlankForm(), pre && typeof pre === 'object' ? pre : {});
+    return renderIfMarket('form');
+  }
+  renderIfMarket('form');
+  const id = mk.id;
+  try {
+    const x = await mkApi().get(id);
+    if (mk.id !== id) return;
+    if (!x || x.owner_id !== myUid()) mk.formErr = L('No encontramos esa publicación entre las tuyas.','We couldn\'t find that listing among yours.');
+    else mk.form = mkFormFrom(x);
+  } catch(e){ mk.formErr = dataErr(e); }
+  renderIfMarket('form');
+}
+function mkFormHtml(){
+  const g = mkGate(L('Inicia sesión para publicar','Sign in to list a device'), L('Así la gente puede escribirte sin que compartas tu teléfono.','So people can message you without you sharing your phone number.'), location.hash || '#market-new'); if (g) return g;
+  const f = mk.form;
+  if (!f) return mk.formErr ? mkErrBox(mk.formErr, false) : loadingHtml();
+  const dis = mk.busy ? ' disabled' : '';
+  const radio = (name, k, title, sub) => '<label for="mf-' + name + '-' + k + '"><input type="radio" name="mf-' + name + '" id="mf-' + name + '-' + k + '" value="' + k + '" data-mf="' + name + '"' + (f[name] === k ? ' checked' : '') + dis + '><span><b>' + esc(title) + '</b>' + esc(sub) + '</span></label>';
+  return '<form id="mk-form" class="card mkform" novalidate style="margin-top:24px">' +
+    '<div><h2 style="font-size:1.6rem">' + esc(f.id ? L('Editar publicación','Edit listing') : L('Nueva publicación','New listing')) + '</h2><p class="small muted" style="margin-top:6px">' + esc(L('Los campos con * son obligatorios.','Fields marked * are required.')) + '</p></div>' +
+    '<fieldset><legend>1 · ' + esc(L('El aparato','The device')) + '</legend>' +
+      '<label class="f" for="mf-title">' + esc(L('Título','Title')) + ' *<input type="text" id="mf-title" data-mf="title" maxlength="80" required placeholder="' + esc(L('Ej.: Notebook Marca C 14", 8 GB RAM','E.g. Brand C 14" laptop, 8 GB RAM')) + '" value="' + esc(f.title) + '"' + dis + '></label>' +
+      '<label class="f" for="mf-cat" style="max-width:320px">' + esc(L('Categoría','Category')) + ' *<select id="mf-cat" data-mf="category"' + dis + '>' + Object.keys(MK_CATS).filter(k => k !== 'all').map(k => '<option value="' + k + '"' + (f.category === k ? ' selected' : '') + '>' + esc(L(MK_CATS[k][0], MK_CATS[k][1])) + '</option>').join('') + '</select></label></fieldset>' +
+    '<fieldset><legend>2 · ' + esc(L('¿Qué quieres hacer?','What would you like to do?')) + '</legend><div class="cond kinds" role="radiogroup" aria-label="' + esc(L('Tipo de publicación','Listing type')) + '">' + Object.keys(MK_KINDS).map(k => radio('kind', k, L(MK_KINDS[k][0], MK_KINDS[k][1]), L(MK_KINDS[k][2], MK_KINDS[k][3]))).join('') + '</div>' +
+      (f.kind !== 'free' ? '<label class="f" for="mf-price" style="max-width:260px"><span>' + esc(L('Precio en pesos (CLP)','Price in pesos (CLP)')) + (f.kind === 'sale' ? ' *' : ' <span class="opt">(' + esc(L('vacío = gratis','empty = free')) + ')</span>') + '</span><span class="prefix"><span>$</span><input type="text" inputmode="numeric" id="mf-price" data-mf="price" maxlength="11" placeholder="' + (f.kind === 'sale' ? '45.000' : '0') + '" value="' + esc(f.price) + '"' + dis + '></span></label>' : '') + '</fieldset>' +
+    '<fieldset><legend>3 · ' + esc(L('Estado','Condition')) + '</legend><div class="cond" role="radiogroup" aria-label="' + esc(L('Estado','Condition')) + '">' + Object.keys(MK_COND).map(k => radio('condition', k, L(MK_COND[k][0], MK_COND[k][1]), L(MK_COND[k][2], MK_COND[k][3]))).join('') + '</div></fieldset>' +
+    '<fieldset><legend>4 · ' + esc(L('Fotos','Photos')) + ' <span class="opt">(' + f.images.length + '/' + MK_MAX_PHOTOS + ')</span></legend><div class="phgrid">' +
+      f.images.map((im, i) => '<figure><img src="' + esc(im.url) + '" alt="' + esc(L('Foto ','Photo ') + (i + 1)) + '">' + (i === 0 ? '<span class="cover">' + esc(L('Portada','Cover')) + '</span>' : '<button type="button" class="mkcover" data-act="mk-ph-cover" data-i="' + i + '"' + dis + '>' + esc(L('Portada','Make cover')) + '</button>') + '<button type="button" class="x" data-act="mk-ph-remove" data-i="' + i + '" aria-label="' + esc(L('Quitar foto ','Remove photo ') + (i + 1)) + '"' + dis + '>×</button></figure>').join('') +
+      (f.images.length < MK_MAX_PHOTOS ? '<div><input type="file" id="mk-files" class="vh" accept="image/jpeg,image/png,image/webp,image/*" multiple' + (mk.busy || mk.photoBusy ? ' disabled' : '') + '><label for="mk-files" class="phadd">' + (mk.photoBusy ? '<span class="thinking">' + esc(L('Preparando','Preparing')) + '</span>' : ico('camera') + '<span>' + esc(L('Agregar fotos','Add photos')) + '</span>') + '</label></div>' : '') + '</div>' +
+      '<p class="small muted">' + esc(L('Fotos claras, con luz natural, y muestra las fallas: genera confianza. Las fotos son públicas.','Clear photos in natural light, showing any faults: it builds trust. Photos are public.')) + '</p></fieldset>' +
+    '<fieldset><legend>5 · ' + esc(L('Detalles y ubicación','Details and location')) + '</legend>' +
+      '<label class="f" for="mf-desc"><span>' + esc(L('Descripción','Description')) + ' <span class="opt">(' + esc(L('opcional','optional')) + ')</span></span><textarea id="mf-desc" data-mf="description" maxlength="2000" placeholder="' + esc(L('Qué incluye, cuánto uso tiene, qué falla, horarios para retirar…','What\'s included, how used it is, what\'s wrong, pick-up times…')) + '"' + dis + '>' + esc(f.description) + '</textarea><span class="small muted" id="mf-desc-n">' + f.description.length + '/2000</span></label>' +
+      '<label class="f" for="mf-comuna" style="max-width:320px">Comuna *<input type="text" id="mf-comuna" data-mf="comuna" list="mf-comunas" maxlength="60" value="' + esc(f.comuna) + '"' + dis + '><datalist id="mf-comunas">' + COMUNAS.map(c => '<option value="' + c + '">').join('') + '</datalist></label>' +
+      '<p class="privacy">' + esc(L('Solo se muestra tu comuna, nunca tu dirección. Acuerden el punto de entrega por mensaje.','Only your comuna is shown, never your address. Agree on a pick-up point by message.')) + '</p></fieldset>' +
+    (MK_DATA_CATS.includes(f.category) ? '<label class="consent" style="font-size:.9rem"><input type="checkbox" id="mf-wiped" data-mf="wiped"' + (f.wiped ? ' checked' : '') + dis + '><span>' + esc(L('Borraré mis datos personales (cuentas, fotos, SIM y tarjeta de memoria) antes de entregarlo. *','I will erase my personal data (accounts, photos, SIM and memory card) before handing it over. *')) + '</span></label>' : '') +
+    '<p class="err" id="mf-err" role="alert"' + (mk.formErr ? '' : ' hidden') + '>' + esc(mk.formErr || '') + '</p>' +
+    (mk.status ? '<p class="small" aria-live="polite"><span class="thinking">' + esc(mk.status) + '</span></p>' : '') +
+    '<div class="aibtns"><button class="btn" type="submit"' + dis + '>' + esc(f.id ? L('Guardar cambios','Save changes') : L('Publicar','Publish')) + '</button><button type="button" class="btn ghost" data-act="mk-cancel"' + dis + '>' + esc(L('Cancelar','Cancel')) + '</button></div>' +
+  '</form>';
+}
+function mkReadField(t){
+  const f = mk.form, k = t.dataset.mf; if (!f || !k) return;
+  if (t.type === 'radio' && !t.checked) return;
+  f[k] = t.type === 'checkbox' ? t.checked : t.value;
+  if (k === 'kind'){
+    if (f.kind === 'parts') f.condition = 'damaged';
+    else if (f.condition === 'damaged') f.condition = 'fair';
+    if (f.kind === 'free') f.price = '';
+  }
+}
+async function mkAddPhotos(files){
+  const f = mk.form; if (!f) return;
+  const list = Array.from(files || []);
+  const room = MK_MAX_PHOTOS - f.images.length;
+  if (!list.length || room <= 0) return;
+  if (list.length > room) toast(L('Máximo ' + MK_MAX_PHOTOS + ' fotos por publicación.','Up to ' + MK_MAX_PHOTOS + ' photos per listing.'), 'warn');
+  mk.photoBusy = true; renderIfMarket('form');
+  for (const file of list.slice(0, room)){
+    if (!/^image\//.test(file.type)){ toast(dataErr({message:'mime type'}), 'danger'); continue; }
+    try { const blob = await shrinkPhoto(file, 1600, false); if (mk.form !== f) return; f.images.push({blob, url:URL.createObjectURL(blob)}); }
+    catch(e){ toast(dataErr(e), 'danger'); }
+  }
+  mk.photoBusy = false; renderIfMarket('form');
+}
+async function mkSubmit(){
+  const f = mk.form, M = mkApi(); if (!f || mk.busy || !M) return;
+  document.querySelectorAll('#mk-form [data-mf]').forEach(mkReadField);
+  const title = String(f.title).trim(), description = String(f.description).trim(), comuna = String(f.comuna).trim();
+  const price = f.kind === 'free' ? 0 : parseInt(String(f.price).replace(/[^\d]/g, '') || '0', 10);
+  let err = null;
+  if (title.length < 3) err = L('Escribe un título de al menos 3 caracteres.','Write a title of at least 3 characters.');
+  else if (f.kind === 'sale' && !(price > 0)) err = L('Indica un precio en pesos, o elige "Regalar".','Enter a price in pesos, or choose "Give away free".');
+  else if (price > 50000000) err = L('Ese precio es demasiado alto.','That price is too high.');
+  else if (comuna.length < 2) err = L('Indica tu comuna para que sepan dónde retirarlo.','Add your comuna so people know where to pick it up.');
+  else if (MK_DATA_CATS.includes(f.category) && !f.wiped) err = L('Confirma que borrarás tus datos personales antes de entregarlo.','Confirm you\'ll erase your personal data before handing it over.');
+  if (err){ mk.formErr = err; mkRerenderKeep(); const el = $('mf-err'); if (el) el.scrollIntoView({block:'center'}); return; }
+  mk.busy = true; mk.formErr = null;
+  let saved;
+  try {
+    const paths = [], fresh = f.images.filter(i => !i.path).length; let n = 0;
+    for (const img of f.images){
+      if (!img.path){
+        n++; mk.status = L('Subiendo foto ' + n + ' de ' + fresh, 'Uploading photo ' + n + ' of ' + fresh); mkRerenderKeep();
+        img.path = await M.uploadImage(img.blob); f.uploaded.push(img.path); // kept for a retry if saving fails
+      }
+      paths.push(img.path);
+    }
+    mk.status = L('Guardando','Saving'); mkRerenderKeep();
+    saved = await M.save(f.id, {title, description, category:f.category, kind:f.kind, condition:f.condition, price, comuna, images:paths});
+  } catch(e){ mk.busy = false; mk.status = ''; mk.formErr = dataErr(e); mkRerenderKeep(); return; }
+  if (f.removed.length) M.removeImages(f.removed).catch(() => {});
+  f.uploaded = [];
+  f.images.forEach(i => { if (i.blob) URL.revokeObjectURL(i.url); });
+  mk.form = null; mk.busy = false; mk.status = ''; mk.loaded = false; mk.mine = null; mk.detail = saved;
+  toast(f.id ? L('Cambios guardados.','Changes saved.') : L('¡Listo! Tu publicación está en el Mercado.','Done! Your listing is on the Marketplace.'), 'ok');
+  location.hash = '#listing-' + saved.id;
+}
+// From a device card in "My Drawer": prefill a listing (free if it works, "for parts or repair" if not).
+function mkFromDevice(d){
+  if (mkMode() === 'sample'){ toast(L('Las cuentas aún no están activadas en este sitio (ver SETUP.md).','Accounts aren\'t set up on this site yet (see SETUP.md).'), 'warn'); return; }
+  const r = routeOf(d), kind = r === 'repair' ? 'parts' : 'free';
+  const cat = {phone:'phones', tablet:'tablets', laptop:'laptops', desktop:'computers', monitor:'computers', cable_charger:'accessories', battery_pack:'accessories'}[d.type] || 'other';
+  const title = (L(TYPES[d.type][0], TYPES[d.type][1]) + ' ' + [d.brand, d.model].filter(Boolean).join(' ')).trim().slice(0, 80);
+  const desc = [d.age != null ? L('Aprox. ' + d.age + ' años de uso.', 'About ' + d.age + ' years old.') : '', d.cause ? L('Falla: ','Fault: ') + d.cause : '', d.ai && d.ai.summary ? L('Revisión con IA: ','AI check: ') + d.ai.summary : ''].filter(Boolean).join('\n').slice(0, 2000);
+  const pre = {title, category:cat, kind, condition: kind === 'parts' ? 'damaged' : ({works:'good', partly_works:'fair'}[d.condition] || 'good'), comuna:d.comuna || '', description:desc, wiped:wipeDone(d)};
+  mkClearForm(); mk.form = null; mk.prefill = pre;
+  try { sessionStorage.setItem('revive-prefill', JSON.stringify(pre)); } catch(e){}
+  location.hash = '#market-new';
+}
+
+// ---------------- marketplace: actions ----------------
+async function mkToggleFav(id){
+  if (mkMode() === 'sample'){ toast(L('Las publicaciones de ejemplo no se pueden guardar.','Sample listings can\'t be saved.'), 'warn'); return; }
+  if (!needAccount(location.hash)) return;
+  const on = !mk.favs.has(id);
+  on ? mk.favs.add(id) : mk.favs.delete(id); mkSyncFavButtons();
+  try {
+    await mkApi().setFav(id, on);
+    if (!on && mk.view === 'favs') renderIfMarket('favs');
+    toast(on ? L('Guardado en favoritos.','Saved to favourites.') : L('Quitado de favoritos.','Removed from favourites.'), 'ok', on && mk.view !== 'favs' ? ['#market-favs', L('Ver','View')] : null);
+  } catch(e){ on ? mk.favs.delete(id) : mk.favs.add(id); mkSyncFavButtons(); toast(dataErr(e), 'danger'); }
+}
+function mkSyncFavButtons(){
+  document.querySelectorAll('[data-act="mk-fav"]').forEach(b => {
+    const on = mk.favs.has(b.dataset.id); b.setAttribute('aria-pressed', on);
+    if (b.dataset.text){ const s = b.querySelector('span'); if (s) s.textContent = on ? L('Guardado','Saved') : L('Guardar','Save'); }
+    else b.setAttribute('aria-label', on ? L('Quitar de favoritos','Remove from favourites') : L('Guardar en favoritos','Save to favourites'));
+  });
+}
+async function mkSend(){
+  const ta = $('mk-msg'), body = (ta ? ta.value : mk.draft).trim();
+  if (!body || mk.sending) return;
+  mk.sending = true; mk.draft = body; renderIfMarket('chat');
+  try { const m = await mkApi().send(mk.id, mk.other, body); mk.thread = (mk.thread || []).concat(m); mk.draft = ''; mk.inbox = null; }
+  catch(e){ toast(e.code === '42501' ? L('Solo puedes responder cuando la otra persona te escriba primero.','You can reply once the other person has written to you.') : dataErr(e), 'danger'); }
+  mk.sending = false; renderIfMarket('chat'); mkScrollChat();
+  const t2 = $('mk-msg'); if (t2) t2.focus();
+}
+async function mkSetStatus(id, status){
+  if (!MK_STATUS[status] || !mkApi()) return;
+  try {
+    const row = await mkApi().setStatus(id, status);
+    [mk.mine, mk.rows, mk.favRows].forEach(arr => { if (arr){ const i = arr.findIndex(r => r.id === id); if (i >= 0) arr[i] = row; } });
+    if (mk.detail && mk.detail.id === id) mk.detail = row;
+    if (status === 'sold') mk.rows = mk.rows.filter(r => r.id !== id);
+    toast(L('Estado: ','Status: ') + L(MK_STATUS[status][0], MK_STATUS[status][1]), 'ok');
+  } catch(e){ toast(dataErr(e), 'danger'); }
+  if (curPage() === 'market') mkRerenderKeep();
+}
+async function mkDelete(id){
+  const x = (mk.mine || []).concat(mk.detail ? [mk.detail] : []).find(r => r.id === id); if (!x || !mkApi()) return;
+  try {
+    await mkApi().remove(x);
+    mk.mine = mk.mine ? mk.mine.filter(r => r.id !== id) : null; mk.rows = mk.rows.filter(r => r.id !== id); mk.count = Math.max(0, mk.count - 1); mk.confirmDel = null;
+    toast(L('Publicación borrada.','Listing deleted.'), 'ok');
+    if (mk.view === 'detail') location.hash = '#market-mine'; else mkRerenderKeep();
+  } catch(e){ toast(dataErr(e), 'danger'); }
+}
+function mkClick(a, t, e){
+  const id = t.dataset.id, f = mk.form;
+  if (a === 'mk-cat'){ mk.cat = t.dataset.v; mk.loaded = false; renderMarket(); mkLoad(false); }
+  else if (a === 'mk-more') mkLoad(true);
+  else if (a === 'mk-clear'){ Object.assign(mk, {q:'', cat:'all', kind:'all', comuna:'all', sort:'new', loaded:false}); renderMarket(); mkLoad(false); }
+  else if (a === 'mk-retry'){ if (mk.view === 'explore'){ mk.loaded = false; mk.err = null; mkLoad(false); } else mkEnter(); }
+  else if (a === 'mk-fav'){ e.preventDefault(); mkToggleFav(id); }
+  else if (a === 'mk-photo'){ mk.photoIdx = Number(t.dataset.i) || 0; mkRerenderKeep(); }
+  else if (a === 'mk-contact'){
+    const x = mk.detail; if (!x) return;
+    if (x.sample){ toast(L('Es una publicación de ejemplo: no se puede escribir.','This is a sample listing: you can\'t message it.'), 'warn'); return; }
+    const to = '#chat-' + x.id + '-' + x.owner_id;
+    if (needAccount(to)) location.hash = to;
+  }
+  else if (a === 'mk-share'){
+    const x = mk.detail, url = location.origin + location.pathname + '#listing-' + id;
+    if (navigator.share) navigator.share({title:x ? mkT(x.title) : 'Revive', url}).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(L('Enlace copiado.','Link copied.'), 'ok'), () => toast(url));
+    else toast(url);
+  }
+  else if (a === 'mk-signin' || a === 'mk-signup'){
+    try { sessionStorage.setItem('revive-next', t.dataset.v || location.hash || '#dashboard'); } catch(err){}
+    acctMode = a === 'mk-signup' ? 'signup' : 'login'; acctMsg = null; location.hash = '#account';
+  }
+  else if (a === 'mk-status-btn') mkSetStatus(id, t.dataset.v);
+  else if (a === 'mk-del'){ mk.confirmDel = id; mkRerenderKeep(); }
+  else if (a === 'mk-del-no'){ mk.confirmDel = null; mkRerenderKeep(); }
+  else if (a === 'mk-del-yes') mkDelete(id);
+  else if (a === 'mk-ph-remove' && f){
+    const i = Number(t.dataset.i), img = f.images[i]; if (!img) return;
+    if (img.blob) URL.revokeObjectURL(img.url);
+    if (img.path){ if (f.uploaded.includes(img.path)){ f.uploaded = f.uploaded.filter(p => p !== img.path); mkApi().removeImages([img.path]).catch(() => {}); } else f.removed.push(img.path); }
+    f.images.splice(i, 1); mkRerenderKeep();
+  }
+  else if (a === 'mk-ph-cover' && f){ const i = Number(t.dataset.i); if (f.images[i]){ f.images.unshift(f.images.splice(i, 1)[0]); mkRerenderKeep(); } }
+  else if (a === 'mk-cancel'){ const back = f && f.id ? '#listing-' + f.id : '#market'; mkClearForm(); mk.form = null; mk.formErr = null; location.hash = back; }
+  else if (a === 'mk-from-dev'){ const d = devices.find(x => x.id === id); if (d) mkFromDevice(d); }
+}
+let mkQTimer = null;
+function mkChange(t){
+  if (t.id === 'mk-kind'){ mk.kind = t.value; mkLoad(false); }
+  else if (t.id === 'mk-comuna'){ mk.comuna = t.value; mkLoad(false); }
+  else if (t.id === 'mk-sort'){ mk.sort = t.value; mkLoad(false); }
+  else if (t.id === 'mk-files'){ const files = Array.from(t.files || []); t.value = ''; mkAddPhotos(files); }
+  else if (t.dataset.act === 'mk-status') mkSetStatus(t.dataset.id, t.value);
+  else if (t.dataset.mf && mk.form){ mkReadField(t); if (['kind','category'].includes(t.dataset.mf)) mkRerenderKeep(); }
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'mk-q'){ mk.q = t.value; clearTimeout(mkQTimer); mkQTimer = setTimeout(() => mkLoad(false), 300); }
+  else if (t.id === 'mk-msg') mk.draft = t.value;
+  else if (t.dataset && t.dataset.mf && mk.form && t.type !== 'radio' && t.type !== 'checkbox'){
+    mk.form[t.dataset.mf] = t.value;
+    if (t.id === 'mf-desc'){ const n = $('mf-desc-n'); if (n) n.textContent = t.value.length + '/2000'; }
+  }
+});
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'mk-msg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); mkSend(); } });
+function dashMarketCard(){
+  const R = window.__revive || {};
+  const body = !R.configured ? L('Explora aparatos usados de tu comuna o publica los tuyos para que sigan en uso.','Browse used devices in your comuna, or list yours so they stay in use.')
+    : !R.user ? L('Inicia sesión para publicar, guardar favoritos y escribir a quienes publican.','Sign in to post, save favourites and message people who list devices.')
+    : mk.unread ? L('Tienes ' + mk.unread + ' mensaje(s) sin leer.','You have ' + mk.unread + ' unread message(s).') : L('Publica lo que ya no usas, o encuentra algo para reparar.','List what you no longer use, or find something to repair.');
+  return '<section class="card" style="display:grid;gap:10px"><h3>' + esc(L('Mercado Revive','Revive Marketplace')) + '</h3><p class="small muted">' + esc(body) + '</p><div class="aibtns"><a class="btn sm" href="#market">' + esc(L('Explorar','Explore')) + '</a>' +
+    (R.user ? '<a class="btn ghost sm" href="#market-mine">' + esc(L('Mis publicaciones','My listings')) + '</a>' + (mk.unread ? '<a class="btn ghost sm" href="#market-msgs">' + esc(L('Mensajes','Messages')) + ' (' + mk.unread + ')</a>' : '') : '') + '</div></section>';
 }
 
 // ================= FOOTER =================
@@ -1645,9 +2858,9 @@ function renderFooter(){
   $('footer').innerHTML = '<div class="wrap">' +
     '<div><div class="brand" style="font-size:1.4rem">REVIVE</div><p style="margin-top:8px;opacity:.85;max-width:36ch">' + esc(L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.','A tool for Santiago households to decide what to do with every unused device.')) + '</p>' +
       '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
-    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
+    '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li><li><a href="#market">' + esc(L('Mercado de aparatos','Device marketplace')) + '</a></li></ul></div>' +
     '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
-    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu correo, tu cajón y tus planes. Puedes borrarla cuando quieras.','Your account stores your email, your drawer and your plans. You can delete it at any time.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
+    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu correo, tu perfil, tu cajón, tus planes, tus publicaciones y mensajes. Puedes borrarla cuando quieras.','Your account stores your email, profile, drawer, plans, listings and messages. You can delete it at any time.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
       '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
     '<p class="fine">' + esc(L('Prototipo. Todos los hogares, aparatos, destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. All sample households, devices, destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
   $('footer').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));

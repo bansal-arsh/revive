@@ -19,15 +19,34 @@ It takes about 15 minutes. You need a free Supabase account (<https://supabase.c
 
 1. In the left menu, open **SQL Editor** → **New query**.
 2. Paste the whole of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It should say *Success. No rows returned*.
-3. Open **Table Editor**: you should see `drawers` and `plans`, each marked as having row level security (RLS) on.
+3. Open **Table Editor**: you should see `drawers`, `plans`, `profiles`, `listings`, `favourites` and `messages`, each marked as having row level security (RLS) on.
+4. Open **Storage**: you should see two public buckets, `listing-images` and `avatars`.
 
-Running the file again later is safe; it updates the rules without deleting data.
+Running the file again later is safe; it updates the rules without deleting data. **If you set Revive up before Settings and the Marketplace existed, run the file again**: the site shows "run the updated supabase/schema.sql" until you do.
 
 ## 3. Turn on email accounts
 
 1. **Authentication → Sign In / Providers → Email**: make sure it is **enabled**.
 2. Keep **Confirm email** on (the default). New accounts then get an email with a link; opening it confirms the address and brings them back to Revive, signed in. Turning it off lets people sign in straight away, which is handy for a demo but means anyone can sign up with an address that isn't theirs.
 3. Set the **minimum password length** to **8**, to match what the website asks for.
+
+### Google and Apple sign-in (optional)
+
+The sign-in page shows **Continue with Google** and **Continue with Apple**. Each button stays greyed out until its provider is turned on in Supabase. Both providers redirect back to `https://<your-project>.supabase.co/auth/v1/callback`. Copy the exact address from the provider's page in Supabase.
+
+**Google**
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services** → **OAuth consent screen**, set up the consent screen (app name "Revive", support email, and your Render address as an authorised domain).
+2. **Credentials → Create credentials → OAuth client ID** → **Web application**. Under **Authorised redirect URIs**, add the Supabase callback address.
+3. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on and paste the **Client ID** and **Client secret**.
+
+**Apple** (needs a paid Apple Developer account)
+
+1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list) create a **Services ID** with **Sign in with Apple** on. Add your Supabase project's domain (`<your-project>.supabase.co`) and the callback address as the return URL.
+2. Create a **Sign in with Apple key** and download the `.p8` file.
+3. In Supabase, **Authentication → Sign In / Providers → Apple**: turn it on and fill in the Services ID, Team ID, Key ID and the key. Supabase explains how to turn the key into the secret it asks for.
+
+People who sign in with Google or Apple get a profile with the name and photo the provider shares. They can create a password later in **Settings → Password & sign-in**.
 
 ## 4. Tell Supabase where the website lives
 
@@ -50,11 +69,13 @@ These two values are meant to be public, so committing them is fine: what each p
 ## 6. Check it works
 
 1. Start the API on your computer (README, step 4) and open <http://localhost:8000>.
-2. **Sign in** (top menu) → **Create account** with an email and a password of at least 8 characters.
-3. Open the confirmation email and click the link. You land back on Revive, signed in.
+2. **Sign in** (top right) → **Create account** with an email and a password of at least 8 characters.
+3. Open the confirmation email and click the link (in the same browser). You land on your dashboard, signed in.
 4. In **My Drawer**, choose **My household** and add a device. In Supabase, **Table Editor → drawers** now has a row for you. Sign in on a second phone with the same account: the device is there.
 5. Choose a destination, save a plan and copy its ID. Sign out, then **Dashboard → Open a plan by ID**: it opens without signing in.
-6. Sign out, then **Sign in → Forgot my password**. The email link brings you to a **Choose a new password** form.
+6. Sign out, then **Sign in → Forgot your password?**. The email link brings you to a **Choose a new password** form.
+7. Click your profile picture (top right) → **Settings**. Add a photo, a name and a @username, and switch the language. In Supabase, **Table Editor → profiles** shows your changes and **Storage → avatars** has your photo.
+8. **Marketplace → List a device**: add two photos and publish. Open the listing in a private window while signed out: anyone can see it. Sign in there with a second account, tap the heart, then **Message the seller**. Back in the first account, the profile picture shows an unread badge and **Messages** has the conversation.
 
 ## Running it on your computer
 
@@ -69,13 +90,20 @@ If you open the site from another address (for example the Claude preview on por
 | Email + password | Supabase Auth (the password is stored only as a hash) | Only Supabase. Not in Revive's tables |
 | Drawer, devices, plan list | `drawers`, one row per account | Only that person |
 | A saved plan | `plans`, one row per plan | Anyone with the exact plan ID, through `get_plan()`. Only the owner can change or delete it; nobody can list other people's plans |
-| Photos and video frames | Not stored. Sent to the Revive API and its AI model for one check | — |
+| Profile: name, @username, photo, comuna, language, notification choices | `profiles`, one row per account; photo in the `avatars` bucket | The owner. Name, @username, photo and comuna are also shown to people who see that person's listings or message them, through `public_profiles()`. Language and notification choices never are |
+| Marketplace listings and their photos | `listings`; photos in the `listing-images` bucket | Everyone, including signed-out visitors. Only the owner can change or delete them |
+| Favourites | `favourites` | Only that person |
+| Messages | `messages` | Only the two people in the conversation. Anyone signed in can write to a listing's owner; the owner can only reply to people who wrote first |
+| Photos and video frames for the AI camera | Not stored. Sent to the Revive API and its AI model for one check | — |
 
-**Delete my account** (on the account page) asks for the password again, then deletes the login. The drawer and every plan the person saved are deleted with it.
+**Settings → Account → Delete my account** asks for the password again (or, for Google / Apple accounts without a password, the email address). It then removes the person's photos from Storage and deletes the login. Their drawer, plans, profile, listings, favourites and messages are deleted with it.
+
+Notifications are shown while Revive is open: a message toast with an unread badge, reminders before a handover, and optional browser notifications. Revive doesn't send email notifications. Those would need a server-side sender, such as a Supabase Edge Function triggered by new rows in `messages`.
 
 ## Before a real pilot
 
 - Set up your own email sender: **Authentication → Emails → SMTP Settings**. While you're there, translate the email templates into Spanish.
 - Turn on **CAPTCHA** (**Authentication → Attack Protection**) so bots can't mass-create accounts.
+- Decide how listings and messages get moderated. Revive has no reporting or blocking yet, and no rate limit on messages beyond Supabase's own API limits.
 - Write a privacy notice that names Supabase and the AI model provider as processors, and get your organisers' guidance on consent.
 - Replace the fictional destinations with verified ones, and check each publisher's terms first.
