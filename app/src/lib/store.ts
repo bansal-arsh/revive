@@ -142,7 +142,8 @@ const subscribe = (l: () => void) => {
 };
 // Re-renders the calling screen after every commit().
 export function useStore() {
-  useSyncExternalStore(subscribe, () => version);
+  // The third argument is for the web build's server render, which has no store updates.
+  useSyncExternalStore(subscribe, () => version, () => version);
   return S;
 }
 
