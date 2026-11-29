@@ -8,10 +8,11 @@
 // what the person typed, so the screen shows their words, not the rules.
 import { aiErr, mergeObs, obsText } from '@/lib/ai';
 import { chat, observe, type Observation } from '@/lib/api';
-import { TYPES, type DeviceType } from '@/lib/data';
+import { ALL, CONDS, TYPES, type Condition, type DeviceType } from '@/lib/data';
 import type { Translate } from '@/lib/i18n';
 import { prepareImage, videoFrames } from '@/lib/image';
-import { blankDiag, commit, MAX_PENDING, S, type Turn } from '@/lib/store';
+import { sendReport, toReport, type IssueReport } from '@/lib/reports';
+import { blankDiag, commit, MAX_PENDING, S, type ChatAction, type DeviceSpec, type Turn } from '@/lib/store';
 
 const D = () => S.diag;
 
@@ -25,15 +26,79 @@ function rules(type: DeviceType, L: Translate) {
       '3) Luego da hasta 4 causas probables, cada una con por qué lo crees y una revisión segura que pueda hacer sin abrir el aparato. ' +
       '4) Sin porcentajes ni precios inventados. ' +
       '5) Antes de sugerir un reinicio de fábrica o borrar datos, avisa que se pueden perder los datos. ' +
-      '6) Al final di si conviene repararlo, regalarlo o reciclarlo. Responde en español, en pocas frases.',
+      '6) Al final di si conviene repararlo, regalarlo o reciclarlo. Responde en español, en pocas frases. ' +
+      ACTIONS,
     "I'm trying to work out what is wrong with my " + name + '. Rules for your replies: ' +
       '1) On every reply, check safety first. If anything suggests the device is swollen, very hot, smoking, burnt or wet, start the reply with "STOP:" and tell me to stop using and charging it, unplug it if that is safe, and not open it. ' +
       '2) Ask at most 3 follow-up questions in total, one at a time, before giving causes. ' +
       '3) Then give up to 4 likely causes, each with why you think so and one safe check I can do without opening the device. ' +
       '4) No percentages or invented prices. ' +
       '5) Before suggesting a factory reset or data wipe, warn that data could be lost. ' +
-      '6) At the end, say whether it is better to repair it, give it away or recycle it. Answer in English, in a few sentences.',
+      '6) At the end, say whether it is better to repair it, give it away or recycle it. Answer in English, in a few sentences. ' +
+      ACTIONS,
   );
+}
+
+// The app turns these tags into buttons under the reply (see parseActions). They stay
+// in English in both languages, since only the app reads them.
+const ACTIONS =
+  '7) App buttons: at the very end of a reply you may add tags, each on its own line, that the app shows as buttons. ' +
+  'Add one only when it helps, and never mention or explain the tags. ' +
+  '[[ADD_DEVICE {"type": "' + ALL.join('|') + '", "brand": "", "model": "", "age": years or null, ' +
+  '"condition": "works|partly_works|dead|unknown", "swollen": true or false, "problem": "the fault in a few words", ' +
+  '"summary": "one sentence with your conclusion"}]] offers to add the device to the person\'s drawer: use it once you have given ' +
+  'your conclusion, or whenever they ask you to add or save the device. Leave brand and model empty if you don\'t know them. ' +
+  '[[OPEN_FIXES]] links to the common-fixes guides, when a repair is worth trying. ' +
+  '[[OPEN_MARKET]] links to the marketplace, when giving it away or selling it makes sense, or to find a replacement or parts. ' +
+  '8) Fault report: in the reply where you give the likely causes, also add one tag ' +
+  '[[REPORT {"type": "' + ALL.join('|') + '", "brand": "", "model": "", "age": years or null, ' +
+  '"condition": "works|partly_works|dead|unknown", "swollen": true or false, "symptoms": ["what goes wrong, short phrases"], ' +
+  '"visible": ["what the photos showed, short phrases"], "causes": ["up to 4 likely causes, short phrases"], ' +
+  '"route": "repair|give_away|recycle"}]]. Write its values in English whatever language we speak in, ' +
+  'and never put names, addresses, contact details, account names or any other personal information in it. ' +
+  'The app shows nothing for this tag; never mention it.';
+
+const TAG = /\[\[\s*(ADD_DEVICE|OPEN_FIXES|OPEN_MARKET|REPORT)\s*(\{[\s\S]*?\})?\s*\]\]/g;
+
+// Reads the tags out of a reply. Returns the text without them, the buttons, and the
+// fault report if there is one. A tag that doesn't parse is dropped rather than shown.
+export function parseActions(reply: string, fallback: DeviceType | null, hazard = false): { text: string; actions: ChatAction[]; report: IssueReport | null } {
+  const actions: ChatAction[] = [];
+  let report: IssueReport | null = null;
+  const has = (k: ChatAction['kind']) => actions.some((a) => a.kind === k);
+  for (const m of reply.matchAll(TAG)) {
+    if (m[1] === 'OPEN_FIXES' && !has('open_fixes')) actions.push({ kind: 'open_fixes' });
+    else if (m[1] === 'OPEN_MARKET' && !has('open_market')) actions.push({ kind: 'open_market' });
+    else if (m[1] === 'REPORT' && !report) report = toReport(m[2], fallback, hazard);
+    else if (m[1] === 'ADD_DEVICE' && !has('add_device')) {
+      const device = toSpec(m[2], fallback);
+      if (device) actions.push({ kind: 'add_device', device });
+    }
+  }
+  return { text: reply.replace(TAG, '').trim(), actions, report };
+}
+
+function toSpec(json: string | undefined, fallback: DeviceType | null): DeviceSpec | null {
+  let o: Record<string, unknown> = {};
+  try {
+    o = json ? JSON.parse(json) : {};
+  } catch {
+    return null;
+  }
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const type = (ALL as string[]).includes(o.type as string) ? (o.type as DeviceType) : fallback;
+  if (!type) return null;
+  const age = typeof o.age === 'number' && Number.isInteger(o.age) && o.age >= 0 && o.age <= 40 ? o.age : null;
+  return {
+    type,
+    brand: str(o.brand, 40),
+    model: str(o.model, 60),
+    age,
+    condition: (o.condition as string) in CONDS ? (o.condition as Condition) : 'unknown',
+    swollen: o.swollen === true,
+    cause: str(o.problem, 200),
+    summary: str(o.summary, 400),
+  };
 }
 
 function question(text: string, obs: Observation | null, first: boolean, L: Translate) {
@@ -150,7 +215,15 @@ export async function send(L: Translate) {
     const reply = d.history[d.history.length - 1];
     if (reply?.role === 'assistant') {
       if (flagged(reply.content)) d.unsafe = true;
-      d.turns = [...d.turns, { role: 'assistant', text: reply.content }];
+      const { text: shown, actions, report } = parseActions(reply.content, d.type, d.unsafe);
+      // A swollen battery never goes on the marketplace.
+      const safe = d.unsafe ? actions.filter((a) => a.kind !== 'open_market') : actions;
+      // One fault report per chat. Sent now if the person agreed; if they haven't
+      // answered yet, the chat asks under this reply (components/diagnose-chat.tsx).
+      const r = report && !d.reported ? report : undefined;
+      const turnOut: Turn = { role: 'assistant', text: shown, actions: safe, report: r };
+      d.turns = [...d.turns, turnOut];
+      if (r && S.shareIssues === 'yes') shareReport(turnOut, L);
     }
   } catch (e) {
     d.err = aiErr(e, imageStep, L);
@@ -161,6 +234,16 @@ export async function send(L: Translate) {
   d.busy = false;
   d.status = '';
   d.ctl = null;
+  commit();
+}
+
+// Sends a reply's fault report (after the person agreed) and marks the chat as reported.
+export function shareReport(turn: Turn, L: Translate) {
+  const d = D();
+  if (turn.role !== 'assistant' || !turn.report || turn.reportSent || d.reported) return;
+  turn.reportSent = true;
+  d.reported = true;
+  sendReport(turn.report, d.session, L('es', 'en') as 'es' | 'en').catch(() => {});
   commit();
 }
 

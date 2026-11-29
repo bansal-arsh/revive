@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-// Spanish first, with an English switch, like the website. The choice is kept
-// under the same key the website uses in localStorage.
+// English by default, with a Spanish switch. The choice is kept under the same
+// key the website uses in localStorage.
 export type Lang = 'es' | 'en';
 export type Translate = (es: string, en: string) => string;
 
@@ -10,10 +10,10 @@ const KEY = 'revive-lang';
 
 type LangValue = { lang: Lang; L: Translate; setLang: (l: Lang) => void };
 
-const LangContext = createContext<LangValue>({ lang: 'es', L: (es) => es, setLang: () => {} });
+const LangContext = createContext<LangValue>({ lang: 'en', L: (_es, en) => en, setLang: () => {} });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('es');
+  const [lang, setLangState] = useState<Lang>('en');
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)

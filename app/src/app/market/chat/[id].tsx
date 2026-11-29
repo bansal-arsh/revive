@@ -12,6 +12,7 @@ import { Fonts, Gutter } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLang } from '@/lib/i18n';
 import { fmtPrice, getConversation, personName, messages as loadMessages, onMessage, send, type Conversation, type Message } from '@/lib/market';
+import { setOpenChat } from '@/lib/notify';
 import { useStore } from '@/lib/store';
 
 export default function Chat() {
@@ -27,6 +28,12 @@ export default function Chat() {
   const [err, setErr] = useState('');
   const list = useRef<ComponentRef<typeof FlatList<Message>>>(null);
   const me = S.user?.uid;
+
+  // While this chat is open, its messages don't also pop up as notifications.
+  useEffect(() => {
+    setOpenChat(id);
+    return () => setOpenChat(null);
+  }, [id]);
 
   useEffect(() => {
     getConversation(id).then(setConv).catch(() => setConv(null));
@@ -112,7 +119,7 @@ export default function Chat() {
             <AlertText kind="danger">{err}</AlertText>
           </Alert>
         )}
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', padding: 10, paddingHorizontal: Gutter, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, paddingHorizontal: Gutter, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.surface }}>
           <Input
             value={draft}
             onChangeText={setDraft}
@@ -122,7 +129,7 @@ export default function Chat() {
             style={{ flex: 1, minHeight: 44, maxHeight: 120, paddingTop: 10 }}
             editable={conv !== null}
           />
-          <Btn sm disabled={!draft.trim() || busy || conv === null} onPress={submit} style={{ marginBottom: 2 }}>
+          <Btn sm disabled={!draft.trim() || busy || conv === null} onPress={submit} style={{ alignSelf: 'center' }}>
             {L('Enviar', 'Send')}
           </Btn>
         </View>

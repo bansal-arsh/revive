@@ -6,10 +6,11 @@ import { Alert as Dialog, Linking, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/art';
 import { go, LangSwitch, Page } from '@/components/page';
-import { Accordion, Alert, Btn, Card, Field, Input, Link, Row, Seg, Select, T } from '@/components/ui';
+import { Accordion, Alert, Btn, Card, Field, Input, Link, Row, Seg, Select, T, Toggle } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { cleanUsername, revive, USERNAME } from '@/lib/backend';
 import { COMUNAS } from '@/lib/data';
+import { setShareIssues } from '@/lib/reports';
 import { useLang, type Translate } from '@/lib/i18n';
 import { myProfile, updateProfile, type Profile } from '@/lib/market';
 import { commit, useStore } from '@/lib/store';
@@ -294,6 +295,7 @@ function SignIn({ msg }: { msg: React.ReactNode }) {
 function Settings() {
   const c = useTheme();
   const { L } = useLang();
+  const S = useStore();
   const row = (icon: IconName, title: string, right: React.ReactNode) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
       <Icon name={icon} color={c.muted} size={22} />
@@ -313,9 +315,20 @@ function Settings() {
       <Card style={{ paddingVertical: 6 }}>{row('globe', L('Idioma', 'Language'), <LangSwitch onDark={false} />)}</Card>
       <Accordion title={L('Privacidad', 'Privacy')}>
         {li(L('Solo pedimos la comuna.', 'We only ask for your comuna.'))}
-        {li(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.', 'Photos and videos: only sent to the AI for the check, never saved.'))}
+        {li(L('Fotos y videos: solo se envían a Revo IA para la revisión y no se guardan.', 'Photos and videos: only sent to Revo AI for the check, never saved.'))}
         {li(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.', 'Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.'))}
         {li(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.', 'On the marketplace, others see your name, comuna and listings.'))}
+        {li(
+          L(
+            'Reportes anónimos de fallas (solo si aceptas): el tipo de aparato, marca, modelo, edad y estado, y un resumen de Revo IA de los síntomas y causas probables. Revive puede compartirlos o venderlos a fabricantes. Nunca incluyen tu cuenta, tu comuna, tus fotos ni lo que escribiste.',
+            "Anonymous fault reports (only if you agree): the device type, brand, model, age and condition, and Revo AI's summary of the symptoms and likely causes. Revive may share or sell them to manufacturers. They never include your account, comuna, photos or what you typed.",
+          ),
+        )}
+        <Toggle
+          label={L('Compartir reportes anónimos de fallas', 'Share anonymous fault reports')}
+          value={S.shareIssues === 'yes'}
+          onChange={(v) => setShareIssues(v ? 'yes' : 'no')}
+        />
       </Accordion>
       <Accordion title={L('Acerca de Revive', 'About Revive')}>
         <T v="small">{L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.', 'A tool for Santiago households to decide what to do with every unused device.')}</T>
@@ -330,12 +343,6 @@ function Settings() {
             </T>
           </View>
         ))}
-        <T v="small" muted>
-          {L(
-            'Prototipo. Todos los destinos de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.',
-            'Prototype. All sample destinations are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.',
-          )}
-        </T>
       </Accordion>
     </View>
   );

@@ -27,7 +27,7 @@ export function DeviceForm({ startStep = 1, onDone }: { startStep?: number; onDo
   };
   const titles = [
     L('El aparato', 'Device'),
-    L('Fotos o video + revisión con IA (opcional)', 'Photos or video + AI check (optional)'),
+    L('Fotos o video + revisión con Revo IA (opcional)', 'Photos or video + Revo AI check (optional)'),
     L('Más detalles (opcional)', 'More details (optional)'),
     L('Ubicación', 'Location'),
   ];
@@ -142,8 +142,8 @@ export function DeviceForm({ startStep = 1, onDone }: { startStep?: number; onDo
             </View>
             <T v="small" muted style={{ fontSize: 12.8, lineHeight: 19 }}>
               {L(
-                'Solo pedimos la comuna. Nunca tu dirección, nombre ni teléfono. Las fotos o videos solo se usan para la revisión con IA y no se guardan.',
-                'We only ask for your comuna. Never your address, name or phone number. Photos or videos are only used for the AI check and are not saved.',
+                'Solo pedimos la comuna. Nunca tu dirección, nombre ni teléfono. Las fotos o videos solo se usan para la revisión con Revo IA y no se guardan.',
+                'We only ask for your comuna. Never your address, name or phone number. Photos or videos are only used for the Revo AI check and are not saved.',
               )}
             </T>
             {!!err && (

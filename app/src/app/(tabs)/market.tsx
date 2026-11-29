@@ -1,7 +1,7 @@
 // Marketplace: people list old devices; others find them and
 // message the seller. Laid out like a marketplace feed: actions on top, search,
 // category chips, then a two-column grid of listings.
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, useWindowDimensions, View } from 'react-native';
 
@@ -24,7 +24,14 @@ export default function Market() {
   const S = useStore();
   const { width } = useWindowDimensions();
   const [q, setQ] = useState('');
+  const { cat } = useLocalSearchParams<{ cat?: string }>();
   const [category, setCategory] = useState<DeviceType | 'all'>('all');
+  // Opened from Revo AI with ?cat=phone etc.: show that kind of device.
+  const [seenCat, setSeenCat] = useState<string | undefined>(undefined);
+  if (cat !== seenCat) {
+    setSeenCat(cat);
+    if (cat && (ALL as string[]).includes(cat)) setCategory(cat as DeviceType);
+  }
   const [comuna, setComuna] = useState<string>('all');
   const [free, setFree] = useState(false);
   const [items, setItems] = useState<Listing[] | null>(null);
