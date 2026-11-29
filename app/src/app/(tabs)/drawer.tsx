@@ -68,9 +68,7 @@ function DrawerBody() {
 
   return (
     <View>
-      <T v="lead" style={{ fontSize: 16, lineHeight: 24 }}>{L('Agrega cada aparato. Revive sugiere un camino; tú decides.', 'Add each device. Revive suggests a route; you decide.')}</T>
-
-      <View style={{ marginTop: 18 }}>
+      <View>
         <DiagnoseChat />
       </View>
 

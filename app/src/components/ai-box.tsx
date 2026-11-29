@@ -8,7 +8,7 @@ import { CamIcon } from '@/components/art';
 import { CameraModal } from '@/components/camera-modal';
 import { ActionSheet, toast } from '@/components/sheet';
 import { AiTag, Alert, AlertText, Btn, Checkbox, Field, Input, Link, Row, Skeleton, T } from '@/components/ui';
-import { Fonts, Radius } from '@/constants/theme';
+import { Fonts, Radius, Zen } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addCameraShot, addMedia, aiAnalyze, aiApply, aiAsk, aiRemove, aiReset, aiSeedQuestion, aiStop, lastReply, limitMsg } from '@/lib/ai';
 import { API_BASE, type Observation } from '@/lib/api';
@@ -56,7 +56,7 @@ export function AiBox() {
 
   const o = ai.obs;
   const bubble = (children: React.ReactNode, key?: string | number) => (
-    <View key={key} style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.line }]}>
+    <View key={key} style={[styles.bubble, { backgroundColor: '#FFFFFFCC', borderColor: Zen.glassEdge }]}>
       {children}
     </View>
   );

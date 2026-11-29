@@ -110,7 +110,7 @@ export function CameraModal({ visible, onClose, target }: { visible: boolean; on
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
-        <View style={[styles.dlg, { backgroundColor: c.surface }]}>
+        <View style={[styles.dlg, { backgroundColor: c.overlay }]}>
           <View style={styles.view}>
             {perm?.granted && visible && (
               <CameraView

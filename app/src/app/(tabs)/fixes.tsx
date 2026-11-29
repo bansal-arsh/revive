@@ -37,13 +37,8 @@ export default function Fixes() {
 
   return (
     <Page>
-      <T v="h2" style={{ fontSize: 24, lineHeight: 26 }}>{L('¿Se puede arreglar en vez de botarlo?', 'Can it be fixed instead of thrown away?')}</T>
-      <T v="lead" style={{ marginTop: 8, fontSize: 16, lineHeight: 24 }}>
-        {L('Fallas comunes, qué las suele causar y cuáles necesitan un técnico. No es un manual de reparación.', 'Common faults, what usually causes them, and which ones need a repairer. Not a repair manual.')}
-      </T>
-
       {back && (
-        <View style={{ backgroundColor: c.sageSoft, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, marginTop: 16, gap: 10 }}>
+        <View style={{ backgroundColor: c.sageSoft, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 16, gap: 10 }}>
           <T>
             {L('Estás revisando opciones para tu ', 'You are checking options for your ') + L(TYPES[back.type][0], TYPES[back.type][1]).toLowerCase() + ' (' + back.id + ').'}
           </T>
@@ -60,7 +55,7 @@ export default function Fixes() {
         </View>
       )}
 
-      <View style={{ gap: 10, marginVertical: 18 }}>
+      <View style={{ gap: 10, marginTop: back ? 18 : 0, marginBottom: 18 }}>
         <SearchBar
           value={S.fixQuery}
           onChange={(t) => {

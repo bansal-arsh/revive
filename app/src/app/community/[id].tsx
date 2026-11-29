@@ -102,7 +102,7 @@ export default function PostScreen() {
   if (example) {
     const t = exampleText(example, L);
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: 40, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }}>
+      <ScrollView style={{ flex: 1, backgroundColor: c.screen }} contentContainerStyle={{ paddingBottom: 40, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }}>
         <Stack.Screen options={{ title: L('Ejemplo', 'Example') }} />
         <ProjectArt name={example.art} width={w} />
         <View style={{ padding: Gutter, gap: 14 }}>
@@ -123,14 +123,14 @@ export default function PostScreen() {
 
   if (post === undefined)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, alignItems: 'center', justifyContent: 'center' }}>
         <Stack.Screen options={{ title: '' }} />
         <ActivityIndicator color={c.muted} />
       </View>
     );
   if (!post)
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter }}>
         <Stack.Screen options={{ title: L('Publicación', 'Post') }} />
         <T muted>{L('Esta publicación ya no existe.', 'This post no longer exists.')}</T>
       </View>
@@ -139,7 +139,7 @@ export default function PostScreen() {
   const mine = uid === post.author_id;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.screen }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Stack.Screen options={{ title: L('Proyecto', 'Project') }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 40, maxWidth: MaxWidth, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {post.photos.length > 0 && <Photos paths={post.photos} width={w} />}
