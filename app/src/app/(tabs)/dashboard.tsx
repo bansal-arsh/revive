@@ -1,5 +1,4 @@
-// Dashboard (the website's #dashboard page).
-import { type ReactNode } from 'react';
+// Dashboard (the website's #dashboard page). "My impact" is on My Drawer (components/impact.tsx).
 import { StyleSheet, Text, View } from 'react-native';
 
 import { go, Page } from '@/components/page';
@@ -13,7 +12,6 @@ import {
   destsFor,
   DESTS,
   fmtDate,
-  fmtKg,
   iso,
   needsWipe,
   routeOf,
@@ -22,21 +20,17 @@ import {
   suggest,
   TODAY,
   TYPES,
-  WEIGHT,
   wipeDone,
   type Device,
-  type Route,
 } from '@/lib/data';
 import { useLang, type Translate } from '@/lib/i18n';
 import { commit, homeComuna, myDevices, persistMine, resetForm, S as Store, useStore } from '@/lib/store';
 
 export default function Dashboard() {
   const c = useTheme();
-  const { L, lang } = useLang();
+  const { L } = useLang();
   useStore();
   const list = myDevices();
-  const delivered = list.filter((d) => d.status === 'delivered');
-  const kg = (arr: Device[]) => arr.reduce((s, d) => s + (WEIGHT[d.type] || 0), 0);
 
   const actions: string[] = [];
   list.forEach((d) => {
@@ -56,25 +50,13 @@ export default function Dashboard() {
     go('/device');
   };
 
-  const kpi = (n: string | number, l: string) => (
-    <View key={l} style={[styles.kpi, { backgroundColor: c.surface, borderColor: c.line }]}>
-      <Text style={{ fontFamily: Fonts.display900, fontSize: 26, lineHeight: 29, color: c.ink, fontVariant: ['tabular-nums'] }}>{n}</Text>
-      <T v="small" muted style={{ fontSize: 13.4 }}>{l}</T>
-    </View>
-  );
-
   return (
     <Page>
       <View style={{ gap: 12, marginBottom: 16 }}>
         <T v="lead" style={{ fontSize: 16, lineHeight: 24 }}>{L('Mi cajón', 'My drawer') + ' · ' + homeComuna()}</T>
       </View>
 
-      <View style={styles.kpis}>
-        {kpi(list.length, L('aparatos en el inventario', 'devices inventoried'))}
-        {kpi(delivered.length, L('aparatos entregados', 'devices handed over'))}
-      </View>
-
-      <View style={{ gap: 24, marginTop: 24 }}>
+      <View style={{ gap: 24, marginTop: 8 }}>
         {/* next actions */}
         <View style={[styles.next, { backgroundColor: c.navbg }]}>
           <T v="h3" color={c.navink}>
@@ -190,28 +172,6 @@ export default function Dashboard() {
           </View>
         </Card>
 
-        {/* impact */}
-        <Card>
-          <T v="h3">{L('Mi impacto', 'My impact')}</T>
-          <View style={{ gap: 10, marginTop: 12 }}>
-            <ImpactRow a={null} b={<Hd>{L('Confirmado', 'Confirmed')}</Hd>} />
-            {(['repair', 'give_away', 'recycle'] as Route[]).map((r) => (
-              <ImpactRow
-                key={r}
-                a={<Pill kind={r}>{L(ROUTES[r][0], ROUTES[r][1])}</Pill>}
-                b={<V>{delivered.filter((d) => routeOf(d) === r).length}</V>}
-              />
-            ))}
-            <ImpactRow a={<T v="small">{L('Fuera del cajón', 'Out of the drawer')}</T>} b={<V>{delivered.length}</V>} />
-            <ImpactRow a={<T v="small">{L('kg estimados', 'Est. kg')}</T>} b={<V>{fmtKg(kg(delivered), lang)}</V>} />
-          </View>
-          <T v="small" muted style={{ marginTop: 12 }}>
-            {L(
-              'Marcar un aparato como entregado no prueba que se recicló ni que se evitó un residuo. "Confirmado" significa que marcaste la entrega; el destino final es el que declara cada lugar.',
-              'Marking a device as delivered does not prove it was recycled or that waste was prevented. "Confirmed" means you marked the handover; the final route is what each place states.',
-            )}
-          </T>
-        </Card>
       </View>
     </Page>
   );
@@ -236,26 +196,7 @@ function deliver(d: Device, L: Translate) {
   toast(L('Marcado como entregado: ', 'Marked as delivered: ') + d.id);
 }
 
-const Hd = ({ children }: { children: string }) => {
-  const c = useTheme();
-  return <Text style={{ fontFamily: Fonts.mono, fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase', color: c.muted }}>{children}</Text>;
-};
-const V = ({ children }: { children: ReactNode }) => {
-  const c = useTheme();
-  return <Text style={{ fontFamily: Fonts.body600, fontSize: 14.1, color: c.ink, fontVariant: ['tabular-nums'] }}>{children}</Text>;
-};
-function ImpactRow({ a, b }: { a: ReactNode; b: ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      <View style={{ width: 120 }}>{a}</View>
-      <View style={{ flex: 1 }}>{b}</View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 20, marginBottom: 8 },
-  kpi: { width: '47.5%', borderWidth: 1, borderRadius: Radius.r, padding: 14, gap: 2 },
   item: { paddingVertical: 12 },
   next: { borderRadius: Radius.r, padding: 20, gap: 10 },
 });
