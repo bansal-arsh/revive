@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from app.images import MAX_MODEL_BYTES
 from app.main import app
 from app.model import ModelError, SpurModel, get_model
 from app.schemas import Observation
@@ -96,7 +97,11 @@ def test_observe_resizes_before_model(client, model):
     big = make_image("JPEG", size=(5000, 3000))
     res = client.post("/api/observe", json={"image": b64(big), "mime_type": "image/jpeg"})
     assert res.status_code == 200
-    assert Image.open(io.BytesIO(model.seen[0])).size == (3780, 2268)
+    seen = model.seen[0]
+    w, h = Image.open(io.BytesIO(seen)).size
+    # Within 4032 x 2268, same shape, and small enough for the model's context window.
+    assert w <= 3780 and h <= 2268 and w / h == pytest.approx(5000 / 3000, rel=0.02)
+    assert len(seen) <= MAX_MODEL_BYTES
 
 
 @pytest.mark.parametrize(
