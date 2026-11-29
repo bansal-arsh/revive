@@ -2,11 +2,13 @@ import base64
 from types import SimpleNamespace
 
 import pytest
+from google.genai import errors as genai_errors
 from openai import OpenAIError
 
 from app.model import (
     CHAT_PROMPT,
     OBSERVE_PROMPT,
+    GeminiModel,
     ModelError,
     ModelNotConfigured,
     SpurModel,
@@ -161,7 +163,9 @@ def test_chat_without_chat_key():
 
 
 @pytest.fixture
-def fresh_model():
+def fresh_model(monkeypatch):
+    # .env is loaded into the environment; without this a real Gemini key would pick Gemini.
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     get_model.cache_clear()
     yield
     get_model.cache_clear()
@@ -198,3 +202,128 @@ def test_get_model_overrides(monkeypatch, fresh_model):
     model = get_model()
     assert model.vision_model == "spur-gemma4"
     assert model.chat_model == "spur-gemma4"
+
+
+# ---------------------------------------------------------------- Gemini
+
+
+class FakeGeminiModels:
+    """Returns `replies` in turn (or the same one every time); an Exception is raised instead."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.kwargs = None
+        self.calls = []
+
+    def generate_content(self, **kwargs):
+        self.kwargs = kwargs
+        self.calls.append(kwargs["model"])
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(reply, Exception):
+            raise reply
+        return SimpleNamespace(text=reply)
+
+
+def gemini(*replies, fallback="gemini-lite"):
+    models = FakeGeminiModels(*replies)
+    return GeminiModel(SimpleNamespace(models=models), "gemini-vision", "gemini-chat", fallback), models
+
+
+def busy(code=503):
+    return genai_errors.ServerError(code, {"error": {"code": code, "message": "busy", "status": "UNAVAILABLE"}})
+
+
+def test_gemini_observe_sends_photo_and_prompt():
+    model, models = gemini(REPLY)
+    result = model.observe(b"photo-bytes", "image/png")
+
+    assert models.kwargs["model"] == "gemini-vision"
+    part = models.kwargs["contents"][0]
+    assert part.inline_data.data == b"photo-bytes"
+    assert part.inline_data.mime_type == "image/png"
+    config = models.kwargs["config"]
+    assert config.system_instruction == OBSERVE_PROMPT
+    assert config.response_mime_type == "application/json"
+    assert result.device_guess == "HP laptop"
+
+
+def test_gemini_chat_maps_roles():
+    model, models = gemini("Probably the battery.")
+    history = [
+        Message(role="user", content="It won't charge"),
+        Message(role="assistant", content="Does the light come on?"),
+        Message(role="user", content="No"),
+    ]
+    assert model.chat(history) == "Probably the battery."
+    assert models.kwargs["model"] == "gemini-chat"
+    assert [c.role for c in models.kwargs["contents"]] == ["user", "model", "user"]
+    assert models.kwargs["contents"][1].parts[0].text == "Does the light come on?"
+    assert models.kwargs["config"].system_instruction == CHAT_PROMPT
+
+
+@pytest.mark.parametrize("reply", [None, "", "  ", "<think>hmm</think>"])
+def test_gemini_chat_empty_reply(reply):
+    model, _ = gemini(reply)
+    with pytest.raises(ModelError):
+        model.chat([Message(role="user", content="hi")])
+
+
+def test_gemini_api_failure():
+    model, _ = gemini(RuntimeError("quota exceeded"))
+    with pytest.raises(ModelError):
+        model.observe(b"x", "image/jpeg")
+    with pytest.raises(ModelError):
+        model.chat([Message(role="user", content="hi")])
+
+
+def test_gemini_bad_observation():
+    model, _ = gemini("not json")
+    with pytest.raises(ModelError):
+        model.observe(b"x", "image/jpeg")
+
+
+def test_gemini_without_client():
+    model = GeminiModel(None)
+    with pytest.raises(ModelNotConfigured):
+        model.observe(b"x", "image/jpeg")
+    with pytest.raises(ModelNotConfigured):
+        model.chat([Message(role="user", content="hi")])
+
+
+def test_get_model_prefers_gemini(monkeypatch, fresh_model):
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-key")
+    monkeypatch.setenv("SPUR_VISION_API_KEY", "vision-key")
+    monkeypatch.delenv("GEMINI_VISION_MODEL", raising=False)
+    monkeypatch.setenv("GEMINI_CHAT_MODEL", "gemini-other")
+    model = get_model()
+    assert isinstance(model, GeminiModel)
+    assert model.client is not None
+    assert model.vision_model == "gemini-3.8-flash"
+    assert model.chat_model == "gemini-other"
+
+
+@pytest.mark.parametrize("code", [429, 500, 503, 504])
+def test_gemini_falls_back_when_busy(code):
+    model, models = gemini(busy(code) if code >= 500 else genai_errors.ClientError(code, {"error": {"code": code, "message": "quota"}}), "Probably the battery.")
+    assert model.chat([Message(role="user", content="hi")]) == "Probably the battery."
+    assert models.calls == ["gemini-chat", "gemini-lite"]
+
+
+def test_gemini_fallback_also_busy():
+    model, models = gemini(busy(), busy())
+    with pytest.raises(ModelError):
+        model.observe(b"x", "image/jpeg")
+    assert models.calls == ["gemini-vision", "gemini-lite"]
+
+
+def test_gemini_no_fallback_for_bad_request():
+    model, models = gemini(genai_errors.ClientError(400, {"error": {"code": 400, "message": "bad image"}}), REPLY)
+    with pytest.raises(ModelError):
+        model.observe(b"x", "image/jpeg")
+    assert models.calls == ["gemini-vision"]
+
+
+def test_gemini_uses_low_thinking():
+    model, models = gemini(REPLY)
+    model.observe(b"x", "image/jpeg")
+    assert models.kwargs["config"].thinking_config.thinking_level == "LOW"

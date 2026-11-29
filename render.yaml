@@ -11,6 +11,9 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.14"
+      - key: GEMINI_API_KEY
+        sync: false
+      # Only used when GEMINI_API_KEY is empty.
       - key: SPUR_VISION_API_KEY
         sync: false
       - key: SPUR_CHAT_API_KEY
