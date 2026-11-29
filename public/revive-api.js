@@ -6,14 +6,12 @@
 (function () {
   "use strict";
 
-  // Where the API runs once deployed, e.g. "https://revive-api.onrender.com".
-  // Leave empty until api/ is deployed; the AI camera then says it isn't connected.
-  const PRODUCTION_API = "";
+  // Once deployed, the API serves this page too, so it lives on the same address.
   // `uvicorn app.main:app --reload` serves the API here (see README, step 4).
   const LOCAL_API = "http://localhost:8000";
 
   const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
-  const base = (isLocal ? LOCAL_API : PRODUCTION_API).replace(/\/+$/, "");
+  const base = (isLocal ? LOCAL_API : location.origin).replace(/\/+$/, "");
 
   // Errors the page understands: {code, status, message}.
   // code: "not_configured" | "cancelled" | "offline" | "http" | "invalid_json"

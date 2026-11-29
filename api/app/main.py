@@ -1,16 +1,18 @@
-"""Revive AI camera API.
+"""Revive AI camera API, which also serves the website in public/.
 
 Run locally from the api folder:
     uvicorn app.main:app --reload
 """
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from app.images import prepare_image
@@ -19,6 +21,9 @@ from app.schemas import ChatRequest, ChatResponse, Message, Observation, Observe
 from app.validation import check_text_only, decode_image
 
 load_dotenv()
+
+# The website (public/ at the repo root), served at / next to the API.
+PUBLIC_DIR = Path(__file__).resolve().parents[2] / "public"
 
 app = FastAPI(title="Revive API")
 
@@ -80,3 +85,8 @@ def chat(body: ChatRequest, model: Model = Depends(get_model)) -> ChatResponse:
     except ValueError:
         raise ModelError from None
     return ChatResponse(history=[*history, Message(role="assistant", content=reply)])
+
+
+# Mounted last so /health and /api/* take priority over the website's files.
+if PUBLIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="site")
