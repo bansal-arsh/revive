@@ -1,6 +1,6 @@
 // The live camera dialog from the website ("Take photo or video"). "Record video"
 // keeps a still every 1.5 s, like an uploaded video: no recording file, no audio.
-// Used by the device form's AI check and by the Chat tab; each passes where shots go.
+// Used by the device form's AI check and by the drawer's AI chat; each passes where shots go.
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, StyleSheet, Text, View } from 'react-native';

@@ -1,4 +1,4 @@
-// The Chat tab: talk through what is wrong with a device, with photos or a
+// "Diagnose with AI" on My Drawer (components/diagnose-chat.tsx): talk through what is wrong with a device, with photos or a
 // short video, like the app's first chat screen. Same API calls as the device
 // form's AI check (lib/ai.ts): each photo goes to /api/observe, then the
 // conversation runs on /api/chat.

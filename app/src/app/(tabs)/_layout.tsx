@@ -1,23 +1,13 @@
-// The bottom tab bar: the website's five pages as app tabs, plus Chat (app only).
-import { Tabs } from 'expo-router';
-import { Text, View } from 'react-native';
+// The bottom tab bar: My Drawer (with the AI chat), Dashboard and Common Fixes.
+// The gear in each header opens Settings (account, language, privacy, About).
+import { router, Tabs } from 'expo-router';
+import { Pressable } from 'react-native';
 
-import { BrandIcon, Icon, type IconName } from '@/components/art';
-import { LangSwitch } from '@/components/page';
+import { Icon, type IconName } from '@/components/art';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLang } from '@/lib/i18n';
-import { signedIn, useStore } from '@/lib/store';
-
-function Brand() {
-  const c = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <BrandIcon color={c.navink} />
-      <Text style={{ fontFamily: Fonts.display900, fontSize: 20, letterSpacing: 1.2, color: c.navink }}>REVIVE</Text>
-    </View>
-  );
-}
+import { useStore } from '@/lib/store';
 
 export default function TabLayout() {
   const c = useTheme();
@@ -36,27 +26,29 @@ export default function TabLayout() {
         headerTitleStyle: { fontFamily: Fonts.display800, fontSize: 19 },
         headerTitleAlign: 'left',
         headerShadowVisible: false,
-        headerRight: () => <LangSwitch style={{ marginRight: 16 }} />,
+        headerRight: () => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={L('Ajustes', 'Settings')}
+            hitSlop={12}
+            onPress={() => router.push('/settings' as never)}
+            style={({ pressed }) => ({ marginRight: 16, opacity: pressed ? 0.7 : 1 })}>
+            <Icon name="gear" color={c.navink} size={24} />
+          </Pressable>
+        ),
         tabBarActiveTintColor: c.forest,
         tabBarInactiveTintColor: c.muted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line },
         tabBarLabelStyle: { fontFamily: Fonts.body600, fontSize: 11.5 },
         sceneStyle: { backgroundColor: c.bg },
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: L('Acerca de', 'About'), headerTitle: () => <Brand />, tabBarIcon: icon('home') }}
-      />
+      {/* index only redirects to My Drawer, so it has no tab. */}
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="drawer" options={{ title: L('Mi cajón', 'My Drawer'), tabBarIcon: icon('drawer') }} />
-      <Tabs.Screen name="chat" options={{ title: L('Diagnosticar con IA', 'Diagnose with AI'), tabBarLabel: 'Chat', tabBarIcon: icon('chat') }} />
       <Tabs.Screen name="dashboard" options={{ title: L('Mi panel', 'Dashboard'), tabBarIcon: icon('chart') }} />
       <Tabs.Screen
         name="fixes"
         options={{ title: L('Reparaciones comunes', 'Common Fixes'), tabBarLabel: L('Reparaciones', 'Fixes'), tabBarIcon: icon('wrench') }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{ title: signedIn() ? L('Mi cuenta', 'My account') : L('Iniciar sesión', 'Sign in'), tabBarIcon: icon('user') }}
       />
     </Tabs>
   );

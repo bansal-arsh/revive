@@ -1,6 +1,8 @@
-// Sign in / My account (the website's #account page).
+// Settings, opened from the gear in every tab's header: sign in / my account (the
+// website's #account page), language, privacy and About.
+import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/art';
 import { go, LangSwitch, Page } from '@/components/page';
@@ -28,7 +30,17 @@ function authErr(e: unknown, L: Translate) {
   return m ? L(m[0], m[1]) : L('Algo falló. Intenta de nuevo.', 'Something went wrong. Try again.') + (c ? ' (' + c + ')' : '');
 }
 
-export default function Account() {
+export default function SettingsScreen() {
+  const { L } = useLang();
+  return (
+    <>
+      <Stack.Screen options={{ title: L('Ajustes', 'Settings') }} />
+      <Account />
+    </>
+  );
+}
+
+function Account() {
   const { L } = useLang();
   const S = useStore();
   const u = S.user;
@@ -277,7 +289,7 @@ function Settings() {
   );
   return (
     <View style={{ marginTop: 32, gap: 12 }}>
-      <T v="eyebrow">{L('Ajustes', 'Settings')}</T>
+      <T v="eyebrow">{L('General', 'General')}</T>
       <Card style={{ paddingVertical: 6 }}>{row('globe', L('Idioma', 'Language'), <LangSwitch onDark={false} />)}</Card>
       <Accordion title={L('Privacidad', 'Privacy')}>
         {li(L('Solo pedimos la comuna.', 'We only ask for your comuna.'))}
@@ -289,9 +301,15 @@ function Settings() {
         <T v="small">{L('Una herramienta para que los hogares de Santiago decidan qué hacer con cada aparato en desuso.', 'A tool for Santiago households to decide what to do with every unused device.')}</T>
         {li(L('Contacto: [EQUIPO — agregar]', 'Contact: [TEAM — add]'))}
         {li(L('Proyecto para un evento sobre los ODS', 'Project for an SDG event'))}
-        <T v="small">
-          <Link onPress={() => go('/', { a: 'sources' })}>{L('Fuentes e investigación', 'Sources and research')}</Link>
-        </T>
+        <T v="small" bold>{L('Fuentes e investigación', 'Sources and research')}</T>
+        {SOURCES.map(([u, t]) => (
+          <View key={u} style={{ flexDirection: 'row', gap: 8 }}>
+            <T v="small">•</T>
+            <T v="small" style={{ flex: 1 }}>
+              <Link onPress={() => Linking.openURL(u).catch(() => {})}>{t}</Link>
+            </T>
+          </View>
+        ))}
         <T v="small" muted>
           {L(
             'Prototipo. Todos los hogares, aparatos, destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.',
@@ -302,3 +320,14 @@ function Settings() {
     </View>
   );
 }
+
+// Moved here from the removed About screen.
+const SOURCES: [string, string][] = [
+  ['https://santiagorecicla.mma.gob.cl/se-publica-nuevo-decreto-de-la-ley-rep-que-se-hace-cargo-de-la-gestion-de-residuos-electronicos-en-chile/', 'MMA Santiago Recicla — nuevo decreto REP para residuos electrónicos (25-05-2026)'],
+  ['https://portalinnova.cl/chile-y-las-nuevas-reglas-para-la-basura-electronica-celulares-y-computadores-entran-en-una-nueva-etapa-de-la-ley-rep/', 'Portal Innova — Decreto 22, estimación 2025'],
+  ['https://www.diariosustentable.com/2024/04/94-de-la-poblacion-reconoce-estar-poco-o-nada-informada-sobre-la-ley-rep-segun-sondeo-ipp-unab/', 'Diario Sustentable — encuesta IPP UNAB (n=2.047, 2023)'],
+  ['https://www.paiscircular.cl/economia-circular/el-29-de-los-chilenos-declara-reciclar-con-frecuencia-mientras-persiste-desconfianza-en-el-sistema-a-nivel-colectivo/', 'País Circular — Barómetro del reciclaje 2026'],
+  ['https://eldesconcierto.cl/hoja-ruta/avanza-el-reciclaje-electronico-nuevas-empresas-se-suman-traee-y-hay-700-puntos-recepcion-aparatos-n5460934', 'El Desconcierto — red TRAEE, 700+ puntos (30-07-2026)'],
+  ['https://santiagorecicla.mma.gob.cl/mapa/', 'Santiago Recicla — mapa de puntos de reciclaje'],
+  ['https://sdgs.un.org/goals/goal12', 'UN — SDG 12'],
+];

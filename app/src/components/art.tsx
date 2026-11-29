@@ -1,14 +1,10 @@
 // The website's drawings and icons, using the same SVG source. Colors written as
 // var(--name) are filled in from the theme, so they follow light and dark mode.
-import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import type { Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { DeviceType } from '@/lib/data';
-import { useLang } from '@/lib/i18n';
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
 // var(--repair-soft) -> c.repairSoft
 function fill(xml: string, c: Palette) {
@@ -21,83 +17,6 @@ function fill(xml: string, c: Palette) {
 function Svg({ xml, width, height, label }: { xml: string; width: number | string; height?: number | string; label?: string }) {
   const c = useTheme();
   return <SvgXml xml={fill(xml, c)} width={width} height={height} accessibilityLabel={label} />;
-}
-
-export function HeroArt() {
-  const { L } = useLang();
-  const xml =
-    '<svg viewBox="0 0 520 420">' +
-    '<path d="M290 280 C 360 280, 370 120, 440 110" fill="none" stroke="var(--repair)" stroke-width="3" stroke-dasharray="4 10"/>' +
-    '<path d="M290 300 C 370 300, 380 230, 440 225" fill="none" stroke="var(--give)" stroke-width="3" stroke-dasharray="4 10"/>' +
-    '<path d="M290 325 C 370 325, 380 340, 440 340" fill="none" stroke="var(--recycle)" stroke-width="3" stroke-dasharray="4 10"/>' +
-    '<g font-family="Figtree_700Bold" font-weight="700" font-size="15">' +
-    '<rect x="400" y="86" width="112" height="46" rx="23" fill="var(--repair-soft)" stroke="var(--repair)" stroke-width="1.5"/><text x="456" y="114" text-anchor="middle" fill="var(--repair)">' + esc(L('Reparar', 'Repair')) + '</text>' +
-    '<rect x="400" y="202" width="112" height="46" rx="23" fill="var(--give-soft)" stroke="var(--give)" stroke-width="1.5"/><text x="456" y="230" text-anchor="middle" fill="var(--give)">' + esc(L('Regalar', 'Give away')) + '</text>' +
-    '<rect x="400" y="317" width="112" height="46" rx="23" fill="var(--recycle-soft)" stroke="var(--recycle)" stroke-width="1.5"/><text x="456" y="345" text-anchor="middle" fill="var(--recycle)">' + esc(L('Reciclar', 'Recycle')) + '</text></g>' +
-    '<g fill="var(--surface)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round">' +
-    '<rect x="80" y="150" width="120" height="80" rx="6" transform="rotate(-6 140 190)"/><path d="M68 236 L214 222" />' +
-    '<rect x="200" y="120" width="44" height="86" rx="8" transform="rotate(10 222 163)"/>' +
-    '<rect x="150" y="196" width="70" height="56" rx="6" transform="rotate(4 185 224)"/>' +
-    '</g>' +
-    '<path d="M110 205 c20 -30 40 10 60 -12" fill="none" stroke="var(--sage)" stroke-width="3"/>' +
-    '<path d="M238 212 c 20 10 10 30 30 34" fill="none" stroke="var(--ink)" stroke-width="2"/>' +
-    '<rect x="40" y="240" width="270" height="140" rx="14" fill="var(--navbg)"/>' +
-    '<rect x="60" y="250" width="230" height="110" rx="10" fill="var(--sage-soft)"/>' +
-    '<rect x="140" y="345" width="70" height="12" rx="6" fill="var(--navbg)"/>' +
-    '<text x="175" y="306" text-anchor="middle" font-family="JetBrainsMono_400Regular" font-size="13" fill="var(--muted)">' + esc(L('mi cajón', 'my drawer')) + '</text>' +
-    '</svg>';
-  return (
-    <View style={{ width: '100%', maxWidth: 520, aspectRatio: 520 / 420, alignSelf: 'center' }}>
-      <Svg
-        xml={xml}
-        width="100%"
-        height="100%"
-        label={L('Un cajón con aparatos en desuso y tres caminos: reparar, regalar o reciclar', 'A drawer of unused devices with three paths: repair, give away or recycle')}
-      />
-    </View>
-  );
-}
-
-export function AiCamArt() {
-  const { L } = useLang();
-  const xml =
-    '<svg viewBox="0 0 360 440">' +
-    '<rect x="70" y="20" width="220" height="400" rx="30" fill="var(--navbg)"/>' +
-    '<rect x="84" y="54" width="192" height="250" rx="12" fill="var(--sage-soft)"/>' +
-    '<g transform="rotate(-8 180 180)"><rect x="118" y="110" width="124" height="150" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>' +
-    '<path d="M140 128 L170 170 L158 196 L196 232 L188 250" fill="none" stroke="var(--danger)" stroke-width="2"/><path d="M170 170 L214 160" fill="none" stroke="var(--danger)" stroke-width="1.6"/></g>' +
-    '<g fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round"><path d="M104 84v-18h18"/><path d="M256 84v-18h-18"/><path d="M104 274v18h18"/><path d="M256 274v18h-18"/></g>' +
-    '<line x1="100" x2="260" y1="150" y2="150" stroke="var(--lime)" stroke-width="2" opacity=".8"/>' +
-    '<rect x="96" y="316" width="168" height="64" rx="14" fill="var(--surface)"/>' +
-    '<rect x="108" y="328" width="26" height="16" rx="4" fill="var(--lime)"/><text x="121" y="340" text-anchor="middle" font-family="JetBrainsMono_500Medium" font-size="10" font-weight="600" fill="var(--lime-ink)">IA</text>' +
-    '<text x="142" y="341" font-family="Figtree_700Bold" font-size="12" font-weight="700" fill="var(--ink)">' + esc(L('Pantalla rota', 'Cracked screen')) + '</text>' +
-    '<text x="108" y="365" font-family="Figtree_400Regular" font-size="11.5" fill="var(--muted)">' + esc(L('¿El táctil responde?', 'Does touch still work?')) + '</text>' +
-    '<circle cx="180" cy="400" r="9" fill="none" stroke="var(--navink)" stroke-width="2.5"/>' +
-    '</svg>';
-  return (
-    <Svg
-      xml={xml}
-      width={260}
-      height={318}
-      label={L('Un celular apunta su cámara a una tablet con la pantalla rota y la IA responde', 'A phone points its camera at a tablet with a cracked screen and the AI replies')}
-    />
-  );
-}
-
-const STEPS = [
-  '<rect x="8" y="22" width="40" height="26" rx="4"/><path d="M20 22v-8h16v8M22 35h12"/>',
-  '<path d="M28 8v14"/><path d="M28 22 L12 40M28 22v20M28 22l16 18"/><circle cx="12" cy="44" r="4"/><circle cx="28" cy="46" r="4"/><circle cx="44" cy="44" r="4"/>',
-  '<path d="M28 50s-14-13-14-24a14 14 0 0 1 28 0c0 11-14 24-14 24z"/><circle cx="28" cy="26" r="5"/>',
-  '<rect x="9" y="12" width="38" height="36" rx="4"/><path d="M9 22h38M19 8v8M37 8v8M18 32l6 6 12-12"/>',
-];
-export function StepIcon({ i }: { i: number }) {
-  return (
-    <Svg
-      xml={'<svg viewBox="0 0 56 56" fill="none" stroke="var(--forest)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + STEPS[i] + '</svg>'}
-      width={56}
-      height={56}
-    />
-  );
 }
 
 const DEVICE: Record<DeviceType, string> = {
@@ -131,23 +50,12 @@ export function CamIcon({ color }: { color: string }) {
   );
 }
 
-export function BrandIcon({ color }: { color: string }) {
-  return (
-    <SvgXml
-      xml={'<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>'}
-      width={22}
-      height={22}
-    />
-  );
-}
-
 // Line icons in the same style as the website's device icons, for the tab bar and controls.
 const ICONS = {
-  home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
   drawer: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M10 14h4"/><path d="M6 9V5h12v4"/>',
   chart: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
   wrench: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5L17 4"/>',
-  chat: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 11h6M9 14h4"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',

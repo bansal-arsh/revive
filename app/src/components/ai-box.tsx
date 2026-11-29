@@ -249,7 +249,7 @@ export function AiBox() {
   );
 }
 
-// Shown while EXPO_PUBLIC_API_URL isn't set. Also used by the Chat tab.
+// Shown while EXPO_PUBLIC_API_URL isn't set. Also used by the drawer's AI chat.
 export function AiBoxNote({ extra = '' }: { extra?: string }) {
   const c = useTheme();
   const { L } = useLang();
@@ -262,7 +262,7 @@ export function AiBoxNote({ extra = '' }: { extra?: string }) {
   );
 }
 
-// What /api/observe saw in the photos. Also shown in the Chat tab.
+// What /api/observe saw in the photos. Also shown in the drawer's AI chat.
 export function ObsView({ o }: { o: Observation }) {
   const { L } = useLang();
   const list = (items: string[]) => (

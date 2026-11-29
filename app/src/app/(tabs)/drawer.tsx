@@ -1,4 +1,4 @@
-// My Drawer: your devices, a search with route filters, and the handover plan.
+// My Drawer: the AI chat, your devices, a search with route filters, and the handover plan.
 // "+ Add device" opens the form as its own screen.
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
@@ -7,6 +7,7 @@ import { Text, View } from 'react-native';
 
 import { EmptyDrawerIcon } from '@/components/art';
 import { DeviceCard } from '@/components/device-card';
+import { DiagnoseChat } from '@/components/diagnose-chat';
 import { hhName, HouseholdSwitch } from '@/components/household';
 import { Anchor, go, Page, usePage } from '@/components/page';
 import { toast } from '@/components/sheet';
@@ -87,6 +88,10 @@ function DrawerBody() {
             {L('Tus aparatos son tuyos, pero los destinos y campañas de este prototipo son ficticios.', "Your devices are yours, but this prototype's destinations and campaigns are fictional.")}
           </Banner>
         )}
+      </View>
+
+      <View style={{ marginTop: 18 }}>
+        <DiagnoseChat />
       </View>
 
       {all.length > 0 && (

@@ -32,7 +32,7 @@ export function aiSeedQuestion(L: Translate) {
 }
 
 // /api/observe takes one image per call; combine the answers for all photos.
-// Also used by the Chat tab (lib/diagnose.ts).
+// Also used by the drawer's AI chat (lib/diagnose.ts).
 export function mergeObs(list: Observation[]): Observation {
   // Each list drops repeats, ignoring case.
   const unique = (items: string[], max: number) => {
@@ -56,7 +56,7 @@ export function mergeObs(list: Observation[]): Observation {
 }
 
 // The photo descriptions as plain text for /api/chat, including what the model couldn't see,
-// so the chat model doesn't assume it. Also used by the Chat tab.
+// so the chat model doesn't assume it. Also used by the drawer's AI chat.
 export function obsText(o: Observation, L: Translate) {
   return (
     [o.summary].concat(o.observations).filter(Boolean).join('; ') +

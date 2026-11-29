@@ -65,7 +65,7 @@ export const blankAi = (): AiState => ({
   maxCount: 5,
 });
 
-// ---------------- Chat tab (lib/diagnose.ts) ----------------
+// ---------------- AI chat on My Drawer (lib/diagnose.ts) ----------------
 export type Turn =
   | { role: 'user'; text: string; images: string[]; obs: Observation | null }
   | { role: 'assistant'; text: string };
