@@ -300,29 +300,74 @@ td .btn{white-space:nowrap}
 .toast a{color:var(--lime);font-weight:700;margin-left:auto;white-space:nowrap}
 @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* SIGN IN / SIGN UP */
-.auth{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-width:1000px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.auth-side{background:var(--navbg);color:var(--navink);padding:40px 36px;display:grid;gap:22px;align-content:space-between;position:relative;overflow:hidden}
-.auth-side h2{font-size:clamp(1.8rem,3vw,2.4rem)}
-.auth-side p{opacity:.85}
-.perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.perks li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:.95rem}
-.perks svg{width:28px;height:28px}
-.auth-art{width:100%;max-width:280px;height:auto;display:block}
-.auth-main{padding:40px 40px 36px;display:grid;gap:18px;align-content:start}
-.auth-main h1{font-size:clamp(2rem,3.6vw,2.6rem)}
-.social{display:grid;gap:10px}
-.btn.sso{background:var(--bg);color:var(--ink);border-color:var(--line);width:100%;padding:12px 18px;font-size:.98rem}
-.btn.sso:not([disabled]):hover{border-color:var(--ink)}
+/* SIGN IN / SIGN UP: a focused form beside an illustrated panel */
+body[data-page="account"] footer{display:none}
+#pg-account{padding-block:28px 56px}
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(720px,calc(100vh - 140px));max-width:1120px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -50px rgb(0 0 0 / .55)}
+.auth-form{display:grid;place-items:center;padding:48px 36px}
+.auth-box{width:100%;max-width:400px;display:grid;gap:20px}
+.auth-logo{display:inline-flex;align-items:center;gap:10px;justify-self:start;font-family:var(--display);font-weight:900;letter-spacing:.06em;font-stretch:115%;color:var(--ink);text-decoration:none;font-size:1.05rem}
+.auth-logo .mark{width:36px;height:36px;border-radius:11px;background:var(--forest);color:var(--forest-ink);display:grid;place-items:center}
+.auth-logo .mark svg{width:20px;height:20px}
+.auth-box h1{font-size:clamp(2rem,3.4vw,2.5rem);letter-spacing:-.02em}
+.auth-sub{color:var(--muted);margin-top:8px;font-size:.95rem}
+.auth-sub .linkbtn{font-size:inherit}
+.auth-back{display:inline-flex;align-items:center;gap:4px;justify-self:start;background:none;border:0;padding:4px 0;color:var(--muted);font-weight:600;cursor:pointer}
+.auth-back svg{width:18px;height:18px}
+.auth-back:hover{color:var(--ink)}
+.auth-note{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);color:var(--warn);padding:11px 13px;border-radius:12px;font-size:.85rem}
+.auth-note svg{width:18px;height:18px;flex:none;margin-top:1px}
+#acct-alert:empty{display:none}
+.sso-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.sso{background:var(--surface);color:var(--ink);border:1px solid var(--line);width:100%;padding:12px 14px;font-size:.95rem;border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0 / .06)}
+.btn.sso:not([disabled]):hover{border-color:var(--ink);background:var(--bg)}
 .btn.sso svg{width:20px;height:20px}
-.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.82rem}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
-.pwf{position:relative}
-.pwf input{padding-right:64px}
-.pwf button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--forest);font-weight:650;font-size:.8rem;cursor:pointer;padding:6px 8px}
-.formrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.auth .seg{width:100%;display:grid;grid-template-columns:1fr 1fr}
-.auth .seg button{padding:9px 12px;font-size:.9rem}
+.auth-fields{display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lrow label{font-size:.88rem;font-weight:650}
+.lrow .opt{font-size:.8rem}
+.lrow .linkbtn{font-size:.82rem;text-decoration:none}
+.lrow .linkbtn:hover{text-decoration:underline}
+.inwrap{position:relative}
+.inwrap .lead{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.auth .inwrap input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:12px 14px 12px 42px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);transition:border-color .15s, box-shadow .15s}
+.auth .inwrap input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.auth .inwrap input:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 35%,transparent)}
+.auth .inwrap input[type=password],.auth .inwrap input.pwvis{padding-right:48px}
+.field.bad input{border-color:var(--danger)!important}
+.field.bad input:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--danger) 20%,transparent)!important}
+.pwshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:none;border:0;border-radius:9px;color:var(--muted);cursor:pointer}
+.pwshow:hover{color:var(--ink);background:var(--sage-soft)}
+.pwshow svg{width:19px;height:19px}
+.ferr{color:var(--danger);font-size:.8rem;font-weight:600;margin:0}
+.caps{color:var(--warn);font-size:.8rem;font-weight:600;margin:0}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
+.meter i{height:4px;border-radius:3px;background:var(--line);transition:background .2s}
+.meter[data-s="1"] i:nth-child(-n+1){background:var(--danger)}
+.meter[data-s="2"] i:nth-child(-n+2){background:var(--warn)}
+.meter[data-s="3"] i:nth-child(-n+3){background:var(--repair)}
+.meter[data-s="4"] i{background:var(--give)}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:.76rem;color:var(--muted);margin:0}
+.mrow span:last-child{font-weight:700;white-space:nowrap}
+.btn.auth-go{width:100%;padding:14px 18px;font-size:1rem;border-radius:12px;margin-top:4px}
+.btn.auth-go:not(.ghost){background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.btn.auth-go:not([disabled]):not(.ghost):hover{filter:brightness(.95)}
+.spin{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fine{font-size:.78rem;color:var(--muted);text-align:center;margin:0;line-height:1.5}
+.done-ico{width:64px;height:64px;border-radius:20px;background:var(--sage-soft);display:grid;place-items:center;color:var(--forest)}
+.done-ico svg{width:30px;height:30px}
+.auth-steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.92rem}
+.auth-visual{position:relative;overflow:hidden;color:var(--navink);padding:44px 40px;display:grid;align-content:space-between;gap:26px;
+  background:radial-gradient(120% 80% at 100% 0%, color-mix(in srgb,var(--lime) 26%,transparent), transparent 60%), radial-gradient(90% 70% at 0% 100%, color-mix(in srgb,var(--give) 30%,transparent), transparent 60%), var(--navbg)}
+.auth-visual h2{font-size:clamp(1.7rem,2.6vw,2.3rem);margin-top:10px;max-width:18ch}
+.av-art{width:100%;max-width:440px;height:auto;display:block;justify-self:center;filter:drop-shadow(0 24px 30px rgb(0 0 0 / .3))}
+.auth-visual .perks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.auth-visual .perks li{display:flex;gap:10px;align-items:center;font-size:.92rem}
+.auth-visual .pk{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;flex:none}
 
 /* SETTINGS */
 .settings{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
@@ -455,9 +500,8 @@ input.vh:focus-visible + .phadd{outline:3px solid var(--lime);outline-offset:2px
 .chat-in textarea{min-height:44px;max-height:160px;border-radius:12px}
 .mk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:12px;margin-top:20px}
 @media (max-width:960px){
-  .auth{grid-template-columns:1fr}
-  .auth-side{padding:28px}
-  .auth-art{display:none}
+  .auth{grid-template-columns:1fr;min-height:0;max-width:560px}
+  .auth-visual{display:none}
   .settings{grid-template-columns:1fr}
   .snav{position:static;display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
   .snav button{white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
@@ -469,7 +513,9 @@ input.vh:focus-visible + .phadd{outline:3px solid var(--lime);outline-offset:2px
 @media (max-width:560px){
   .acctnav .btn.lime{padding:6px 10px;font-size:.78rem}
   .nav .wrap{column-gap:10px}
-  .auth-main{padding:26px 20px}
+  .auth{border:0;background:transparent;box-shadow:none;border-radius:0}
+  .auth-form{padding:8px 0}
+  .sso-row{grid-template-columns:1fr}
   .kinds{grid-template-columns:1fr}
   .mk-tools{grid-template-columns:1fr 1fr}
   .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -789,6 +835,7 @@ function route(){
   if (h === 'account' && signedIn() && !(window.__revive || {}).recovery) { h = 'settings'; history.replaceState(null, '', '#settings'); }
   if (!PAGES.includes(h)) h = 'about';
   PAGES.forEach(p => $('pg-' + p).hidden = p !== h);
+  document.body.dataset.page = h;
   renderNav();
   renderPage(h);
   const el = anchor && document.getElementById(anchor);
@@ -1967,138 +2014,259 @@ function authErr(e){
 }
 const GOOGLE_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const APPLE_LOGO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.4-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z"/></svg>';
-function authSide(signup){
-  const perks = [
-    [L('Tu cajón y tus planes, en cualquier teléfono','Your drawer and plans, on any phone'), 'grid'],
-    [L('Vende, regala o encuentra aparatos usados en el Mercado','Sell, give away or find used devices on the Marketplace'), 'tag'],
-    [L('Conversa con vecinos sin compartir tu número','Chat with neighbours without sharing your number'), 'chat'],
-    [L('Tu idioma y tus avisos, a tu manera','Your language and alerts, your way'), 'bell']
-  ];
-  return '<aside class="auth-side"><div style="display:grid;gap:14px">' +
-      '<span class="brand" style="font-size:1.15rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>REVIVE</span>' +
-      '<h2>' + esc(signup ? L('Dale una segunda vida a tus aparatos','Give your devices a second life') : L('Qué bueno verte de nuevo','Good to see you again')) + '</h2>' +
-      '<p>' + esc(L('Una sola cuenta guarda tu cajón y te abre el Mercado de Revive.','One account saves your drawer and opens the Revive Marketplace.')) + '</p></div>' +
-    '<ul class="perks">' + perks.map(([t, k]) => '<li><span style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--lime-ink)">' + ico(k, ' width="16" height="16"') + '</span><span>' + esc(t) + '</span></li>').join('') + '</ul>' +
-    '<svg class="auth-art" viewBox="0 0 280 70" aria-hidden="true"><path d="M20 35 H260" stroke="var(--sage)" stroke-width="2" stroke-dasharray="4 8"/>' +
-      [['var(--repair-soft)','var(--repair)',L('Reparar','Repair'),10],['var(--give-soft)','var(--give)',L('Regalar','Give'),100],['var(--recycle-soft)','var(--recycle)',L('Reciclar','Recycle'),190]].map(([bg, fg, t, x]) => '<rect x="' + x + '" y="17" width="80" height="36" rx="18" fill="' + bg + '" stroke="' + fg + '" stroke-width="1.5"/><text x="' + (x + 40) + '" y="40" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="' + fg + '">' + esc(t) + '</text>').join('') +
-    '</svg></aside>';
+const REVIVE_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M6 21v-4h4"/></svg>';
+const AICO = {
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a10.4 10.4 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+};
+const aico = (k, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AICO[k] + '</svg>';
+let acctSent = null; // {kind:'confirm' | 'reset', email, until} after an email went out
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// 0 empty · 1 too short · 2 fair · 3 good · 4 strong
+function pwScore(p){
+  if (!p) return 0;
+  if (p.length < 8) return 1;
+  let s = 1 + (p.length >= 12) + (/[a-z]/.test(p) && /[A-Z]/.test(p)) + /\d/.test(p) + /[^A-Za-z0-9]/.test(p);
+  return Math.min(4, Math.max(2, s));
+}
+const PW_LABEL = [['',''], ['Muy corta','Too short'], ['Aceptable','Fair'], ['Buena','Good'], ['Fuerte','Strong']];
+
+// The illustrated half of the page: a listing card, a chat and Revive's three routes.
+function authVisual(signup){
+  const t = (x, y, s, w, fill, txt, anchor) => '<text x="' + x + '" y="' + y + '" font-family="Figtree, sans-serif" font-size="' + s + '" font-weight="' + w + '" fill="' + fill + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(txt) + '</text>';
+  return '<aside class="auth-visual" aria-hidden="true">' +
+    '<div class="av-copy"><p class="eyebrow" style="color:inherit;opacity:.75">' + esc(L('Reparar · Regalar · Reciclar','Repair · Give away · Recycle')) + '</p>' +
+      '<h2>' + esc(signup ? L('Dale una segunda vida a lo que está en tu cajón.','Give a second life to what\'s in your drawer.') : L('Tus aparatos, tus planes y tu mercado, en un solo lugar.','Your devices, plans and marketplace, in one place.')) + '</h2></div>' +
+    '<svg class="av-art" viewBox="0 0 440 300">' +
+      '<g transform="rotate(-5 140 160)"><rect x="34" y="34" width="210" height="236" rx="20" fill="var(--surface)"/>' +
+        '<rect x="50" y="50" width="178" height="112" rx="14" fill="var(--sage-soft)"/>' +
+        '<g fill="none" stroke="var(--sage)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="104" y="80" width="70" height="44" rx="6"/><path d="M92 136h94"/></g>' +
+        '<rect x="62" y="60" width="66" height="22" rx="11" fill="var(--give-soft)"/>' + t(95, 75, 11, 700, 'var(--give)', L('Gratis','Free'), 'middle') +
+        t(52, 196, 22, 800, 'var(--ink)', '$120.000') + t(52, 220, 13, 600, 'var(--muted)', L('Notebook Marca C 14"','Brand C 14" laptop')) +
+        '<rect x="52" y="234" width="84" height="22" rx="11" fill="var(--repair-soft)"/>' + t(94, 249, 11, 700, 'var(--repair)', L('Buen estado','Good'), 'middle') + '</g>' +
+      '<rect x="232" y="64" width="188" height="50" rx="18" fill="var(--lime)"/>' + t(250, 94, 14, 700, 'var(--lime-ink)', L('¿Sigue disponible?','Still available?')) +
+      '<rect x="252" y="128" width="168" height="50" rx="18" fill="var(--surface)"/>' + t(270, 158, 14, 600, 'var(--ink)', L('¡Sí! Te lo guardo 🙂','Yes! I\'ll keep it 🙂')) +
+      '<g font-family="Figtree, sans-serif" font-weight="700" font-size="12">' +
+        '<rect x="254" y="214" width="72" height="28" rx="14" fill="var(--repair-soft)"/><text x="290" y="232" text-anchor="middle" fill="var(--repair)">' + esc(L('Reparar','Repair')) + '</text>' +
+        '<rect x="334" y="214" width="86" height="28" rx="14" fill="var(--recycle-soft)"/><text x="377" y="232" text-anchor="middle" fill="var(--recycle)">' + esc(L('Reciclar','Recycle')) + '</text></g>' +
+    '</svg>' +
+    '<ul class="perks">' + [
+      [L('Tu cajón y tus planes en cualquier teléfono','Your drawer and plans on any phone'), 'grid'],
+      [L('Vende, regala o encuentra aparatos usados','Sell, give away or find used devices'), 'tag'],
+      [L('Conversa sin compartir tu número','Chat without sharing your number'), 'chat']
+    ].map(([x, k]) => '<li><span class="pk">' + ico(k, ' width="15" height="15"') + '</span><span>' + esc(x) + '</span></li>').join('') + '</ul></aside>';
+}
+function authShell(inner, signup){
+  return '<div class="auth"><div class="auth-form"><div class="auth-box">' +
+    '<a class="auth-logo" href="#about"><span class="mark">' + REVIVE_MARK + '</span>REVIVE</a>' + inner + '</div></div>' + authVisual(signup) + '</div>';
+}
+function authField(id, label, type, auto, icon, value, extra){
+  const pw = type === 'password';
+  return '<div class="field" id="f-' + id + '"><div class="lrow"><label for="' + id + '">' + esc(label) + '</label>' + ((extra && extra.right) || '') + '</div>' +
+    '<div class="inwrap">' + aico(icon, 'lead') +
+      '<input type="' + type + '" id="' + id + '" name="' + id + '" autocomplete="' + auto + '"' + (value ? ' value="' + esc(value) + '"' : '') + ((extra && extra.attrs) || '') + ' aria-describedby="e-' + id + '">' +
+      (pw ? '<button type="button" class="pwshow" data-act="acct-showpw" data-v="' + id + '" aria-pressed="false" aria-label="' + esc(L('Mostrar contraseña','Show password')) + '">' + aico('eye') + '</button>' : '') + '</div>' +
+    ((extra && extra.after) || '') +
+    (pw ? '<p class="caps" id="caps-' + id + '" hidden>' + esc(L('Bloq Mayús está activado','Caps Lock is on')) + '</p>' : '') +
+    '<p class="ferr" id="e-' + id + '" hidden></p></div>';
+}
+function authNotReady(){
+  const R = window.__revive || {};
+  if (R.configured) return '';
+  return '<div class="auth-note">' + aico('info') + '<span>' + esc(R.loadFailed
+    ? L('No pudimos conectar con el servicio de cuentas. Revisa tu conexión y recarga. Mientras tanto puedes usar Revive como invitado.','We couldn\'t reach the account service. Check your connection and reload. Meanwhile you can use Revive as a guest.')
+    : L('Las cuentas aún no están conectadas en este sitio (ver SETUP.md). Puedes seguir usando Revive como invitado.','Accounts aren\'t connected on this site yet (see SETUP.md). You can keep using Revive as a guest.')) + '</span></div>';
 }
 function renderAccount(){
   const R = window.__revive || {}, u = R.user;
-  if (!R.configured){ $('pg-account').innerHTML = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>' + unavailableHtml() + '</div>'; return; }
   // Signed in, this page is Settings (route() normally catches this; this covers signing in while here).
   if (u && !R.recovery){ location.replace('#settings'); return; }
   // A one-off message from an email link or a Google / Apple return (see supabase-app.js): show it once.
-  if (R.notice === 'confirmed_signin'){ acctMode = 'login'; acctMsg = ['ok', L('Tu correo está confirmado. Inicia sesión para continuar.','Your email is confirmed. Sign in to continue.')]; }
-  else if (R.notice === 'recovery_other_browser'){ acctMode = 'reset'; acctMsg = ['danger', L('Abre el enlace para cambiar la contraseña en el mismo navegador donde lo pediste, o pide uno nuevo aquí.','Open the password link in the same browser where you asked for it, or ask for a new one here.')]; }
-  else if (R.notice === 'link_error') acctMsg = ['danger', L('Ese enlace expiró o ya se usó. Pide uno nuevo.','That link has expired or was already used. Ask for a new one.')];
-  else if (R.notice === 'oauth_error'){ acctMode = 'login'; acctMsg = ['danger', L('No se completó el inicio de sesión con Google o Apple. Intenta de nuevo o usa tu correo.','Signing in with Google or Apple didn\'t finish. Try again or use your email.')]; }
+  if (R.notice === 'confirmed_signin'){ acctMode = 'login'; acctSent = null; acctMsg = ['ok', L('Tu correo está confirmado. Inicia sesión para continuar.','Your email is confirmed. Sign in to continue.')]; }
+  else if (R.notice === 'recovery_other_browser'){ acctMode = 'reset'; acctSent = null; acctMsg = ['danger', L('Abre el enlace para cambiar la contraseña en el mismo navegador donde lo pediste, o pide uno nuevo aquí.','Open the password link in the same browser where you asked for it, or ask for a new one here.')]; }
+  else if (R.notice === 'link_error'){ acctSent = null; acctMsg = ['danger', L('Ese enlace expiró o ya se usó. Pide uno nuevo.','That link has expired or was already used. Ask for a new one.')]; }
+  else if (R.notice === 'oauth_error'){ acctMode = 'login'; acctSent = null; acctMsg = ['danger', L('No se completó el inicio de sesión con Google o Apple. Intenta de nuevo o usa tu correo.','Signing in with Google or Apple didn\'t finish. Try again or use your email.')]; }
   if (R.notice !== 'oauth' && R.notice !== 'confirmed') R.notice = null;
-  const msg = acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert"><span>' + esc(acctMsg[1]) + '</span></div>' : '';
-  const dis = authBusy ? ' disabled' : '';
+  const alertBox = '<div id="acct-alert" aria-live="polite">' + (acctMsg ? '<div class="alert ' + acctMsg[0] + '" role="alert"><span>' + esc(acctMsg[1]) + '</span></div>' : '') + '</div>';
+  const pg = $('pg-account');
+
   // Opened a "reset password" email link: Supabase has signed them in; now they choose the new password.
   if (u && R.recovery){
-    $('pg-account').innerHTML = '<div style="max-width:560px"><p class="eyebrow">' + esc(L('Mi cuenta','My account')) + '</p>' +
-      '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Elige una nueva contraseña','Choose a new password')) + '</h1>' +
-      '<p class="lead" style="margin-top:8px">' + esc(L('Para ','For ')) + '<b>' + esc(u.email) + '</b></p>' +
-      '<form id="acct-newpw" class="card" novalidate style="margin-top:14px;display:grid;gap:12px">' +
-        '<label class="f" for="n-pw">' + esc(L('Nueva contraseña','New password')) + ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span><input type="password" id="n-pw" autocomplete="new-password" required></label>' +
-        '<label class="f" for="n-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="n-pw2" autocomplete="new-password" required></label>' +
-        '<div class="aibtns"><button class="btn" type="submit"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Guardar contraseña','Save password')) + '</button>' +
-        '<button type="button" class="btn ghost" data-act="acct-recovery-skip">' + esc(L('Ahora no','Not now')) + '</button></div>' +
-      '</form><div style="margin-top:14px">' + msg + '</div></div>';
+    pg.innerHTML = authShell('<div><h1>' + esc(L('Elige una nueva contraseña','Choose a new password')) + '</h1><p class="auth-sub">' + esc(L('Para ','For ')) + '<b>' + esc(u.email) + '</b></p></div>' + alertBox +
+      '<form id="acct-newpw" class="auth-fields" novalidate><input type="email" class="vh" autocomplete="username" value="' + esc(u.email || '') + '" readonly tabindex="-1" aria-hidden="true">' +
+        authField('n-pw', L('Nueva contraseña','New password'), 'password', 'new-password', 'lock', '', {after:'<div class="meter" id="m-n-pw" data-s="0"><i></i><i></i><i></i><i></i></div><p class="mrow"><span>' + esc(L('Mínimo 8 caracteres','At least 8 characters')) + '</span><span id="ml-n-pw"></span></p>'}) +
+        authField('n-pw2', L('Repite la contraseña','Repeat the password'), 'password', 'new-password', 'lock', '') +
+        '<button class="btn auth-go" id="acct-submit" type="submit" data-label="' + esc(L('Guardar contraseña','Save password')) + '">' + esc(L('Guardar contraseña','Save password')) + '</button>' +
+        '<button type="button" class="linkbtn small" data-act="acct-recovery-skip" style="justify-self:center">' + esc(L('Ahora no','Not now')) + '</button></form>', false);
     $('acct-newpw').addEventListener('submit', async e => {
       e.preventDefault();
-      const pw = $('n-pw').value;
-      if (pw.length < 8){ acctMsg = ['danger', L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.')]; renderAccount(); return; }
-      if (pw !== $('n-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
-      authBusy = true; acctMsg = null; renderAccount();
-      try { await R.updatePassword(pw); authBusy = false; toast(L('Listo: tu contraseña cambió.','Done: your password has been changed.'), 'ok'); location.hash = '#dashboard'; return; }
-      catch(err){ acctMsg = ['danger', authErr(err)]; }
-      authBusy = false; renderAccount();
+      const pw = $('n-pw').value, errs = {};
+      if (pw.length < 8) errs['n-pw'] = L('Usa al menos 8 caracteres.','Use at least 8 characters.');
+      else if (pw !== $('n-pw2').value) errs['n-pw2'] = L('Las contraseñas no coinciden.','The passwords don\'t match.');
+      if (acctShowErrors(errs)) return;
+      acctSetBusy(true); acctAlert();
+      try { await R.updatePassword(pw); acctSetBusy(false); acctMsg = null; toast(L('Listo: tu contraseña cambió.','Done: your password has been changed.'), 'ok'); location.hash = '#dashboard'; }
+      catch(err){ acctSetBusy(false); acctAlert('danger', authErr(err)); }
     });
     return;
   }
-  const mode = acctMode, signup = mode === 'signup', reset = mode === 'reset';
-  const P = R.providers || {};
-  const sso = (k, label, logo) => '<button type="button" class="btn sso" data-act="acct-oauth" data-v="' + k + '"' + (P[k] === false || authBusy ? ' disabled' : '') + (P[k] === false ? ' title="' + esc(L('Aún no está activado en este sitio','Not turned on for this site yet')) + '"' : '') + '>' + logo + '<span>' + esc(label) + '</span></button>';
-  const pwField = (id, label, auto, hint) => '<label class="f" for="' + id + '"><span>' + esc(label) + (hint ? ' <span class="opt">(' + esc(hint) + ')</span>' : '') + '</span>' +
-    '<span class="pwf"><input type="password" id="' + id + '" autocomplete="' + auto + '" required minlength="' + (auto === 'new-password' ? 8 : 1) + '"><button type="button" data-act="acct-showpw" data-v="' + id + '" aria-pressed="false" aria-label="' + esc(L('Mostrar contraseña','Show password')) + '">' + esc(L('Ver','Show')) + '</button></span></label>';
-  let main = '<div class="auth-main"><div><p class="eyebrow">' + esc(reset ? L('Recuperar acceso','Account recovery') : L('Mi cuenta','My account')) + '</p>' +
-    '<h1 style="margin-top:8px">' + esc(reset ? L('¿Olvidaste tu contraseña?','Forgot your password?') : signup ? L('Crea tu cuenta','Create your account') : L('Inicia sesión','Sign in')) + '</h1>' +
-    '<p class="muted" style="margin-top:8px">' + esc(reset ? L('Escribe tu correo y te enviaremos un enlace para elegir una nueva.','Enter your email and we\'ll send you a link to choose a new one.') : signup ? L('Gratis. Toma menos de un minuto.','Free. Takes less than a minute.') : L('Entra para ver tu cajón, tus publicaciones y tus mensajes.','Sign in to see your drawer, listings and messages.')) + '</p></div>';
-  if (reset){
-    main += '<form id="acct-reset-form" novalidate style="display:grid;gap:14px">' +
-        '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required value="' + esc(acctEmail) + '"></label>' +
-        '<button class="btn" type="submit" style="width:100%;padding:13px"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : L('Enviar enlace','Send reset link')) + '</button></form>' + msg +
-      '<button type="button" class="linkbtn small" data-act="acct-mode" data-v="login" style="justify-self:start">← ' + esc(L('Volver a iniciar sesión','Back to sign in')) + '</button>';
-  } else {
-    main += '<div class="seg" role="group" aria-label="' + esc(L('Tipo de acceso','Sign-in type')) + '"><button type="button" data-act="acct-mode" data-v="login" aria-pressed="' + !signup + '">' + esc(L('Iniciar sesión','Sign in')) + '</button><button type="button" data-act="acct-mode" data-v="signup" aria-pressed="' + signup + '">' + esc(L('Crear cuenta','Create account')) + '</button></div>' +
-      '<div class="social">' + sso('google', L('Continuar con Google','Continue with Google'), GOOGLE_LOGO) + sso('apple', L('Continuar con Apple','Continue with Apple'), APPLE_LOGO) + '</div>' +
-      (P.google === false || P.apple === false ? '<p class="small muted" style="margin-top:-8px">' + esc(L('Los botones desactivados aún no están configurados en este sitio (ver SETUP.md).','Greyed-out buttons aren\'t set up for this site yet (see SETUP.md).')) + '</p>' : '') +
-      '<div class="or">' + esc(L('o con tu correo','or with email')) + '</div>' +
-      '<form id="acct-form" novalidate style="display:grid;gap:14px">' +
-        (signup ? '<label class="f" for="a-name"><span>' + esc(L('Tu nombre','Your name')) + ' <span class="opt">(' + esc(L('opcional; se muestra en tus publicaciones','optional; shown on your listings')) + ')</span></span><input type="text" id="a-name" autocomplete="name" maxlength="80" value="' + esc(acctName) + '"></label>' : '') +
-        '<label class="f" for="a-email">' + esc(L('Correo','Email')) + '<input type="email" id="a-email" autocomplete="email" required value="' + esc(acctEmail) + '"></label>' +
-        pwField('a-pw', L('Contraseña','Password'), signup ? 'new-password' : 'current-password', signup ? L('mínimo 8 caracteres','at least 8 characters') : '') +
-        (signup ? pwField('a-pw2', L('Repite la contraseña','Repeat the password'), 'new-password', '') +
-          '<p class="privacy">' + esc(L('Guardamos tu correo, tu perfil, tu cajón, tus planes y lo que publiques en Supabase. Nunca pedimos tu dirección ni tu teléfono.','We store your email, profile, drawer, plans and anything you post in Supabase. We never ask for your address or phone number.')) + '</p>'
-          : '<div class="formrow" style="margin-top:-6px"><span></span><button type="button" class="linkbtn small" data-act="acct-mode" data-v="reset">' + esc(L('¿Olvidaste tu contraseña?','Forgot your password?')) + '</button></div>') +
-        '<button class="btn" type="submit" style="width:100%;padding:13px"' + dis + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button>' +
-      '</form>' + msg +
-      '<p class="small muted" style="text-align:center">' + esc(signup ? L('¿Ya tienes cuenta? ','Already have an account? ') : L('¿Eres nuevo en Revive? ','New to Revive? ')) + '<button type="button" class="linkbtn" data-act="acct-mode" data-v="' + (signup ? 'login' : 'signup') + '">' + esc(signup ? L('Inicia sesión','Sign in') : L('Crea una cuenta','Create an account')) + '</button></p>';
+
+  // "Check your email" after creating an account or asking for a reset link.
+  if (acctSent){
+    const wait = Math.max(0, Math.ceil((acctSent.until - Date.now()) / 1000));
+    pg.innerHTML = authShell('<div class="done-ico">' + aico('mail') + '</div>' +
+      '<div><h1>' + esc(L('Revisa tu correo','Check your email')) + '</h1><p class="auth-sub">' + esc(acctSent.kind === 'confirm'
+        ? L('Enviamos un enlace de confirmación a ','We sent a confirmation link to ')
+        : L('Si existe una cuenta, enviamos un enlace para cambiar la contraseña a ','If an account exists, we sent a password reset link to ')) + '<b>' + esc(acctSent.email) + '</b>.</p></div>' +
+      '<ol class="auth-steps"><li>' + esc(L('Abre el correo de Revive (revisa también Spam o Promociones).','Open the email from Revive (check Spam or Promotions too).')) + '</li>' +
+        '<li>' + esc(L('Toca el enlace en este mismo navegador.','Tap the link in this same browser.')) + '</li>' +
+        '<li>' + esc(acctSent.kind === 'confirm' ? L('Volverás a Revive con tu sesión iniciada.','You\'ll come back to Revive, signed in.') : L('Elige tu nueva contraseña.','Choose your new password.')) + '</li></ol>' +
+      alertBox +
+      '<button type="button" class="btn ghost auth-go" data-act="acct-resend"' + (wait ? ' disabled' : '') + '>' + esc(wait ? L('Reenviar en ' + wait + ' s','Resend in ' + wait + 's') : L('Reenviar correo','Resend email')) + '</button>' +
+      '<p class="auth-sub" style="text-align:center"><button type="button" class="linkbtn" data-act="acct-mode" data-v="' + (acctSent.kind === 'confirm' ? 'signup' : 'reset') + '">' + esc(L('Usar otro correo','Use a different email')) + '</button> · <button type="button" class="linkbtn" data-act="acct-mode" data-v="login">' + esc(L('Volver a iniciar sesión','Back to sign in')) + '</button></p>', acctSent.kind === 'confirm');
+    if (wait){ clearTimeout(acctSent.timer); acctSent.timer = setTimeout(() => { if (curPage() === 'account' && acctSent) renderAccount(); }, 1000); }
+    return;
   }
-  $('pg-account').innerHTML = '<div class="auth">' + authSide(signup) + main + '</div></div>';
+
+  const mode = acctMode, signup = mode === 'signup', reset = mode === 'reset';
+  const P = R.providers || {}, off = !R.configured;
+  if (reset){
+    pg.innerHTML = authShell('<button type="button" class="auth-back" data-act="acct-mode" data-v="login">' + aico('back') + esc(L('Volver','Back')) + '</button>' +
+      '<div><h1>' + esc(L('¿Olvidaste tu contraseña?','Forgot your password?')) + '</h1><p class="auth-sub">' + esc(L('No pasa nada. Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva.','No problem. Enter your account email and we\'ll send you a link to choose a new one.')) + '</p></div>' +
+      authNotReady() + alertBox +
+      '<form id="acct-reset-form" class="auth-fields" novalidate>' + authField('a-email', L('Correo','Email'), 'email', 'email', 'mail', acctEmail, {attrs:' inputmode="email" placeholder="' + esc(L('tu@correo.cl','you@email.com')) + '"'}) +
+        '<button class="btn auth-go" id="acct-submit" type="submit" data-label="' + esc(L('Enviar enlace','Send reset link')) + '">' + esc(L('Enviar enlace','Send reset link')) + '</button></form>' +
+      '<p class="auth-sub" style="text-align:center">' + esc(L('¿Te acordaste? ','Remembered it? ')) + '<button type="button" class="linkbtn" data-act="acct-mode" data-v="login">' + esc(L('Inicia sesión','Sign in')) + '</button></p>', false);
+  } else {
+    const sso = (k, label, logo) => '<button type="button" class="btn sso" data-act="acct-oauth" data-v="' + k + '"' + (P[k] === false || off ? ' disabled title="' + esc(L('Aún no está activado en este sitio','Not turned on for this site yet')) + '"' : '') + '>' + logo + '<span>' + esc(label) + '</span></button>';
+    pg.innerHTML = authShell(
+      '<div><h1>' + esc(signup ? L('Crea tu cuenta','Create your account') : L('Hola de nuevo','Welcome back')) + '</h1>' +
+        '<p class="auth-sub">' + esc(signup ? L('¿Ya tienes cuenta? ','Already have an account? ') : L('¿No tienes cuenta? ','Don\'t have an account? ')) + '<button type="button" class="linkbtn" data-act="acct-mode" data-v="' + (signup ? 'login' : 'signup') + '">' + esc(signup ? L('Inicia sesión','Sign in') : L('Créala gratis','Sign up for free')) + '</button></p></div>' +
+      authNotReady() + alertBox +
+      '<div class="sso-row">' + sso('google', 'Google', GOOGLE_LOGO) + sso('apple', 'Apple', APPLE_LOGO) + '</div>' +
+      '<div class="or">' + esc(signup ? L('o regístrate con tu correo','or sign up with email') : L('o con tu correo','or with email')) + '</div>' +
+      '<form id="acct-form" class="auth-fields" novalidate>' +
+        (signup ? authField('a-name', L('Nombre','Name'), 'text', 'name', 'user', acctName, {right:'<span class="opt">' + esc(L('Opcional','Optional')) + '</span>', attrs:' maxlength="80" placeholder="' + esc(L('Como quieres que te vean','How you\'d like to appear')) + '"'}) : '') +
+        authField('a-email', L('Correo','Email'), 'email', signup ? 'email' : 'username', 'mail', acctEmail, {attrs:' inputmode="email" placeholder="' + esc(L('tu@correo.cl','you@email.com')) + '"'}) +
+        authField('a-pw', L('Contraseña','Password'), 'password', signup ? 'new-password' : 'current-password', 'lock', '', signup
+          ? {after:'<div class="meter" id="m-a-pw" data-s="0"><i></i><i></i><i></i><i></i></div><p class="mrow"><span>' + esc(L('Mínimo 8 caracteres. Mezcla letras, números y símbolos.','At least 8 characters. Mix letters, numbers and symbols.')) + '</span><span id="ml-a-pw"></span></p>'}
+          : {right:'<button type="button" class="linkbtn small" data-act="acct-mode" data-v="reset">' + esc(L('¿Olvidaste tu contraseña?','Forgot password?')) + '</button>'}) +
+        (signup ? authField('a-pw2', L('Repite la contraseña','Confirm password'), 'password', 'new-password', 'lock', '') : '') +
+        '<button class="btn auth-go" id="acct-submit" type="submit" data-label="' + esc(signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '">' + esc(signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button>' +
+      '</form>' +
+      '<p class="fine">' + esc(signup
+        ? L('Guardamos tu correo, tu perfil y lo que publiques en Supabase. Nunca pedimos tu dirección ni tu teléfono, y puedes borrar tu cuenta cuando quieras.','We store your email, profile and anything you post in Supabase. We never ask for your address or phone number, and you can delete your account at any time.')
+        : L('Tu sesión queda iniciada en este dispositivo hasta que la cierres.','You stay signed in on this device until you sign out.')) + '</p>', signup);
+  }
   const rf = $('acct-reset-form');
   if (rf) rf.addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('a-email').value.trim(); acctEmail = email;
-    if (!email){ acctMsg = ['danger', L('Escribe tu correo.','Enter your email.')]; renderAccount(); return; }
-    authBusy = true; acctMsg = null; renderAccount();
-    try { await R.resetPassword(email); acctMsg = ['ok', L('Si existe una cuenta con ese correo, te enviamos un enlace para cambiar la contraseña. Ábrelo en este mismo navegador.','If an account exists for that email, we sent a link to reset the password. Open it in this same browser.')]; }
-    catch(err){ acctMsg = ['danger', authErr(err)]; }
-    authBusy = false; renderAccount();
+    if (acctShowErrors(EMAIL_RE.test(email) ? {} : {'a-email': email ? L('Ese correo no parece válido.','That email doesn\'t look valid.') : L('Escribe tu correo.','Enter your email.')})) return;
+    if (!R.configured){ acctAlert('warn', L('Las cuentas aún no están conectadas en este sitio.','Accounts aren\'t connected on this site yet.')); return; }
+    acctSetBusy(true); acctAlert();
+    try { await R.resetPassword(email); acctMsg = null; acctSent = {kind:'reset', email, until:Date.now() + 30000}; acctSetBusy(false); renderAccount(); }
+    catch(err){ acctSetBusy(false); acctAlert('danger', authErr(err)); }
   });
   const f = $('acct-form');
   if (f) f.addEventListener('submit', async e => {
     e.preventDefault();
     const email = $('a-email').value.trim(), pw = $('a-pw').value, name = signup ? $('a-name').value.trim() : '';
     acctEmail = email; acctName = name;
-    if (!email || !pw){ acctMsg = ['danger', L('Escribe tu correo y tu contraseña.','Enter your email and password.')]; renderAccount(); return; }
-    if (signup && pw.length < 8){ acctMsg = ['danger', L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.')]; renderAccount(); return; }
-    if (signup && pw !== $('a-pw2').value){ acctMsg = ['danger', L('Las contraseñas no coinciden.','The passwords don\'t match.')]; renderAccount(); return; }
-    authBusy = true; acctMsg = null; renderAccount();
+    const errs = {};
+    if (!email) errs['a-email'] = L('Escribe tu correo.','Enter your email.');
+    else if (!EMAIL_RE.test(email)) errs['a-email'] = L('Ese correo no parece válido.','That email doesn\'t look valid.');
+    if (!pw) errs['a-pw'] = L('Escribe tu contraseña.','Enter your password.');
+    else if (signup && pw.length < 8) errs['a-pw'] = L('Usa al menos 8 caracteres.','Use at least 8 characters.');
+    if (signup && !errs['a-pw'] && pw !== $('a-pw2').value) errs['a-pw2'] = L('Las contraseñas no coinciden.','The passwords don\'t match.');
+    if (acctShowErrors(errs)) return;
+    if (!R.configured){ acctAlert('warn', L('Las cuentas aún no están conectadas en este sitio (ver SETUP.md). Puedes seguir usando Revive como invitado.','Accounts aren\'t connected on this site yet (see SETUP.md). You can keep using Revive as a guest.')); return; }
+    acctSetBusy(true); acctAlert();
     // Where to go once signed in: wherever the person was heading, else the dashboard.
     try { if (!sessionStorage.getItem('revive-next')) sessionStorage.setItem('revive-next', '#dashboard'); } catch(err){}
     try {
       const r = signup ? await R.signUp(email, pw, name) : await R.logIn(email, pw);
-      if (r && r.needsConfirmation){
-        // Supabase sends a confirmation email; the link brings them back here signed in.
-        authBusy = false; acctMode = 'login';
-        acctMsg = ['ok', L('Te enviamos un correo a ' + email + '. Abre el enlace en este navegador para confirmar tu cuenta. (Si ya tenías una cuenta, inicia sesión.)', 'We sent an email to ' + email + '. Open the link in this browser to confirm your account. (If you already had an account, just sign in.)')];
-        renderAccount(); return;
-      }
-      acctMsg = null; // onAuth takes the person to where they were heading
-    } catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); }
+      acctSetBusy(false); acctMsg = null;
+      // Supabase sends a confirmation email; the link brings them back here signed in.
+      if (r && r.needsConfirmation){ acctSent = {kind:'confirm', email, until:Date.now() + 30000}; renderAccount(); }
+      // Otherwise onAuth takes the person to where they were heading.
+    } catch(err){
+      acctSetBusy(false);
+      acctAlert('danger', authErr(err));
+      if (err && err.code === 'invalid_credentials'){ const p = $('a-pw'); if (p){ p.value = ''; p.focus(); } }
+    }
   });
 }
-document.addEventListener('input', e => { if (e.target.id === 'a-email') acctEmail = e.target.value; else if (e.target.id === 'a-name') acctName = e.target.value; });
+// Field errors appear under each field, without redrawing the form (typed passwords stay). Returns true if any.
+function acctShowErrors(errs){
+  let first = null;
+  document.querySelectorAll('#pg-account .field').forEach(fl => {
+    const id = fl.id.slice(2), msg = errs[id], inp = $(id), out = $('e-' + id);
+    fl.classList.toggle('bad', !!msg);
+    if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (out){ out.textContent = msg || ''; out.hidden = !msg; }
+    if (msg && !first) first = inp;
+  });
+  if (first) first.focus();
+  return !!first;
+}
+function acctAlert(kind, text){
+  acctMsg = text ? [kind, text] : null;
+  const el = $('acct-alert'); if (!el) return;
+  el.innerHTML = text ? '<div class="alert ' + kind + '" role="alert"><span>' + esc(text) + '</span></div>' : '';
+}
+function acctSetBusy(b){
+  authBusy = b;
+  const btn = $('acct-submit');
+  if (btn){ btn.disabled = b; btn.innerHTML = b ? '<span class="spin" aria-hidden="true"></span>' + esc(L('Un momento…','One moment…')) : esc(btn.dataset.label); }
+  const P = (window.__revive || {}).providers || {};
+  document.querySelectorAll('#pg-account .sso').forEach(x => { x.disabled = b || P[x.dataset.v] === false || !(window.__revive || {}).configured; });
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'a-email') acctEmail = t.value; else if (t.id === 'a-name') acctName = t.value;
+  if (t.closest && t.closest('#pg-account .field.bad')){ const fl = t.closest('.field'); fl.classList.remove('bad'); const o = $('e-' + t.id); if (o) o.hidden = true; t.setAttribute('aria-invalid', 'false'); }
+  const m = (t.id === 'a-pw' || t.id === 'n-pw') && $('m-' + t.id);
+  if (m){ const s = pwScore(t.value); m.dataset.s = s; const l = $('ml-' + t.id); if (l) l.textContent = s ? L(PW_LABEL[s][0], PW_LABEL[s][1]) : ''; }
+});
+['keydown','keyup'].forEach(ev => document.addEventListener(ev, e => {
+  const t = e.target; if (!t || t.type !== 'password' || !t.closest || !t.closest('#pg-account') || !e.getModifierState) return;
+  const c = $('caps-' + t.id); if (c) c.hidden = !e.getModifierState('CapsLock');
+}));
 async function acctClick(a, t){
   const R = window.__revive || {};
-  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderAccount(); const f = $(acctMode === 'signup' ? 'a-name' : 'a-email'); if (f) f.focus(); }
+  if (a === 'acct-mode'){
+    acctMode = t.dataset.v; acctMsg = null; acctSent = null; renderAccount();
+    const f = $(acctMode === 'signup' ? 'a-name' : 'a-email'); if (f) f.focus();
+  }
   else if (a === 'acct-showpw'){
     const i = $(t.dataset.v); if (!i) return;
-    const show = i.type === 'password'; i.type = show ? 'text' : 'password';
-    t.textContent = show ? L('Ocultar','Hide') : L('Ver','Show'); t.setAttribute('aria-pressed', show);
+    const show = i.type === 'password'; i.type = show ? 'text' : 'password'; i.classList.toggle('pwvis', show);
+    t.innerHTML = aico(show ? 'eyeoff' : 'eye'); t.setAttribute('aria-pressed', show);
     t.setAttribute('aria-label', show ? L('Ocultar contraseña','Hide password') : L('Mostrar contraseña','Show password'));
+    i.focus();
   }
   else if (a === 'acct-oauth'){
     const p = t.dataset.v;
-    if ((R.providers || {})[p] === false){ acctMsg = ['danger', authErr({code:'provider_disabled'})]; renderAccount(); return; }
+    if (!R.configured){ acctAlert('warn', L('Las cuentas aún no están conectadas en este sitio.','Accounts aren\'t connected on this site yet.')); return; }
+    if ((R.providers || {})[p] === false){ acctAlert('danger', authErr({code:'provider_disabled'})); return; }
     try { if (!sessionStorage.getItem('revive-next')) sessionStorage.setItem('revive-next', '#dashboard'); } catch(e){}
-    authBusy = true; acctMsg = null; renderAccount();
+    acctSetBusy(true); acctAlert();
     try { await R.signInWith(p); } // the browser now leaves for Google / Apple
-    catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); }
+    catch(err){ acctSetBusy(false); acctAlert('danger', authErr(err)); }
+  }
+  else if (a === 'acct-resend' && acctSent){
+    t.disabled = true;
+    try {
+      if (acctSent.kind === 'confirm') await R.resendConfirmation(acctSent.email); else await R.resetPassword(acctSent.email);
+      acctSent.until = Date.now() + 30000; acctMsg = ['ok', L('Listo, lo enviamos de nuevo.','Done, we sent it again.')];
+    } catch(err){ acctMsg = ['danger', authErr(err)]; }
+    renderAccount();
   }
   else if (a === 'acct-logout'){ await signOutNow(false); acctMsg = null; }
   else if (a === 'acct-recovery-skip'){ R.recovery = false; acctMsg = null; location.hash = '#settings'; }
