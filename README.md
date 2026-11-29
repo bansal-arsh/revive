@@ -2,7 +2,7 @@
 
 A repair-first e-waste triage website for households in Santiago, Chile (Santiago, La Florida, San Bernardo), aligned with SDG 12.5.
 
-Households list the unused electronics in their drawer and get a suggested route for each one: **repair, give away or recycle**. They then pick a destination, save a dated plan and record the handover. The **AI camera** looks at photos or a short video of a device, asks a few questions and explains what is probably wrong. Spanish first, with an English switch for judges.
+Households list the unused electronics in their drawer and get a suggested route for each one: **repair, give away or recycle**. They then pick a destination, save a dated plan and record the handover. The **AI camera** looks at photos or a short video of a device, asks a few questions and explains what is probably wrong. The **Marketplace** lets neighbours sell, give away or pass on damaged devices for parts or repair, and message each other about them. Spanish first, with an English switch for judges.
 
 ## Requirements
 
@@ -135,11 +135,11 @@ Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the mode
 
 | Path | What it is |
 |---|---|
-| `public/index.html` | The whole website: four pages (About, My Drawer, Dashboard, Common Fixes) plus the account page. Plain HTML/CSS/JS, no build step |
-| `public/supabase-app.js` | Connects the page to Supabase: accounts (Supabase Auth) and each person's drawer and saved plans (Postgres) |
+| `public/index.html` | The whole website: five pages (About, My Drawer, Dashboard, Marketplace, Common Fixes) plus sign-in and Settings (open from the profile picture). Plain HTML/CSS/JS, no build step |
+| `public/supabase-app.js` | Connects the page to Supabase: accounts (email, Google, Apple), profiles, each person's drawer and saved plans, and the marketplace (listings, photos in Storage, favourites, messages) |
 | `public/supabase-config.js` | Your Supabase project URL and anon key. **Placeholder until you follow SETUP.md** |
 | `public/revive-api.js` | Connects the AI camera to the API in `api/` |
-| `supabase/schema.sql` | Tables, security rules and functions. Run once in the Supabase SQL Editor. People see only their own drawer; plans open by exact ID only |
+| `supabase/schema.sql` | Tables, security rules, functions and photo buckets. Run in the Supabase SQL Editor (again after updates; it's safe to re-run). People see only their own drawer, favourites and messages; plans open by exact ID only; listings are public |
 | `claude-artifact/revive.html` | The earlier version published as a Claude page (uses Claude's built-in storage and AI, no accounts) |
 | `claude-artifact/falla.html` | The earlier "damage data for producers" concept page |
 | `scripts/serve.ps1` | Tiny local web server used by the Claude preview (`.claude/launch.json`) |
@@ -148,11 +148,11 @@ Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the mode
 
 Read **[SETUP.md](SETUP.md)**. In short: create a Supabase project, run `supabase/schema.sql` in its SQL Editor, add your site's address under **Authentication → URL Configuration**, and paste the project URL and anon key into `public/supabase-config.js`. The website is served by the API (see [Deploy to Render](#deploy-to-render)).
 
-Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work; accounts say they aren't set up yet.
+Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work. The Marketplace shows sample listings you can browse but not post to, and accounts say they aren't set up yet.
 
 ### Sample data
 
-All sample households (H-01…H-06), 40 devices, 15 destinations and 4 campaign dates are **fictional** and marked as such in the app. Device weights are team estimates (to be replaced with a cited table). Repair costs in CLP are not shown until they are verified locally.
+All sample households (H-01…H-06), 40 devices, 15 destinations, 4 campaign dates and the 8 guest-mode marketplace listings are **fictional** and marked as such in the app. Device weights are team estimates (to be replaced with a cited table). Repair costs in CLP are not shown until they are verified locally.
 
 ### Tests to run on the deployed site
 
@@ -165,7 +165,13 @@ All sample households (H-01…H-06), 40 devices, 15 destinations and 4 campaign 
 | Outdated | Small appliance → repair destinations | "Servicio Técnico Ejemplo Electro" shows "may be out of date" |
 | Save failure | Tick "Simulate offline", press Save plan | "Not saved", Retry button, no false success |
 | Account | Create account, open the confirmation email, add a device, sign in on a second phone | Same drawer on both phones |
-| Password reset | Sign in → "Forgot my password", open the email link | Account page asks for a new password; signing in with it works |
+| Password reset | Sign in → "Forgot your password?", open the email link | Account page asks for a new password; signing in with it works |
+| Sign-in redirect | Signed out, Marketplace → heart on a listing → sign in | Back on that listing; a plain sign-in lands on the dashboard |
+| Google / Apple | Sign in → Continue with Google (after SETUP.md step 3) | Back on Revive, signed in, with the Google name and photo in Settings |
+| Settings | Profile picture → Settings: change @username to one already used | "That username is taken"; a free one saves |
+| Listing | Marketplace → List a device → Give away free, phone, no data-wipe tick | Blocked until the data-wipe box is ticked; then the listing opens |
+| From the drawer | My Drawer → a working device → "give it away or sell it on the Marketplace" | Listing form opens prefilled from the device |
+| Messages | Second account → Message the seller | First account gets an unread badge; the seller can reply only after the buyer writes |
 | Shared plan | Signed in, save a plan, copy its ID; sign out, Dashboard → open plan by ID | The plan opens without signing in |
 | AI camera | Add a photo, tick consent, analyse, then ask a follow-up | What it sees, a first answer, your question and its reply |
 
