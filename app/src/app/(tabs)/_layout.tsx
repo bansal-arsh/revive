@@ -1,4 +1,4 @@
-// The bottom tab bar: My Drawer (with the AI chat), Marketplace, Dashboard and Common Fixes.
+// The bottom tab bar: My Drawer (with the Revo AI chat), Marketplace and Common Fixes.
 // The gear in each header opens Settings (account, language, privacy, About).
 import { router, Tabs } from 'expo-router';
 import { PlatformPressable } from 'expo-router/react-navigation';
@@ -49,7 +49,6 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="drawer" options={{ title: L('Mi cajón', 'My Drawer'), tabBarIcon: icon('drawer') }} />
       <Tabs.Screen name="market" options={{ title: L('Mercado', 'Marketplace'), tabBarIcon: icon('tag') }} />
-      <Tabs.Screen name="dashboard" options={{ title: L('Mi panel', 'Dashboard'), tabBarIcon: icon('chart') }} />
       <Tabs.Screen
         name="fixes"
         options={{ title: L('Reparaciones comunes', 'Common Fixes'), tabBarLabel: L('Reparaciones', 'Fixes'), tabBarIcon: icon('wrench') }}

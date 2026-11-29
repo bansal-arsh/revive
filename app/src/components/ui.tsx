@@ -56,7 +56,7 @@ export function T({ v = 'body', muted, color, bold, style, ...rest }: TProps) {
   );
 }
 
-// Page titles on Drawer, Dashboard, Fixes and Account use 2rem at phone width.
+// Page titles on Drawer, Fixes and Account use 2rem at phone width.
 export const pageTitle: TextStyle = { fontSize: 32, lineHeight: 34, marginTop: 8 };
 
 export function Link({ children, onPress, color, style }: { children: ReactNode; onPress: () => void; color?: string; style?: StyleProp<TextStyle> }) {
