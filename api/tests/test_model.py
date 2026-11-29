@@ -154,7 +154,10 @@ def test_chat_without_chat_key():
 
 
 @pytest.fixture
-def fresh_model():
+def fresh_model(monkeypatch):
+    # api/.env may hold a real GEMINI_API_KEY; these tests choose their own keys.
+    for name in ("GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_FALLBACK_MODELS"):
+        monkeypatch.delenv(name, raising=False)
     get_model.cache_clear()
     yield
     get_model.cache_clear()

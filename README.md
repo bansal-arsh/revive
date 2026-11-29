@@ -92,13 +92,21 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The AI camera uses models hosted on SPUR: Qwen2.5-VL (`spur-vision`) for `/api/observe` and DeepSeek V4 (`spur-deepseek-v4`) for `/api/chat`. Copy the settings template (from the `api` folder):
+The AI camera's main model is Google Gemini, for both `/api/observe` and `/api/chat`. Copy the settings template (from the `api` folder):
 
 ```bash
 cp .env.example .env
 ```
 
-Each model has its own SPUR API key. Put both in `api/.env`:
+Then put a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) in `api/.env`:
+
+```bash
+GEMINI_API_KEY=your-gemini-key
+```
+
+It uses `gemini-3.5-flash`. When Google says that model is busy or unavailable, or it takes more than 45 seconds, it tries `gemini-3.5-flash-lite`, then `gemini-3.8-flash`. To change these, set `GEMINI_MODEL` and `GEMINI_FALLBACK_MODELS` (comma-separated).
+
+Without `GEMINI_API_KEY`, the API uses models hosted on SPUR instead: Qwen2.5-VL (`spur-vision`) for `/api/observe` and DeepSeek V4 (`spur-deepseek-v4`) for `/api/chat`. Each SPUR model has its own API key. Put both in `api/.env`:
 
 ```bash
 SPUR_VISION_API_KEY=your-vision-key
@@ -107,7 +115,7 @@ SPUR_CHAT_API_KEY=your-deepseek-key
 
 An endpoint whose key isn't set answers `503 model not configured`, so `/api/observe` and `/api/chat` can be turned on one at a time. To use different SPUR models, set `SPUR_VISION_MODEL` or `SPUR_CHAT_MODEL`.
 
-On Render, set the root directory to `api`, the build command to `pip install -r requirements.txt` and the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Add `SPUR_VISION_API_KEY` and `SPUR_CHAT_API_KEY` under **Environment**.
+On Render, set the root directory to `api`, the build command to `pip install -r requirements.txt` and the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Add `GEMINI_API_KEY` (or the two SPUR keys) under **Environment**.
 
 ### API
 

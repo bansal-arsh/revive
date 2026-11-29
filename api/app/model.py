@@ -1,9 +1,14 @@
 """The AI model behind the API.
 
-Photos go to Qwen2.5-VL and chat goes to DeepSeek V4, both on SPUR
-(ai.spuric.com), which has an OpenAI-compatible API. Each model has its own
-API key: set SPUR_VISION_API_KEY and SPUR_CHAT_API_KEY in api/.env. An endpoint
-whose key is missing answers "model not configured".
+Main model: Google Gemini, for both photos and chat. Set GEMINI_API_KEY in
+api/.env (a key from Google AI Studio). It tries GEMINI_MODEL first and, when
+Google answers that the model is busy or unavailable, each of
+GEMINI_FALLBACK_MODELS in turn.
+
+Without GEMINI_API_KEY, photos go to Qwen2.5-VL and chat goes to DeepSeek V4,
+both on SPUR (ai.spuric.com), which has an OpenAI-compatible API. Each SPUR
+model has its own API key: SPUR_VISION_API_KEY and SPUR_CHAT_API_KEY. An
+endpoint whose key is missing answers "model not configured".
 """
 
 import base64
@@ -13,10 +18,21 @@ import re
 from functools import cache
 from typing import Protocol
 
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from app.schemas import Message, Observation
+
+# gemini-3.5-flash answers in a few seconds. gemini-3.8-flash is newer but was overloaded when this was
+# set up (each call waited ~60 s, then 504), so it is tried last rather than first.
+GEMINI_MODEL = "gemini-3.5-flash"
+GEMINI_FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+GEMINI_TIMEOUT_MS = 45_000  # per model, so a stuck model hands over to the next one
+# Errors that mean "try the next model": rate limited, busy, unavailable, or model not offered.
+GEMINI_RETRY_CODES = {404, 429, 500, 503, 504}
 
 SPUR_BASE_URL = "https://ai.spuric.com/v1"
 SPUR_VISION_MODEL = "spur-vision"  # Qwen2.5-VL 7B
@@ -128,6 +144,47 @@ class SpurModel:
         return reply
 
 
+class GeminiModel:
+    """Gemini for both photos and chat, falling back to the next model when one is busy."""
+
+    def __init__(self, client: genai.Client, models: list[str]):
+        self.client = client
+        self.models = models
+
+    def _generate(self, contents, config: genai_types.GenerateContentConfig) -> str:
+        last: Exception | None = None
+        for model in self.models:
+            try:
+                response = self.client.models.generate_content(model=model, contents=contents, config=config)
+                return response.text or ""
+            except genai_errors.APIError as exc:
+                last = exc
+                if exc.code in GEMINI_RETRY_CODES:
+                    continue
+                raise ModelError(f"{model}: {exc.code}") from exc
+            except (ValueError, AttributeError) as exc:  # e.g. a blocked reply has no text
+                raise ModelError(f"{model}: unusable reply") from exc
+        raise ModelError("every Gemini model was busy or unavailable") from last
+
+    def observe(self, image: bytes, mime_type: str) -> Observation:
+        text = self._generate(
+            [genai_types.Part.from_bytes(data=image, mime_type=mime_type)],
+            genai_types.GenerateContentConfig(system_instruction=OBSERVE_PROMPT, response_mime_type="application/json"),
+        )
+        return parse_observation(text)
+
+    def chat(self, history: list[Message]) -> str:
+        contents = [
+            genai_types.Content(role="model" if m.role == "assistant" else "user", parts=[genai_types.Part(text=m.content)])
+            for m in history
+        ]
+        reply = THINKING.sub("", self._generate(contents, genai_types.GenerateContentConfig(system_instruction=CHAT_PROMPT)))
+        reply = reply.strip()
+        if not reply:
+            raise ModelError("empty reply")
+        return reply
+
+
 def parse_observation(text: str | None) -> Observation:
     """Read the model's JSON reply, allowing for a ```json code fence around it."""
     text = (text or "").strip()
@@ -158,8 +215,23 @@ def spur_client(api_key: str | None) -> OpenAI | None:
     return OpenAI(api_key=api_key, base_url=env("SPUR_BASE_URL", SPUR_BASE_URL), timeout=60)
 
 
+def gemini_models() -> list[str]:
+    """GEMINI_MODEL first, then GEMINI_FALLBACK_MODELS (comma-separated), without repeats."""
+    fallbacks = env("GEMINI_FALLBACK_MODELS")
+    names = [env("GEMINI_MODEL", GEMINI_MODEL)]
+    names += [n.strip() for n in fallbacks.split(",")] if fallbacks is not None else list(GEMINI_FALLBACK_MODELS)
+    return list(dict.fromkeys(n for n in names if n))
+
+
 @cache
 def get_model() -> Model:
+    gemini_key = env("GEMINI_API_KEY")
+    if gemini_key:
+        # One attempt per model: GeminiModel moves on to the next model itself instead of
+        # letting the SDK retry a busy one.
+        http = genai_types.HttpOptions(timeout=GEMINI_TIMEOUT_MS, retry_options=genai_types.HttpRetryOptions(attempts=1))
+        client = genai.Client(api_key=gemini_key, http_options=http)
+        return GeminiModel(client, gemini_models())
     return SpurModel(
         vision_client=spur_client(env("SPUR_VISION_API_KEY")),
         chat_client=spur_client(env("SPUR_CHAT_API_KEY")),
