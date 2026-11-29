@@ -126,7 +126,7 @@ Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the mode
 | Path | What it is |
 |---|---|
 | `public/index.html` | The whole website: About, My Drawer, Marketplace, Dashboard and Common Fixes, plus the account page. Plain HTML/CSS/JS, no build step |
-| `public/supabase-app.js` | Connects the page to Supabase: sign-in with Google, Apple or Microsoft, the drawer, saved plans and the marketplace |
+| `public/supabase-app.js` | Connects the page to Supabase: username and password accounts, the drawer, saved plans and the marketplace |
 | `public/supabase-config.js` | Your Supabase URL and anon key. **Placeholder until you follow SETUP.md** |
 | `supabase/` | Database tables, security rules and auth settings (`migrations/`, `config.toml`) |
 | `functions/index.js` | Cloud Function `diagnose`: checks the user is signed in, limits use to 40 checks per day, builds the prompt and calls Claude with the photos |
@@ -137,7 +137,7 @@ Errors come back as `{ "error": "..." }`: `400` for bad input, `502` if the mode
 
 ### Getting started
 
-Read **[SETUP.md](SETUP.md)**. In short: create a Supabase project, run `npx supabase db push`, turn on Google, Apple and Microsoft sign-in, and paste the URL and anon key into `public/supabase-config.js` and `app/.env`. Firebase only hosts the website.
+Read **[SETUP.md](SETUP.md)**. In short: create a Supabase project, run `npx supabase db push` and `npx supabase config push`, and paste the URL and anon key into `public/supabase-config.js` and `app/.env`. Firebase only hosts the website.
 
 Until then the site runs in **guest mode**. Sample households, triage, destinations, the dashboard and repair guides all work; accounts and the marketplace say they aren't set up yet.
 

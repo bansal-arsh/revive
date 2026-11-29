@@ -1,6 +1,6 @@
 # Setting up Revive
 
-Accounts, each person's drawer and saved plans, and the marketplace (listings, photos and messages) run on **Supabase**. People sign in with **Google, Apple or Microsoft**. The website is still served by Firebase Hosting (below), and the AI camera uses the Revive API in `api/` (see README).
+Accounts, each person's drawer and saved plans, and the marketplace (listings, photos and messages) run on **Supabase**. People sign in with a **username and password** (no email). The website is still served by Firebase Hosting (below), and the AI camera uses the Revive API in `api/` (see README).
 
 ## Supabase: accounts and marketplace
 
@@ -26,28 +26,13 @@ npx supabase@3.4.0 db push
 
 This runs `supabase/migrations/`: profiles, drawers, plans, listings, conversations, messages, the `listing-photos` bucket, and the row level security rules that decide who can read and change what.
 
-### 3. Turn on Google, Apple and Microsoft sign-in
-
-Each provider needs an app registered on its side. In all three, the redirect (callback) URL is:
-
-```
-https://<project ref>.supabase.co/auth/v1/callback
-```
-
-- **Google**: Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID → Web application. Add the callback URL under Authorized redirect URIs. Copy the client ID and secret.
-- **Apple** (needs a paid Apple Developer account): Certificates, Identifiers & Profiles → create a Services ID with Sign in with Apple, add the callback URL as a Return URL, and create a Sign in with Apple key (.p8). The secret is a JWT made from that key; Supabase's Apple guide has a generator. It expires every 6 months.
-- **Microsoft**: Azure portal → Microsoft Entra ID → App registrations → New registration → "Accounts in any organizational directory and personal Microsoft accounts". Add the callback URL as a Web redirect URI, then Certificates & secrets → New client secret.
-
-Put the IDs and secrets in your shell (never in a committed file) and push the auth settings in `supabase/config.toml`:
+### 3. Push the sign-in settings
 
 ```bash
-export SUPABASE_AUTH_GOOGLE_CLIENT_ID=... SUPABASE_AUTH_GOOGLE_SECRET=...
-export SUPABASE_AUTH_APPLE_CLIENT_ID=... SUPABASE_AUTH_APPLE_SECRET=...
-export SUPABASE_AUTH_AZURE_CLIENT_ID=... SUPABASE_AUTH_AZURE_SECRET=...
 npx supabase@3.4.0 config push
 ```
 
-Or paste them in the dashboard under **Authentication → Sign In / Providers**. `config push` also sets the allowed redirect URLs: the website (`https://revive-santiago.web.app`, `http://localhost:5000`) and the app (`revive://`, `exp://` for Expo Go, `http://localhost:8081`). Change `site_url` and that list if your site lives elsewhere.
+Accounts are a username and a password, with nothing to set up at Google, Apple or Microsoft. Supabase Auth needs an email, so the app and website sign people up as `<username>@users.revive.invalid`. `.invalid` can never be a real address, and `config push` turns email confirmation off, so no email is ever sent. It also sets the 8-character password minimum. Without an email, a forgotten password can't be reset by the person; you can set a new one in the dashboard (Authentication → Users).
 
 ### 4. Connect the website and the app
 
@@ -69,8 +54,8 @@ Until these are set, the website and app run as a guest: everything works except
 
 | Data | Where | Who can read it |
 |---|---|---|
-| Sign-in | Supabase Auth, through Google, Apple or Microsoft. Revive never sees a password | Only Supabase |
-| Profile: name, avatar, comuna, household or reseller | `profiles` | Anyone (shown on listings). Only you can change it. Your email is never shown |
+| Username and password | Supabase Auth (the password is hashed; the username is stored as `<username>@users.revive.invalid`) | Only Supabase |
+| Profile: username, name, comuna, household or reseller (website) | `profiles` | Anyone (shown on listings). Only you can change it |
 | Drawer, devices, plan list | `drawers` | Only you |
 | A saved plan | `plans` | Anyone with the exact plan ID (through `get_plan`). Only the owner can change or delete it |
 | Listings | `listings` | Anyone while active; you always see yours; people you're talking to keep seeing it |

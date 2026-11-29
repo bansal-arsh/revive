@@ -8,7 +8,7 @@ import { Alert, AlertText, T } from '@/components/ui';
 import { Fonts, Gutter, MaxWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLang } from '@/lib/i18n';
-import { inbox, type Conversation } from '@/lib/market';
+import { inbox, personName, type Conversation } from '@/lib/market';
 import { useStore } from '@/lib/store';
 
 export default function Inbox() {
@@ -90,7 +90,7 @@ export default function Inbox() {
             <ListingPhoto path={item.listing?.photos[0]} type="other" size={56} radius={10} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text numberOfLines={1} style={{ fontFamily: Fonts.body700, fontSize: 15.2, color: c.ink }}>
-                {(other?.display_name || L('Usuario de Revive', 'Revive user')) + ' · ' + (item.listing?.title || L('Publicación', 'Listing'))}
+                {personName(other, L('Usuario de Revive', 'Revive user')) + ' · ' + (item.listing?.title || L('Publicación', 'Listing'))}
               </Text>
               <Text numberOfLines={1} style={{ fontFamily: Fonts.body, fontSize: 13.6, color: c.muted }}>
                 {last ? (last.sender_id === me ? L('Tú: ', 'You: ') : '') + last.body : L('Sin mensajes', 'No messages')}

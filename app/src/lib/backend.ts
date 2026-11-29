@@ -1,18 +1,17 @@
-// Revive <-> Supabase: accounts (Google, Apple or Microsoft sign-in), the signed-in
+// Revive <-> Supabase: accounts (a username and a password), the signed-in
 // person's drawer. Replaces lib/firebase.ts with the same shape, so
 // lib/store.ts works as before. Same tables as the website
 // (public/supabase-app.js); see supabase/migrations.
-import * as Linking from 'expo-linking';
-import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
-
 import { configured, supabase } from '@/lib/supabase';
 
-// Closes the sign-in popup when the web version returns to the app.
-WebBrowser.maybeCompleteAuthSession();
-
-export type Provider = 'google' | 'apple' | 'azure'; // azure = Microsoft
 export type User = { uid: string; email: string | null; name: string };
+
+// Usernames: 3 to 20 lowercase letters, numbers or _. Supabase Auth needs an email,
+// so each username becomes "<username>@users.revive.invalid". .invalid can never be
+// a real address and email confirmation is off, so no email is ever sent.
+export const USERNAME = /^[a-z0-9_]{3,20}$/;
+export const cleanUsername = (u: string) => u.trim().toLowerCase();
+const toEmail = (username: string) => cleanUsername(username) + '@users.revive.invalid';
 export type DrawerData = Record<string, unknown>;
 type AuthListener = (user: User | null, cloud: DrawerData | null) => void;
 type SyncErrorListener = () => void;
@@ -23,7 +22,8 @@ const fail = (code: string, message?: string) => Object.assign(new Error(message
 export const revive = {
   configured,
   user: null as User | null,
-  signIn: async (_provider: Provider) => {},
+  signUp: async (_username: string, _password: string) => {},
+  logIn: async (_username: string, _password: string) => {},
   logOut: async () => {},
   deleteAccount: async () => {},
   saveDrawer: (_data: DrawerData) => {},
@@ -31,46 +31,25 @@ export const revive = {
   onSyncError: null as SyncErrorListener | null,
 };
 
-// Where the provider sends people back: revive://auth/callback in a build,
-// exp://.../--/auth/callback in Expo Go, the same page on the web.
-export const redirectUrl = () => Linking.createURL('auth/callback');
-
-// Finish an OAuth sign-in from the URL it came back on (?code=... or ?error=...).
-export async function finishSignIn(url: string) {
-  if (!supabase) return;
-  const q = new URL(url).searchParams;
-  const err = q.get('error_description') || q.get('error');
-  if (err) throw fail('oauth', err);
-  const code = q.get('code');
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) throw fail('oauth', error.message);
-  }
-}
-
 if (supabase) {
   const sb = supabase;
   const uid = () => revive.user?.uid || null;
 
   // ---------- accounts ----------
-  revive.signIn = async (provider) => {
-    const redirectTo = redirectUrl();
-    // Microsoft only sends the email address when asked for it.
-    const scopes = provider === 'azure' ? 'email' : undefined;
-    if (Platform.OS === 'web') {
-      // The browser leaves for the provider and comes back with ?code=..., which the client reads.
-      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + '/settings', scopes } });
-      if (error) throw fail('oauth', error.message);
-      return;
+  // Errors come back as {code}: 'username_taken', 'bad_login', 'weak_password' or 'server'.
+  revive.signUp = async (username, password) => {
+    const { data, error } = await sb.auth.signUp({ email: toEmail(username), password, options: { data: { username: cleanUsername(username) } } });
+    if (error) {
+      if (/already/i.test(error.message)) throw fail('username_taken');
+      if (/password/i.test(error.message)) throw fail('weak_password', error.message);
+      throw fail('server', error.message);
     }
-    const { data, error } = await sb.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo, skipBrowserRedirect: true, scopes },
-    });
-    if (error || !data.url) throw fail('oauth', error?.message);
-    const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-    if (res.type !== 'success') throw fail('cancelled');
-    await finishSignIn(res.url);
+    // Supabase answers a taken address with a user that has no identities, instead of an error.
+    if (data.user && !data.user.identities?.length) throw fail('username_taken');
+  };
+  revive.logIn = async (username, password) => {
+    const { error } = await sb.auth.signInWithPassword({ email: toEmail(username), password });
+    if (error) throw fail(/invalid/i.test(error.message) ? 'bad_login' : 'server', error.message);
   };
 
   revive.logOut = async () => {
@@ -121,9 +100,7 @@ if (supabase) {
     const id = u?.id || null;
     if (id === lastUid) return;
     lastUid = id;
-    revive.user = u
-      ? { uid: u.id, email: u.email || null, name: String(u.user_metadata?.full_name || u.user_metadata?.name || u.email || '') }
-      : null;
+    revive.user = u ? { uid: u.id, email: null, name: String(u.user_metadata?.username || (u.email || '').split('@')[0]) } : null;
     // Supabase asks not to await its own calls inside this callback.
     setTimeout(async () => {
       const drawer = id ? await loadDrawer(id) : null;

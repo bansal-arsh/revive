@@ -1517,13 +1517,15 @@ function renderRvr(){
 
 // ================= ACCOUNT =================
 // ================= ACCOUNT =================
-// Sign in with Google, Apple or Microsoft (Supabase OAuth). Signed in: the drawer
-// syncs, plus your marketplace profile and "Delete my account".
-let acctMsg = null, acctProfile = null;
-const PROVIDERS = [['google','Google'],['apple','Apple'],['azure','Microsoft']];
+// A username and password (Supabase). Signed in: the drawer syncs, plus your
+// marketplace profile and "Delete my account".
+let acctMsg = null, acctProfile = null, acctMode = 'signup';
+const USERNAME = /^[a-z0-9_]{3,20}$/;
 function authErr(e){
   const c = (e && e.code) || '';
-  if (c === 'oauth') return L('No se pudo iniciar sesión. Intenta de nuevo.','Couldn\'t sign in. Try again.') + ' (' + e.message + ')';
+  if (c === 'username_taken') return L('Ese nombre de usuario ya existe. Elige otro o inicia sesión.','That username is taken. Choose another or sign in.');
+  if (c === 'bad_login') return L('Usuario o contraseña incorrectos.','Wrong username or password.');
+  if (c === 'weak_password') return L('La contraseña es muy débil. Usa al menos 8 caracteres.','The password is too weak. Use at least 8 characters.');
   return L('Algo falló. Intenta de nuevo.','Something went wrong. Try again.') + (c ? ' (' + c + ')' : '');
 }
 function renderAccount(){
@@ -1538,14 +1540,15 @@ function renderAccount(){
   if (u){
     const p = acctProfile && acctProfile.id === u.uid ? acctProfile : null;
     h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Hola','Hi') + (u.name ? ', ' + u.name.split(' ')[0] : '')) + '</h1>' +
-      '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>' + esc(u.email || u.name) + '</b></p>' + msg +
+      '<p class="lead" style="margin-top:8px">' + esc(L('Sesión iniciada como ','Signed in as ')) + '<b>@' + esc(u.name) + '</b></p>' + msg +
       (syncError ? '<div class="alert danger" style="margin-top:14px"><span>' + esc(L('No pudimos guardar tus últimos cambios en tu cuenta. Revisa tu conexión; se reintentará con el próximo cambio.','We couldn\'t save your latest changes to your account. Check your connection; it will retry with your next change.')) + '</span></div>' : '') +
       '<div class="card" style="margin-top:20px;display:grid;gap:10px"><h3>' + esc(L('Tu cajón está guardado en tu cuenta','Your drawer is saved to your account')) + '</h3>' +
       '<p class="muted small">' + esc(L('Los aparatos y planes de "Mi hogar" se guardan solos. Inicia sesión en otro teléfono y los verás ahí.','Devices and plans in "My household" save automatically. Sign in on another phone and you\'ll see them there.')) + '</p>' +
       '<div class="aibtns"><a class="btn sm" href="#drawer">' + esc(L('Ir a mi cajón','Go to my drawer')) + '</a><button type="button" class="btn ghost sm" data-act="acct-logout">' + esc(L('Cerrar sesión','Sign out')) + '</button></div></div>' +
       '<div class="card" style="margin-top:16px;display:grid;gap:12px"><h3>' + esc(L('Tu perfil en el mercado','Your marketplace profile')) + '</h3>' +
       (!p ? '<p class="small muted">' + esc(L('Cargando…','Loading…')) + '</p>' :
-        '<label class="f" for="pf-name">' + esc(L('Nombre que ven los demás','Name others see')) + '<input type="text" id="pf-name" maxlength="80" value="' + esc(p.display_name) + '"></label>' +
+        '<p class="small muted">' + esc(L('Usuario: ','Username: ') + (p.username ? '@' + p.username : '—')) + '</p>' +
+        '<label class="f" for="pf-name">' + esc(L('Nombre que ven los demás','Name others see')) + ' <span class="opt">(' + esc(L('opcional','optional')) + ')</span><input type="text" id="pf-name" maxlength="80" value="' + esc(p.display_name) + '"></label>' +
         '<label class="f" for="pf-comuna">' + esc(L('Comuna','Comuna')) + '<select id="pf-comuna"><option value="">' + esc(L('Elegir','Choose')) + '</option>' + COMUNAS.map(c => '<option' + (p.comuna === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label>' +
         '<div style="display:grid;gap:5px"><span style="font-size:.86rem;font-weight:600">' + esc(L('Uso el mercado como','I use the marketplace as')) + '</span><div class="seg" role="group">' +
           [['household',L('Hogar','Household')],['reseller',L('Revendedor','Reseller')]].map(([k,t]) => '<button type="button" data-act="acct-kind" data-v="' + k + '" aria-pressed="' + (p.kind === k) + '">' + esc(t) + '</button>').join('') + '</div></div>' +
@@ -1557,25 +1560,38 @@ function renderAccount(){
     $('pg-account').innerHTML = h;
     if (!p) R.market.myProfile().then(x => { acctProfile = x; if (curPage() === 'account') renderAccount(); }).catch(() => {});
     const save = patch => R.market.updateProfile(patch).then(() => { Object.assign(acctProfile, patch); }).catch(() => { acctMsg = ['danger', L('No se guardó tu perfil. Intenta de nuevo.','Your profile wasn\'t saved. Try again.')]; renderAccount(); });
-    const n = $('pf-name'); if (n) n.addEventListener('change', () => { const v = n.value.trim(); if (v) save({display_name: v}); });
+    const n = $('pf-name'); if (n) n.addEventListener('change', () => save({display_name: n.value.trim() || p.username || ''}));
     const cm = $('pf-comuna'); if (cm) cm.addEventListener('change', () => cm.value && save({comuna: cm.value}));
     return;
   }
-  h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(L('Inicia sesión','Sign in')) + '</h1>' +
+  const signup = acctMode === 'signup';
+  h += '<h1 style="font-size:clamp(2rem,4.4vw,3rem);margin-top:8px">' + esc(signup ? L('Crea tu cuenta','Create your account') : L('Inicia sesión','Sign in')) + '</h1>' +
     '<p class="lead" style="margin-top:8px">' + esc(L('Guarda tu cajón y tus planes en cualquier teléfono, y compra, vende o regala aparatos en el mercado.','Keep your drawer and plans on any phone, and buy, sell or give away devices on the marketplace.')) + '</p>' +
-    '<div class="card" style="margin-top:18px;display:grid;gap:10px">' +
-      PROVIDERS.map(([k,t]) => '<button type="button" class="btn ghost" style="width:100%;padding-block:13px" data-act="acct-oauth" data-v="' + k + '"' + (authBusy ? ' disabled' : '') + '>' + esc(L('Continuar con ','Continue with ') + t) + '</button>').join('') +
-      '<p class="privacy">' + esc(L('Revive recibe tu nombre y correo de esa cuenta, y guarda tu cajón, planes, publicaciones y mensajes en Supabase. No pedimos tu dirección ni teléfono.','Revive gets your name and email from that account, and stores your drawer, plans, listings and messages in Supabase. We don\'t ask for your address or phone number.')) + '</p>' +
-    '</div>' + msg + '</div>';
+    '<div class="seg" role="group" style="margin-top:18px"><button type="button" data-act="acct-mode" data-v="signup" aria-pressed="' + signup + '">' + esc(L('Crear cuenta','Create account')) + '</button><button type="button" data-act="acct-mode" data-v="login" aria-pressed="' + !signup + '">' + esc(L('Iniciar sesión','Sign in')) + '</button></div>' +
+    '<form id="acct-form" class="card" novalidate style="margin-top:14px;display:grid;gap:12px">' +
+      '<label class="f" for="a-user">' + esc(L('Nombre de usuario','Username')) + (signup ? ' <span class="opt">(' + esc(L('3 a 20 letras, números o _','3 to 20 letters, numbers or _')) + ')</span>' : '') + '<input type="text" id="a-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>' +
+      '<label class="f" for="a-pw">' + esc(L('Contraseña','Password')) + (signup ? ' <span class="opt">(' + esc(L('mínimo 8 caracteres','at least 8 characters')) + ')</span>' : '') + '<input type="password" id="a-pw" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required></label>' +
+      (signup ? '<label class="f" for="a-pw2">' + esc(L('Repite la contraseña','Repeat the password')) + '<input type="password" id="a-pw2" autocomplete="new-password" required></label>' : '') +
+      '<div class="aibtns"><button class="btn" type="submit"' + (authBusy ? ' disabled' : '') + '>' + esc(authBusy ? L('Un momento…','One moment…') : signup ? L('Crear cuenta','Create account') : L('Iniciar sesión','Sign in')) + '</button></div>' +
+      '<p class="privacy">' + esc(L('No pedimos correo ni teléfono. Guarda bien tu contraseña: sin correo no se puede recuperar.','We don\'t ask for an email or phone number. Keep your password safe: without an email it can\'t be recovered.')) + '</p>' +
+    '</form>' + msg + '</div>';
   $('pg-account').innerHTML = h;
+  $('acct-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = $('a-user').value.trim().toLowerCase(), pw = $('a-pw').value;
+    const fail = m => { acctMsg = ['danger', m]; renderAccount(); const f = $('a-user'); if (f) f.value = user; };
+    if (!user || !pw) return fail(L('Escribe tu nombre de usuario y tu contraseña.','Enter your username and password.'));
+    if (!USERNAME.test(user)) return fail(L('El nombre de usuario debe tener de 3 a 20 letras, números o _.','The username must be 3 to 20 letters, numbers or _.'));
+    if (signup && pw.length < 8) return fail(L('La contraseña debe tener al menos 8 caracteres.','The password must be at least 8 characters.'));
+    if (signup && pw !== $('a-pw2').value) return fail(L('Las contraseñas no coinciden.','The passwords don\'t match.'));
+    authBusy = true; acctMsg = null; renderAccount();
+    try { if (signup) await R.signUp(user, pw); else await R.logIn(user, pw); acctMsg = null; } // onAuth re-renders the page as signed in
+    catch(err){ authBusy = false; fail(authErr(err)); }
+  });
 }
 async function acctClick(a, t){
   const R = window.__revive || {};
-  if (a === 'acct-oauth'){
-    authBusy = true; acctMsg = null; renderAccount();
-    try { await R.signIn(t.dataset.v); } // the browser leaves for Google, Apple or Microsoft
-    catch(err){ authBusy = false; acctMsg = ['danger', authErr(err)]; renderAccount(); }
-  }
+  if (a === 'acct-mode'){ acctMode = t.dataset.v; acctMsg = null; renderAccount(); }
   else if (a === 'acct-logout'){ await R.logOut(); acctMsg = null; acctProfile = null; }
   else if (a === 'acct-kind'){
     if (!acctProfile) return;
@@ -1615,10 +1631,16 @@ function mkPhoto(path, type, cls){
   return '<div class="mk-ph' + (cls ? ' ' + cls : '') + '">' + (path ? '<img src="' + esc(MK().photoUrl(path)) + '" alt="" loading="lazy">' : icon(type || 'other')) + '</div>';
 }
 function mkCond(c){ const k = c === 'works' ? 'give_away' : c === 'partly_works' ? 'repair' : c === 'dead' ? 'recycle' : 'grey'; return '<span class="pill ' + k + '">' + esc(L(CONDS[c][0], CONDS[c][1])) + '</span>'; }
+// "Ana" (or "@ana" when the name is just the username). Same as the app's personName().
+function personName(p){
+  if (!p) return L('Usuario de Revive','Revive user');
+  return p.display_name && p.display_name !== p.username ? p.display_name : p.username ? '@' + p.username : p.display_name || L('Usuario de Revive','Revive user');
+}
+// "Ana" over "@ana · Revendedor · La Florida": who is selling or asking.
 function mkPerson(p, sub){
-  const name = (p && p.display_name) || L('Usuario de Revive','Revive user');
-  return '<div class="mk-person"><span class="mk-av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(name.slice(0,1).toUpperCase())) + '</span><span><b>' + esc(name) + '</b><span class="mk-sub">' +
-    esc([p && p.kind === 'reseller' ? L('Revendedor','Reseller') : L('Hogar','Household'), p && p.comuna, sub].filter(Boolean).join(' · ')) + '</span></span></div>';
+  const name = personName(p), handle = p && p.username && name !== '@' + p.username ? '@' + p.username : '';
+  return '<div class="mk-person"><span class="mk-av">' + esc(name.replace('@','').slice(0,1).toUpperCase()) + '</span><span><b>' + esc(name) + '</b><span class="mk-sub">' +
+    esc([handle, p && p.kind === 'reseller' ? L('Revendedor','Reseller') : L('Hogar','Household'), p && p.comuna, sub].filter(Boolean).join(' · ')) + '</span></span></div>';
 }
 function mkTile(l){
   return '<a class="mk-tile" href="#market/' + l.id + '">' + mkPhoto(l.photos[0], l.category) +
@@ -1777,7 +1799,7 @@ async function mkInbox(){
     mkMain('<div class="mk-head"><h2>' + esc(L('Mensajes','Messages')) + '</h2></div>' + (list.length ? '<div class="mk-inbox">' + list.map(c => {
       const selling = c.seller_id === me, other = selling ? c.buyer : c.seller, last = c.messages[0];
       return '<a href="#market/chat/' + c.id + '">' + mkPhoto(c.listing && c.listing.photos[0], 'other', 'mk-sm') +
-        '<span class="mk-line"><b>' + esc(((other && other.display_name) || L('Usuario de Revive','Revive user')) + ' · ' + ((c.listing && c.listing.title) || L('Publicación','Listing'))) + '</b>' +
+        '<span class="mk-line"><b>' + esc(personName(other) + ' · ' + ((c.listing && c.listing.title) || L('Publicación','Listing'))) + '</b>' +
         '<span class="mk-sub">' + esc(last ? (last.sender_id === me ? L('Tú: ','You: ') : '') + last.body : L('Sin mensajes','No messages')) + '</span></span>' +
         '<span class="mk-when"><span class="mk-sub">' + esc(ago(c.last_message_at)) + '</span><span class="pill ' + (selling ? 'give_away' : 'repair') + '">' + esc(selling ? L('Vendes','Selling') : L('Compras','Buying')) + '</span></span></a>';
     }).join('') + '</div>' : '<p class="muted" style="padding-block:24px">' + esc(L('Aún no tienes mensajes. Escríbele a un vendedor desde una publicación.','No messages yet. Message a seller from a listing.')) + '</p>'));
@@ -1845,7 +1867,7 @@ function renderFooter(){
       '<a class="btn lime sm" style="margin-top:14px" href="#drawer">' + esc(L('Abrir la app','Open the app')) + '</a></div>' +
     '<div><b>' + esc(L('Revive','Revive')) + '</b><ul><li><a href="#about">' + esc(L('Acerca de Revive','About Revive')) + '</a></li><li><a href="#sources">' + esc(L('Fuentes e investigación','Sources and research')) + '</a></li><li><a href="#fixes">' + esc(L('Reparaciones comunes','Common fixes')) + '</a></li></ul></div>' +
     '<div><b>' + esc(L('Equipo','Team')) + '</b><ul><li>' + esc(L('Contacto: [EQUIPO — agregar]','Contact: [TEAM — add]')) + '</li><li>' + esc(L('Proyecto para un evento sobre los ODS','Project for an SDG event')) + '</li></ul></div>' +
-    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu nombre y correo (de Google, Apple o Microsoft), tu cajón, tus planes, tus publicaciones y mensajes. Puedes borrarla cuando quieras.','Your account stores your name and email (from Google, Apple or Microsoft), your drawer, plans, listings and messages. You can delete it at any time.')) + '</li><li>' + esc(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones, nunca tu correo.','On the marketplace, others see your name, comuna and listings, never your email.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
+    '<div><b>' + esc(L('Privacidad','Privacy')) + '</b><ul><li>' + esc(L('Solo pedimos la comuna.','We only ask for your comuna.')) + '</li><li>' + esc(L('Fotos y videos: solo se envían a la IA para la revisión y no se guardan.','Photos and videos: only sent to the AI for the check, never saved.')) + '</li><li>' + esc(L('Tu cuenta guarda tu nombre de usuario, tu cajón, tus planes, tus publicaciones y mensajes. No pedimos correo. Puedes borrarla cuando quieras.','Your account stores your username, drawer, plans, listings and messages. No email is asked. You can delete it at any time.')) + '</li><li>' + esc(L('En el mercado, otros ven tu nombre, tu comuna y tus publicaciones.','On the marketplace, others see your name, comuna and listings.')) + '</li><li>' + esc(L('"Borrar mi plan" lo elimina del servidor.','"Delete my plan" removes it from the server.')) + '</li></ul>' +
       '<div class="lang" style="margin-top:12px;width:max-content"><button type="button" data-lang="es" aria-pressed="' + (lang==='es') + '">ES</button><button type="button" data-lang="en" aria-pressed="' + (lang==='en') + '">EN</button></div></div>' +
     '<p class="fine">' + esc(L('Prototipo. Todos los hogares, aparatos, destinos y campañas de muestra son ficticios. Un asistente de IA (Claude) ayudó a redactar textos y buscar fuentes; el equipo revisa cada fuente.','Prototype. All sample households, devices, destinations and campaigns are fictional. An AI assistant (Claude) helped draft text and find sources; the team checks every source.')) + '</p></div>';
   $('footer').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));

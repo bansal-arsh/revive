@@ -1,6 +1,6 @@
 // Revive <-> Supabase. Replaces firebase-app.js and keeps its window.__revive API
 // (accounts, the signed-in person's drawer, saved plans) for the page script in
-// index.html, and adds sign-in with Google, Apple or Microsoft and the marketplace.
+// index.html, with username + password accounts, and adds the marketplace.
 // Same tables as the app (app/src/lib/backend.ts and market.ts); see supabase/migrations.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm";
@@ -17,18 +17,25 @@ if (!configured) {
   console.info("[Revive] Supabase is not configured yet (see SETUP.md). Accounts and the marketplace are off.");
   window.__reviveReady(api);
 } else {
-  // PKCE: the provider sends people back with ?code=..., which the client exchanges on load.
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } });
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: false, persistSession: true } });
   const uid = () => (api.user ? api.user.uid : null);
   const BUCKET = "listing-photos";
 
   // ---------- accounts ----------
-  api.signIn = async (provider) => {
-    const { error } = await sb.auth.signInWithOAuth({
-      provider, // 'google' | 'apple' | 'azure' (Microsoft)
-      options: { redirectTo: location.origin + location.pathname + "#account", scopes: provider === "azure" ? "email" : undefined },
-    });
-    if (error) throw fail("oauth", error.message);
+  // Accounts are a username and password. Supabase Auth needs an email, so each username
+  // becomes "<username>@users.revive.invalid": .invalid can never be a real address and
+  // email confirmation is off, so no email is ever sent. Same as the app (lib/backend.ts).
+  const toEmail = (u) => String(u).trim().toLowerCase() + "@users.revive.invalid";
+  // Errors come back as {code}: 'username_taken', 'bad_login', 'weak_password' or 'server'.
+  api.signUp = async (username, password) => {
+    const u = String(username).trim().toLowerCase();
+    const { data, error } = await sb.auth.signUp({ email: toEmail(u), password, options: { data: { username: u } } });
+    if (error) throw fail(/already/i.test(error.message) ? "username_taken" : /password/i.test(error.message) ? "weak_password" : "server", error.message);
+    if (data.user && !(data.user.identities || []).length) throw fail("username_taken");
+  };
+  api.logIn = async (username, password) => {
+    const { error } = await sb.auth.signInWithPassword({ email: toEmail(username), password });
+    if (error) throw fail(/invalid/i.test(error.message) ? "bad_login" : "server", error.message);
   };
   api.logOut = () => sb.auth.signOut();
   // Listing photos go through Storage (SQL can't delete them), then delete_me()
@@ -79,8 +86,8 @@ if (!configured) {
   };
 
   // ---------- marketplace ----------
-  const SELLER = "seller:profiles!listings_seller_id_fkey(id, display_name, avatar_url, comuna, kind, created_at)";
-  const PERSON = "id, display_name, avatar_url, comuna, kind, created_at";
+  const SELLER = "seller:profiles!listings_seller_id_fkey(id, username, display_name, comuna, kind, created_at)";
+  const PERSON = "id, username, display_name, comuna, kind, created_at";
   const CONV = `*, listing:listings(id, title, photos, price_clp, status), buyer:profiles!conversations_buyer_id_fkey(${PERSON}), seller:profiles!conversations_seller_id_fkey(${PERSON})`;
 
   api.market = {
@@ -147,7 +154,7 @@ if (!configured) {
     const u = session ? session.user : null, id = u ? u.id : null;
     if (id === lastUid) return;
     lastUid = id;
-    api.user = u ? { uid: u.id, email: u.email || null, name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || "" } : null;
+    api.user = u ? { uid: u.id, email: null, name: (u.user_metadata && u.user_metadata.username) || String(u.email || "").split("@")[0] } : null;
     // Supabase asks not to await its own calls inside this callback.
     setTimeout(async () => {
       const drawer = id ? await loadDrawer(id) : null;

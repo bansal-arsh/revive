@@ -10,7 +10,7 @@ import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CONDS, type DeviceType } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
-import { fmtPrice, photoUrl, type Listing, type Profile } from '@/lib/market';
+import { fmtPrice, personName, photoUrl, type Listing, type Profile } from '@/lib/market';
 
 // Grid tile: square photo, price, title and comuna, like a marketplace feed.
 export function ListingTile({ l, width }: { l: Listing; width: number }) {
@@ -55,24 +55,21 @@ export function ConditionPill({ l }: { l: Pick<Listing, 'condition'> }) {
   );
 }
 
-// "Ana · La Florida": who is selling or asking.
+// "Ana" over "@ana · La Florida": who is selling or asking.
 export function PersonLine({ p, sub }: { p: Profile | null | undefined; sub?: string }) {
   const c = useTheme();
   const { L } = useLang();
-  const name = p?.display_name || L('Usuario de Revive', 'Revive user');
+  const name = personName(p, L('Usuario de Revive', 'Revive user'));
+  const handle = p?.username && name !== '@' + p.username ? '@' + p.username : '';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: c.forest, alignItems: 'center', justifyContent: 'center' }}>
-        {p?.avatar_url ? (
-          <Image source={{ uri: p.avatar_url }} style={StyleSheet.absoluteFill} />
-        ) : (
-          <Text style={{ fontFamily: Fonts.display800, fontSize: 18, color: c.forestInk }}>{name.slice(0, 1).toUpperCase()}</Text>
-        )}
+        <Text style={{ fontFamily: Fonts.display800, fontSize: 18, color: c.forestInk }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</Text>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <T bold>{name}</T>
         <T v="small" muted>
-          {[p?.comuna, sub].filter(Boolean).join(' · ')}
+          {[handle, p?.comuna, sub].filter(Boolean).join(' · ')}
         </T>
       </View>
     </View>

@@ -39,25 +39,13 @@ additional_redirect_urls = [
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
+minimum_password_length = 8
 
-# Accounts only come from Google, Apple or Microsoft; no email and password.
+# Accounts are a username and password. Supabase needs an email, so the app and
+# website use "<username>@users.revive.invalid"; confirmation is off, so no email
+# is ever sent. No Google, Apple or Microsoft sign-in.
 [auth.email]
-enabled = false
-
-[auth.external.google]
 enabled = true
-client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
-secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
-skip_nonce_check = false
-
-[auth.external.apple]
-enabled = true
-client_id = "env(SUPABASE_AUTH_APPLE_CLIENT_ID)"
-secret = "env(SUPABASE_AUTH_APPLE_SECRET)"
-
-# Microsoft accounts (personal and work/school) through Microsoft Entra ID.
-[auth.external.azure]
-enabled = true
-client_id = "env(SUPABASE_AUTH_AZURE_CLIENT_ID)"
-secret = "env(SUPABASE_AUTH_AZURE_SECRET)"
-url = "https://login.microsoftonline.com/common/v2.0"
+enable_confirmations = false
+double_confirm_changes = false
+secure_password_change = false

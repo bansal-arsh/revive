@@ -11,7 +11,7 @@ import { Alert, AlertText, Btn, Input, T } from '@/components/ui';
 import { Fonts, Gutter } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useLang } from '@/lib/i18n';
-import { fmtPrice, getConversation, messages as loadMessages, onMessage, send, type Conversation, type Message } from '@/lib/market';
+import { fmtPrice, getConversation, personName, messages as loadMessages, onMessage, send, type Conversation, type Message } from '@/lib/market';
 import { useStore } from '@/lib/store';
 
 export default function Chat() {
@@ -57,7 +57,7 @@ export default function Chat() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior="padding" keyboardVerticalOffset={headerHeight}>
-      <Stack.Screen options={{ title: other?.display_name || L('Conversación', 'Conversation') }} />
+      <Stack.Screen options={{ title: conv ? personName(other, L('Usuario de Revive', 'Revive user')) : L('Conversación', 'Conversation') }} />
       <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
         {conv?.listing && (
           <Pressable

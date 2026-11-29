@@ -21,10 +21,8 @@ export const supabase: SupabaseClient | null = configured
         storage: onServer ? undefined : AsyncStorage,
         persistSession: !onServer,
         autoRefreshToken: !onServer,
-        // OAuth comes back with ?code=... (PKCE). On the web the page reads it itself;
-        // on phones lib/backend.ts hands the code over.
-        detectSessionInUrl: Platform.OS === 'web',
-        flowType: 'pkce',
+        // Sign-in is a username and password, so nothing comes back in the URL.
+        detectSessionInUrl: false,
       },
     })
   : null;

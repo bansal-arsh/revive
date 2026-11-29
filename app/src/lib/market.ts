@@ -11,10 +11,12 @@ export const MAX_PHOTOS = 6;
 
 // The website still asks whether someone is a household or a reseller; the app doesn't show it.
 export type Kind = 'household' | 'reseller';
+// A person on the marketplace: their unique username (also how they sign in) and
+// the name they chose to show, which starts as the username.
 export type Profile = {
   id: string;
+  username: string | null;
   display_name: string;
-  avatar_url: string | null;
   comuna: string | null;
   kind: Kind;
   created_at: string;
@@ -47,7 +49,7 @@ export type Conversation = {
   messages: Pick<Message, 'body' | 'created_at' | 'sender_id'>[];
 };
 
-const SELLER = 'seller:profiles!listings_seller_id_fkey(id, display_name, avatar_url, comuna, kind, created_at)';
+const SELLER = 'seller:profiles!listings_seller_id_fkey(id, username, display_name, comuna, kind, created_at)';
 
 const db = () => {
   if (!supabase) throw Object.assign(new Error('not_configured'), { code: 'not_configured' });
@@ -57,6 +59,10 @@ const check = <T,>({ data, error }: { data: T; error: { message: string } | null
   if (error) throw Object.assign(new Error(error.message), { code: 'server' });
   return data;
 };
+
+// "Ana" (or "@ana" when the name is just the username), for titles and lists.
+export const personName = (p: Pick<Profile, 'username' | 'display_name'> | null | undefined, fallback: string) =>
+  !p ? fallback : p.display_name && p.display_name !== p.username ? p.display_name : p.username ? '@' + p.username : p.display_name || fallback;
 
 export const photoUrl = (path: string) => db().storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 
@@ -129,7 +135,7 @@ function toBytes(b64: string) {
 }
 
 // ---------------- conversations ----------------
-const PERSON = 'id, display_name, avatar_url, comuna, kind, created_at';
+const PERSON = 'id, username, display_name, comuna, kind, created_at';
 
 export async function inbox() {
   return check(
