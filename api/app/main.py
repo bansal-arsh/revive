@@ -1,20 +1,24 @@
 """Revive AI camera API.
 
-Run locally from the server folder:
+Run locally from the api folder:
     uvicorn app.main:app --reload
 """
 
 import os
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.images import prepare_image
 from app.model import Model, ModelError, ModelNotConfigured, get_model
 from app.schemas import ChatRequest, ChatResponse, Message, Observation, ObserveRequest
 from app.validation import check_text_only, decode_image
+
+load_dotenv()
 
 app = FastAPI(title="Revive API")
 
@@ -61,7 +65,7 @@ def health() -> dict[str, str]:
 @app.post("/api/observe")
 def observe(body: ObserveRequest, model: Model = Depends(get_model)) -> Observation:
     try:
-        image = decode_image(body.image, body.mime_type)
+        image = prepare_image(decode_image(body.image, body.mime_type), body.mime_type)
     except ValueError as exc:
         return error(400, f"image: {exc}")
     return model.observe(image, body.mime_type)

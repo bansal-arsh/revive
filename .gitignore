@@ -1,4 +1,4 @@
-# Python / server
+# Python / API
 .venv/
 .env
 __pycache__/

@@ -1,16 +1,25 @@
 import base64
+import io
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.main import app
-from app.model import ModelError, get_model
+from app.model import ModelError, UnconfiguredModel, get_model
 from app.schemas import Observation
-from app.validation import MAX_IMAGE_BYTES
+from app.validation import MAX_IMAGE_BYTES, decode_image
 
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 100
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 100
-WEBP = b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 100
+
+def make_image(fmt: str, size=(64, 48)) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", size, "red").save(out, fmt)
+    return out.getvalue()
+
+
+JPEG = make_image("JPEG")
+PNG = make_image("PNG")
+WEBP = make_image("WEBP")
 
 
 def b64(data: bytes) -> str:
@@ -24,6 +33,8 @@ class FakeModel:
 
     def observe(self, image, mime_type):
         self.seen = (image, mime_type)
+        if isinstance(self.reply, Exception):
+            raise self.reply
         return Observation(
             summary="A phone with a cracked screen.",
             observations=["Cracked screen", "Bent corner"],
@@ -42,6 +53,13 @@ def model():
     fake = FakeModel()
     app.dependency_overrides[get_model] = lambda: fake
     yield fake
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def unconfigured():
+    app.dependency_overrides[get_model] = UnconfiguredModel
+    yield
     app.dependency_overrides.clear()
 
 
@@ -66,9 +84,19 @@ def test_observe_accepts_images(client, model, data, mime_type):
     assert res.json() == {
         "summary": "A phone with a cracked screen.",
         "observations": ["Cracked screen", "Bent corner"],
+        "unclear": [],
         "device_guess": "Android smartphone",
     }
-    assert model.seen == (data, mime_type)
+    image, seen_type = model.seen
+    assert seen_type == mime_type
+    assert Image.open(io.BytesIO(image)).size == (64, 48)
+
+
+def test_observe_resizes_before_model(client, model):
+    big = make_image("JPEG", size=(5000, 3000))
+    res = client.post("/api/observe", json={"image": b64(big), "mime_type": "image/jpeg"})
+    assert res.status_code == 200
+    assert Image.open(io.BytesIO(model.seen[0])).size == (3780, 2268)
 
 
 @pytest.mark.parametrize(
@@ -82,6 +110,7 @@ def test_observe_accepts_images(client, model, data, mime_type):
         ({"image": "", "mime_type": "image/jpeg"}, "image is empty"),
         ({"image": b64(PNG), "mime_type": "image/jpeg"}, "not a valid image/jpeg"),
         ({"image": b64(b"\x00\x00\x00\x18ftypmp42"), "mime_type": "image/png"}, "not a valid image/png"),
+        ({"image": b64(JPEG[:20]), "mime_type": "image/jpeg"}, "could not be read"),
         ({"image": b64(JPEG), "mime_type": "image/jpeg", "extra": 1}, "extra: Extra inputs"),
         ({"image": 123, "mime_type": "image/jpeg"}, "image:"),
     ],
@@ -95,8 +124,7 @@ def test_observe_rejects_bad_input(client, model, body, message):
 
 def test_observe_size_limit(client, model):
     at_limit = JPEG + b"\x00" * (MAX_IMAGE_BYTES - len(JPEG))
-    res = client.post("/api/observe", json={"image": b64(at_limit), "mime_type": "image/jpeg"})
-    assert res.status_code == 200
+    assert decode_image(b64(at_limit), "image/jpeg") == at_limit
 
     over = at_limit + b"\x00"
     res = client.post("/api/observe", json={"image": b64(over), "mime_type": "image/jpeg"})
@@ -104,7 +132,13 @@ def test_observe_size_limit(client, model):
     assert "5 MB" in res.json()["error"]
 
 
-def test_observe_without_model(client):
+def test_observe_bad_model_reply(client, model):
+    model.reply = ModelError()
+    res = client.post("/api/observe", json={"image": b64(JPEG), "mime_type": "image/jpeg"})
+    assert res.status_code == 502
+
+
+def test_observe_without_model(client, unconfigured):
     res = client.post("/api/observe", json={"image": b64(JPEG), "mime_type": "image/jpeg"})
     assert res.status_code == 503
     assert res.json() == {"error": "model not configured"}
@@ -191,7 +225,7 @@ def test_chat_model_error(client, model):
     assert res.json() == {"error": "model request failed"}
 
 
-def test_chat_without_model(client):
+def test_chat_without_model(client, unconfigured):
     res = client.post("/api/chat", json={"question": "Hi"})
     assert res.status_code == 503
 
