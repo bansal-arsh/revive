@@ -98,7 +98,7 @@ export function Page({ children, anchor, overlay, padTop = 20 }: { children: Rea
 
   return (
     <PageContext.Provider value={{ register, scrollTo, content }}>
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <View style={{ flex: 1, backgroundColor: c.screen }}>
         <ScrollView
           ref={scroll}
           style={{ flex: 1 }}

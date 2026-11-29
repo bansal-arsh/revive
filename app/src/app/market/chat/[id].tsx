@@ -63,7 +63,7 @@ export default function Chat() {
   const other = conv ? (conv.seller_id === me ? conv.buyer : conv.seller) : null;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior="padding" keyboardVerticalOffset={headerHeight}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.screen }} behavior="padding" keyboardVerticalOffset={headerHeight}>
       <Stack.Screen options={{ title: conv ? personName(other, L('Usuario de Revive', 'Revive user')) : L('Conversación', 'Conversation') }} />
       <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
         {conv?.listing && (
