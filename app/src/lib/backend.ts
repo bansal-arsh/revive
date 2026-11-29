@@ -56,14 +56,17 @@ if (supabase) {
     await sb.auth.signOut();
   };
 
-  // Deletes listing photos through Storage (SQL can't), then the account and,
-  // by cascade, the profile, drawer, plans, listings and messages.
+  // Deletes the person's listing and community photos through Storage (SQL can't),
+  // then the account and, by cascade, the profile, drawer, listings, conversations,
+  // messages, community posts, comments and likes. Same as the website.
   revive.deleteAccount = async () => {
     const me = uid();
     if (!me) throw fail('auth/no-current-user');
-    const bucket = sb.storage.from('listing-photos');
-    const { data: files } = await bucket.list(me, { limit: 1000 });
-    if (files?.length) await bucket.remove(files.map((f) => me + '/' + f.name));
+    for (const name of ['listing-photos', 'post-photos']) {
+      const bucket = sb.storage.from(name);
+      const { data: files } = await bucket.list(me, { limit: 1000 });
+      if (files?.length) await bucket.remove(files.map((f) => me + '/' + f.name));
+    }
     const { error } = await sb.rpc('delete_me');
     if (error) throw fail('server', error.message);
     await sb.auth.signOut();
