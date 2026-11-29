@@ -8,17 +8,14 @@ import type { ChatMessage, Observation } from '@/lib/api';
 import {
   blankWipe,
   findDup,
-  HOUSEHOLDS,
   iso,
-  SAMPLE,
   TODAY,
   type Category,
   type Condition,
   type Device,
   type DeviceType,
-  type Plan,
 } from '@/lib/data';
-import { revive, type DrawerData } from '@/lib/firebase';
+import { revive, type DrawerData, type User } from '@/lib/backend';
 
 export type Media = { uri: string; base64: string; mimeType: string; kind: 'photo' | 'frame' };
 
@@ -107,13 +104,10 @@ export type Rvr = Record<string, 'yes' | 'no' | 'unk'>;
 
 export const S = {
   devices: [] as Device[],
-  current: 'H-03',
-  plans: {} as Record<string, Plan[]>, // household -> plans
   nextNum: 1,
   myComuna: null as string | null,
   editId: null as string | null,
   focusId: null as string | null,
-  offlineSim: false,
   backTo: null as string | null, // device id to return to from fixes
   fixCat: 'all' as Category,
   fixQuery: '',
@@ -123,10 +117,8 @@ export const S = {
   diag: blankDiag(),
   authBusy: false,
   syncError: false,
-  user: null as { uid: string; email: string | null } | null,
-  acctMode: 'signup' as 'signup' | 'login',
+  user: null as User | null,
   acctMsg: null as ['ok' | 'danger', string] | null,
-  acctDelete: false,
 };
 
 // ---------------- re-rendering ----------------
@@ -147,10 +139,10 @@ export function useStore() {
   return S;
 }
 
-// ---------------- households ----------------
-export const hhDevices = () => S.devices.filter((d) => d.household === S.current);
-export const hhComuna = () => (S.current === 'MINE' ? S.myComuna || 'La Florida' : HOUSEHOLDS[S.current]);
-export const isSample = () => S.current !== 'MINE';
+// ---------------- your drawer ----------------
+// One drawer per person: your devices and your comuna.
+export const myDevices = () => S.devices;
+export const homeComuna = () => S.myComuna || 'La Florida';
 export const signedIn = () => !!S.user;
 
 // ---------------- form ----------------
@@ -166,7 +158,7 @@ export function formFor(d: Device | null): FormDraft {
     inUse: d ? d.inUse : null,
     swollen: d ? (d.swollen ? true : null) : null,
     cause: d ? d.cause : '',
-    comuna: d ? d.comuna : hhComuna(),
+    comuna: d ? d.comuna : homeComuna(),
   };
 }
 export function resetForm() {
@@ -177,45 +169,7 @@ export function resetAi() {
   S.ai = blankAi();
 }
 
-// ---------------- seed and storage ----------------
-function seed() {
-  S.devices = SAMPLE.map((r, i) => {
-    const x = r[6] || {};
-    const d: Device = {
-      id: 'D-' + String(i + 1).padStart(4, '0'),
-      household: r[0],
-      type: r[1],
-      brand: r[5],
-      model: '',
-      age: r[2],
-      condition: r[3],
-      data: r[4],
-      keep: null,
-      inUse: null,
-      cause: '',
-      swollen: !!x.swollen,
-      comuna: HOUSEHOLDS[r[0]],
-      route: x.route || null,
-      dest: x.dest || null,
-      wipe: blankWipe(),
-      status: x.status || 'in_drawer',
-      delivered_on: x.delivered_on || null,
-      dup_of: null,
-      dup: 'none',
-      sample: true,
-    };
-    return d;
-  });
-  S.nextNum = S.devices.length + 1;
-  // duplicate pair from the template's test case
-  const a = S.devices.find((d) => d.id === 'D-0011')!;
-  const b = S.devices.find((d) => d.id === 'D-0012')!;
-  b.dup_of = a.id;
-  b.dup = 'pending';
-  S.plans = { 'H-03': [{ id: 'RV-MUES-TRA3', date: '2026-12-12', savedAt: '2026-11-21', where: 'sample' }] };
-  S.devices.find((d) => d.id === 'D-0020')!.planId = 'RV-MUES-TRA3';
-}
-seed();
+// ---------------- storage ----------------
 resetForm();
 
 export function mineData(): DrawerData {
@@ -224,17 +178,17 @@ export function mineData(): DrawerData {
     delete c.pendingRemove;
     delete c.blockMsg;
     delete c.filter;
+    delete (c as Partial<Device> & { planId?: unknown }).planId;
     return c;
   };
   return {
     devices: S.devices.filter((d) => d.household === 'MINE').map(strip),
-    plans: (S.plans.MINE || []).map((p) => ({ id: p.id, date: p.date, savedAt: p.savedAt, where: p.where })),
     nextNum: S.nextNum,
     myComuna: S.myComuna || null,
   };
 }
 
-// Signed in: "Mi hogar" is saved to the user's Firestore account. Guest: it stays on this phone.
+// Signed in: your drawer is saved to your Supabase account. Guest: it stays on this phone.
 export function persistMine() {
   if (S.user && revive.configured) {
     revive.saveDrawer(mineData());
@@ -243,15 +197,23 @@ export function persistMine() {
   AsyncStorage.setItem('revive-mine', JSON.stringify(mineData())).catch(() => {});
 }
 
+// Drawers saved before plans were removed can have devices marked 'planned'
+// with a planId: those go back to the drawer.
+function fromSaved(d: Device): Device {
+  const x = d as Device & { planId?: unknown; status: string };
+  delete x.planId;
+  if (x.status !== 'delivered') x.status = 'in_drawer';
+  return x;
+}
+
 function loadMine(data: DrawerData | null) {
   S.devices = S.devices.filter((d) => d.household !== 'MINE');
   const list = data && Array.isArray(data.devices) ? (data.devices as Partial<Device>[]) : [];
   list.forEach((d) =>
-    S.devices.push(Object.assign({ household: 'MINE', wipe: blankWipe(), status: 'in_drawer', dup: 'none' }, d, { household: 'MINE' }) as Device),
+    S.devices.push(fromSaved(Object.assign({ household: 'MINE', wipe: blankWipe(), status: 'in_drawer', dup: 'none' }, d, { household: 'MINE' }) as Device)),
   );
-  S.plans.MINE = data && Array.isArray(data.plans) ? (data.plans as Plan[]) : [];
   S.myComuna = (data && (data.myComuna as string)) || null;
-  S.nextNum = Math.max(S.nextNum, (data && (data.nextNum as number)) || 0, SAMPLE.length + 1);
+  S.nextNum = Math.max(1, (data && (data.nextNum as number)) || 0);
 }
 
 // The guest drawer saved on this phone, loaded once at start.
@@ -260,8 +222,7 @@ AsyncStorage.getItem('revive-mine')
     if (S.user) return;
     const saved = raw ? JSON.parse(raw) : null;
     if (saved && Array.isArray(saved.devices)) {
-      S.devices = S.devices.concat((saved.devices as Device[]).filter((d) => d.household === 'MINE'));
-      if (saved.plans) S.plans.MINE = saved.plans;
+      S.devices = S.devices.concat((saved.devices as Device[]).filter((d) => d.household === 'MINE').map(fromSaved));
       S.nextNum = Math.max(S.nextNum, saved.nextNum || 0);
       S.myComuna = saved.myComuna || (S.devices.find((d) => d.household === 'MINE') || ({} as Device)).comuna || null;
       commit();
@@ -283,10 +244,8 @@ revive.onAuth = async (user, cloud) => {
       persistMine();
     } else loadMine(null);
     AsyncStorage.removeItem('revive-mine').catch(() => {});
-    S.current = 'MINE';
   } else {
     loadMine(null); // never leave the previous user's drawer on screen
-    if (S.current === 'MINE') S.current = 'H-03';
   }
   S.authBusy = false;
   resetForm();
@@ -298,13 +257,6 @@ revive.onSyncError = () => {
 };
 
 // ---------------- device actions ----------------
-export function setHousehold(h: string) {
-  S.current = h;
-  S.editId = null;
-  resetForm();
-  commit();
-}
-
 // Returns an error message, or null once the device is saved.
 export function submitForm(L: (es: string, en: string) => string): string | null {
   const f = S.form;
@@ -326,7 +278,7 @@ export function submitForm(L: (es: string, en: string) => string): string | null
     cause: f.cause.trim(),
     comuna: f.comuna,
   };
-  if (S.current === 'MINE') S.myComuna = f.comuna;
+  S.myComuna = f.comuna;
   if (S.ai.applied) fields.ai = { summary: S.ai.applied.summary, at: iso(TODAY) };
   resetAi();
   let d: Device;
@@ -343,7 +295,7 @@ export function submitForm(L: (es: string, en: string) => string): string | null
     d = Object.assign(
       {
         id: 'D-' + String(S.nextNum++).padStart(4, '0'),
-        household: S.current,
+        household: 'MINE',
         route: null,
         dest: null,
         wipe: blankWipe(),
@@ -351,7 +303,7 @@ export function submitForm(L: (es: string, en: string) => string): string | null
         delivered_on: null,
         dup_of: null,
         dup: 'none',
-        sample: isSample(),
+        sample: false,
       },
       fields,
     ) as Device;
@@ -369,7 +321,7 @@ export function submitForm(L: (es: string, en: string) => string): string | null
   return null;
 }
 
-// Change something, save "Mi hogar" and re-render (the website's redraw()).
+// Change something, save the drawer and re-render (the website's redraw()).
 export function redraw() {
   persistMine();
   commit();

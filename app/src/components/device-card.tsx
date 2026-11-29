@@ -1,4 +1,5 @@
 // One device in My Drawer. Port of the website's deviceCard(), destFinder() and wipeList().
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert as Dialog, Animated, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -102,11 +103,15 @@ export function DeviceCard({ d, flash }: { d: Device; flash: number }) {
   const actions: SheetAction[] = [
     { label: L('Editar', 'Edit'), onPress: edit },
     ...(r === 'repair' ? [{ label: L('Ver problemas comunes de ' + name.toLowerCase(), 'See common ' + name.toLowerCase() + ' problems'), onPress: toFixes }] : []),
+    // Your own devices can go on the marketplace, but never one with a swollen battery.
+    ...(d.status !== 'delivered' && !d.swollen
+      ? [{ label: L('Publicar en el mercado', 'List on the marketplace'), onPress: () => router.push(('/market/new?device=' + d.id) as never) }]
+      : []),
     { label: L('Quitar', 'Remove'), onPress: remove, danger: true },
   ];
 
   const alts = altNotes(d, L);
-  const statusKind = d.status === 'delivered' ? 'give_away' : d.status === 'planned' ? 'repair' : 'grey';
+  const statusKind = d.status === 'delivered' ? 'give_away' : 'grey';
 
   return (
     <Anchor name={'dev-' + d.id}>
@@ -169,7 +174,7 @@ export function DeviceCard({ d, flash }: { d: Device; flash: number }) {
                 </Btn>
               </>
             }>
-            {L('Mismo hogar, tipo y edad. Ambos registros se mantienen hasta que decidas.', 'Same household, type and age. Both records are kept until you decide.')}
+            {L('Mismo tipo y edad. Ambos registros se mantienen hasta que decidas.', 'Same type and age. Both records are kept until you decide.')}
           </Alert>
         )}
 

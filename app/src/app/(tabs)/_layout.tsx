@@ -1,4 +1,4 @@
-// The bottom tab bar: My Drawer (with the AI chat), Dashboard and Common Fixes.
+// The bottom tab bar: My Drawer (with the AI chat), Marketplace, Dashboard and Common Fixes.
 // The gear in each header opens Settings (account, language, privacy, About).
 import { router, Tabs } from 'expo-router';
 import { Pressable } from 'react-native';
@@ -45,6 +45,7 @@ export default function TabLayout() {
       {/* index only redirects to My Drawer, so it has no tab. */}
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="drawer" options={{ title: L('Mi cajón', 'My Drawer'), tabBarIcon: icon('drawer') }} />
+      <Tabs.Screen name="market" options={{ title: L('Mercado', 'Marketplace'), tabBarIcon: icon('tag') }} />
       <Tabs.Screen name="dashboard" options={{ title: L('Mi panel', 'Dashboard'), tabBarIcon: icon('chart') }} />
       <Tabs.Screen
         name="fixes"

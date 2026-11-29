@@ -1,10 +1,8 @@
 // Building blocks styled after the website's CSS (public/index.html <style>).
 // 1rem on the website is 16px here.
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -25,7 +23,7 @@ import { Icon, type IconName } from '@/components/art';
 import { BottomSheet, SheetRow } from '@/components/sheet';
 import { Fonts, Radius, type Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { iso, parseISO, type Route } from '@/lib/data';
+import { type Route } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
 
 // ---------------- text ----------------
@@ -304,56 +302,6 @@ export function Select<V extends string>({
           />
         ))}
       </BottomSheet>
-    </>
-  );
-}
-
-// An <input type="date">, as YYYY-MM-DD.
-export function DateField({ value, onChange, min, label }: { value: string; onChange: (v: string) => void; min?: string; label?: string }) {
-  const c = useTheme();
-  const { L } = useLang();
-  const [iosOpen, setIosOpen] = useState(false);
-  const [iosDate, setIosDate] = useState(() => (value ? parseISO(value) : new Date()));
-  const date = value ? parseISO(value) : new Date();
-  const minDate = min ? parseISO(min) : undefined;
-  const open = () => {
-    if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({
-        value: date,
-        minimumDate: minDate,
-        mode: 'date',
-        onChange: (e, d) => {
-          if (e.type === 'set' && d) onChange(iso(d));
-        },
-      });
-    } else {
-      setIosDate(date);
-      setIosOpen(true);
-    }
-  };
-  const [y, m, d] = value ? value.split('-') : ['', '', ''];
-  return (
-    <>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={open} style={[styles.input, styles.select, { borderColor: c.line, backgroundColor: c.bg }]}>
-        <Text style={{ flex: 1, fontFamily: Fonts.body, fontSize: 15.2, color: c.ink }}>{value ? d + '-' + m + '-' + y : 'dd-mm-aaaa'}</Text>
-      </Pressable>
-      {Platform.OS !== 'android' && (
-        <Modal visible={iosOpen} transparent animationType="fade" onRequestClose={() => setIosOpen(false)}>
-          <Pressable style={styles.backdrop} onPress={() => setIosOpen(false)}>
-            <Pressable style={[styles.sheet, { backgroundColor: c.surface, padding: 12 }]}>
-              <DateTimePicker value={iosDate} minimumDate={minDate} mode="date" display="inline" onChange={(_, dt) => dt && setIosDate(dt)} />
-              <Btn
-                sm
-                onPress={() => {
-                  setIosOpen(false);
-                  onChange(iso(iosDate));
-                }}>
-                {L('Listo', 'Done')}
-              </Btn>
-            </Pressable>
-          </Pressable>
-        </Modal>
-      )}
     </>
   );
 }
@@ -641,8 +589,6 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: Radius.input, paddingVertical: 9, paddingHorizontal: 11, fontFamily: Fonts.body, fontSize: 15.2 },
   inputSm: { paddingVertical: 6, paddingHorizontal: 9 },
   select: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 },
-  sheet: { borderRadius: 16, maxHeight: '75%', overflow: 'hidden' },
   box: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   radioDot: { width: 9, height: 9, borderRadius: 5 },

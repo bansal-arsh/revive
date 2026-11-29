@@ -66,3 +66,14 @@ export async function videoFrames(uri: string, durationMs: number | null | undef
   }
   return out;
 }
+
+// Marketplace photos: at most 1600 px on the long side, JPEG, small enough for a feed.
+export async function prepareListingPhoto(uri: string): Promise<PreparedImage> {
+  const image = await ImageManipulator.manipulate(uri).renderAsync();
+  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  let context = ImageManipulator.manipulate(image);
+  if (scale < 1) context = context.resize({ width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+  const saved = await (await context.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
+  if (!saved.base64) throw new Error('encode');
+  return { uri: saved.uri, base64: saved.base64, width: saved.width, height: saved.height, mimeType: 'image/jpeg' };
+}

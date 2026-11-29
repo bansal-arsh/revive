@@ -87,10 +87,9 @@ export const ROUTES: Record<Route, Pair> = {
   needs_info: ['Falta información', 'Needs more info'],
 };
 
-export type Status = 'in_drawer' | 'planned' | 'delivered';
+export type Status = 'in_drawer' | 'delivered';
 export const STATUS: Record<Status, Pair> = {
   in_drawer: ['En el cajón', 'In drawer'],
-  planned: ['Plan guardado', 'Plan saved'],
   delivered: ['Entregado', 'Delivered'],
 };
 export const COMUNAS = ['Santiago', 'La Florida', 'San Bernardo'];
@@ -150,45 +149,13 @@ export const DESTS: Dest[] = [
   { id: 'DST-15', name: 'Reacondicionador Ejemplo B', area: ['Sector norte', 'North area'], comuna: 'San Bernardo', service: 'refurbish', types: ['phone', 'laptop', 'tablet'], verified: '2026-10-28', goes: 'refurbish' },
 ];
 
-export const CAMPAIGNS: { id: string; date: string; comuna: string; name: Pair }[] = [
-  { id: 'CMP-1', date: '2026-11-14', comuna: 'Santiago', name: ['Campaña puerta a puerta (ejemplo)', 'Door-to-door campaign (sample)'] },
-  { id: 'CMP-2', date: '2026-12-12', comuna: 'La Florida', name: ['Campaña puerta a puerta (ejemplo)', 'Door-to-door campaign (sample)'] },
-  { id: 'CMP-3', date: '2026-12-19', comuna: 'Santiago', name: ['Recolección en tu cuadra (ejemplo)', 'Street collection day (sample)'] },
-  { id: 'CMP-4', date: '2027-01-09', comuna: 'San Bernardo', name: ['Campaña puerta a puerta (ejemplo)', 'Door-to-door campaign (sample)'] },
-];
-export const HOUSEHOLDS: Record<string, string> = {
-  'H-01': 'Santiago',
-  'H-02': 'Santiago',
-  'H-03': 'La Florida',
-  'H-04': 'La Florida',
-  'H-05': 'San Bernardo',
-  'H-06': 'San Bernardo',
-};
-
-type Extra = { swollen?: boolean; status?: Status; route?: Route; dest?: string; delivered_on?: string };
-// [household, type, age, condition, holds_data, brand, extra]
-export const SAMPLE: [string, DeviceType, number | null, Condition, boolean | null, string, Extra?][] = [
-  ['H-01', 'phone', 5, 'dead', true, 'Marca A'], ['H-01', 'phone', 2, 'works', true, 'Marca B'], ['H-01', 'cable_charger', 3, 'works', false, ''], ['H-01', 'laptop', 8, 'partly_works', true, 'Marca C'],
-  ['H-01', 'monitor', 6, 'works', false, 'Marca D'], ['H-01', 'battery_pack', 4, 'dead', false, '', { swollen: true }], ['H-01', 'small_appliance', 10, 'dead', false, ''],
-  ['H-02', 'tablet', 6, 'partly_works', true, 'Marca A'], ['H-02', 'cable_charger', 1, 'works', false, ''], ['H-02', 'desktop', 9, 'dead', true, 'Marca E'],
-  ['H-02', 'phone', 3, 'unknown', true, 'Marca B'], ['H-02', 'phone', 3, 'works', true, 'Marca B'], ['H-02', 'other', null, 'unknown', null, ''],
-  ['H-03', 'laptop', 4, 'works', true, 'Marca C', { status: 'in_drawer' }], ['H-03', 'phone', null, 'unknown', null, ''], ['H-03', 'tablet', 5, 'partly_works', true, 'Marca A'],
-  ['H-03', 'phone', 7, 'dead', true, 'Marca B'], ['H-03', 'cable_charger', 2, 'works', false, '', { route: 'recycle', dest: 'DST-11', status: 'delivered', delivered_on: '2026-11-20' }],
-  ['H-03', 'small_appliance', 3, 'partly_works', false, 'Marca F'], ['H-03', 'monitor', 7, 'works', false, 'Marca D', { dest: 'DST-06', status: 'planned' }],
-  ['H-04', 'phone', 4, 'partly_works', true, 'Marca A'], ['H-04', 'laptop', 6, 'dead', true, 'Marca C'], ['H-04', 'cable_charger', 5, 'works', false, ''], ['H-04', 'cable_charger', 2, 'works', false, ''],
-  ['H-04', 'small_appliance', 2, 'works', false, 'Marca F'], ['H-04', 'battery_pack', 3, 'works', false, ''],
-  ['H-05', 'laptop', 3, 'works', true, 'Marca E'], ['H-05', 'phone', 6, 'dead', true, 'Marca B'], ['H-05', 'phone', 4, 'works', true, 'Marca A'], ['H-05', 'tablet', 2, 'works', true, 'Marca A'],
-  ['H-05', 'desktop', 7, 'partly_works', true, 'Marca E'], ['H-05', 'monitor', 10, 'dead', false, 'Marca D'], ['H-05', 'cable_charger', 4, 'works', false, ''],
-  ['H-06', 'phone', 1, 'partly_works', true, 'Marca B'], ['H-06', 'laptop', 9, 'partly_works', true, 'Marca C'], ['H-06', 'small_appliance', 5, 'dead', false, 'Marca F'],
-  ['H-06', 'cable_charger', null, 'unknown', null, ''], ['H-06', 'tablet', 4, 'dead', true, 'Marca A'], ['H-06', 'phone', 8, 'dead', true, 'Marca A'], ['H-06', 'other', 5, 'works', null, ''],
-];
-
 // ---------------- devices ----------------
 export type Wipe = { backup: boolean; signout: boolean; sim: boolean; reset: boolean; confirm: boolean };
 export type Repairable = 'likely' | 'maybe' | 'unlikely' | 'unknown';
 
 export type Device = {
   id: string;
+  // Always 'MINE': kept so drawers saved by the website (which still has sample households) load here.
   household: string;
   type: DeviceType;
   brand: string;
@@ -208,16 +175,13 @@ export type Device = {
   delivered_on: string | null;
   dup_of: string | null;
   dup: 'none' | 'pending' | 'confirmed_distinct' | 'dismissed_dup';
-  sample: boolean;
-  planId?: string | null;
+  sample: boolean; // always false in the app
   ai?: { summary: string; at: string; repairable?: Repairable };
   // Screen-only state, never saved.
   pendingRemove?: boolean;
   blockMsg?: string | null;
   filter?: { comuna: string; service: string };
 };
-
-export type Plan = { id: string; date: string; savedAt: string; where: 'local' | 'shared' | 'sample'; confirmDel?: boolean };
 
 export const blankWipe = (): Wipe => ({ backup: false, signout: false, sim: false, reset: false, confirm: false });
 
