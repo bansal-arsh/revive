@@ -11,12 +11,26 @@ import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Me
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { ToastHost } from '@/components/sheet';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { LangProvider } from '@/lib/i18n';
+import { LangProvider, useLang } from '@/lib/i18n';
+import { openTappedChats, watchMessages } from '@/lib/notify';
+import { useStore } from '@/lib/store';
+
+// New-message notifications while signed in (lib/notify.ts).
+function MessageNotifications() {
+  const S = useStore();
+  const { L } = useLang();
+  const uid = S.user?.uid;
+  const fallback = L('Usuario de Revive', 'Revive user');
+  useEffect(() => (uid ? watchMessages(uid, fallback) : undefined), [uid, fallback]);
+  useEffect(() => openTappedChats(), []);
+  return null;
+}
 
 export default function RootLayout() {
   const c = useTheme();
@@ -54,6 +68,7 @@ export default function RootLayout() {
           <Stack.Screen name="device" options={{ presentation: 'modal' }} />
         </Stack>
         <ToastHost />
+        <MessageNotifications />
       </View>
     </LangProvider>
   );

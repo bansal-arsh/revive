@@ -8,7 +8,7 @@ import { EmptyDrawerIcon } from '@/components/art';
 import { DeviceCard } from '@/components/device-card';
 import { DiagnoseChat } from '@/components/diagnose-chat';
 import { go, Page, usePage } from '@/components/page';
-import { Banner, Chips, Fab, SearchBar, T } from '@/components/ui';
+import { Chips, Fab, SearchBar, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { routeOf, ROUTES, TYPES, type Route } from '@/lib/data';
@@ -68,11 +68,6 @@ function DrawerBody() {
   return (
     <View>
       <T v="lead" style={{ fontSize: 16, lineHeight: 24 }}>{L('Agrega cada aparato. Revive sugiere un camino; tú decides.', 'Add each device. Revive suggests a route; you decide.')}</T>
-      <View style={{ marginTop: 14 }}>
-        <Banner label={L('Destinos de muestra', 'Sample destinations')}>
-          {L('Tus aparatos son tuyos, pero los destinos de este prototipo son ficticios.', "Your devices are yours, but this prototype's destinations are fictional.")}
-        </Banner>
-      </View>
 
       <View style={{ marginTop: 18 }}>
         <DiagnoseChat />

@@ -1,5 +1,6 @@
 // One listing: photos, price, details and the seller, with a box to message the
-// seller ("Is it still available?"). The seller sees Mark as sold and Remove instead.
+// seller ("Is it still available?"), or Open chat once you have. The seller sees
+// Mark as sold and Remove instead.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert as Dialog, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -10,7 +11,7 @@ import { Fonts, Gutter, MaxWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { TYPES } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
-import { fmtPrice, getListing, openConversation, removeListing, send, setListingStatus, type Listing } from '@/lib/market';
+import { findConversation, fmtPrice, getListing, openConversation, removeListing, send, setListingStatus, type Listing } from '@/lib/market';
 import { useStore } from '@/lib/store';
 
 export default function ListingScreen() {
@@ -25,6 +26,9 @@ export default function ListingScreen() {
   const [typed, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  // Your conversation with the seller about this listing: undefined while checking, null if none yet.
+  const [conv, setConv] = useState<string | null | undefined>(undefined);
+  const uid = S.user?.uid;
 
   const load = useCallback(() => {
     getListing(id)
@@ -33,18 +37,27 @@ export default function ListingScreen() {
   }, [id]);
   useEffect(load, [load]);
 
+  useEffect(() => {
+    if (!uid) return;
+    findConversation(uid, id)
+      .then(setConv)
+      .catch(() => setConv(null)); // if the check fails, offer the message box as before
+  }, [uid, id]);
+
   const msg = typed ?? L('Hola, ¿sigue disponible?', 'Hi, is this still available?');
   const w = Math.min(width, MaxWidth);
   const mine = !!l && !!S.user && S.user.uid === l.seller_id;
+  const openChat = () => conv && router.push(('/market/chat/' + conv) as never);
 
   const message = async () => {
     if (!l || !S.user || !msg.trim()) return;
     setBusy(true);
     setErr('');
     try {
-      const conv = await openConversation(S.user.uid, l);
-      await send(conv, msg);
-      router.push(('/market/chat/' + conv) as never);
+      const c = await openConversation(S.user.uid, l);
+      await send(c, msg);
+      setConv(c);
+      router.push(('/market/chat/' + c) as never);
     } catch {
       setErr(L('No se pudo enviar. Intenta de nuevo.', "Couldn't send. Try again."));
     }
@@ -145,15 +158,25 @@ export default function ListingScreen() {
               <Btn sm kind="ghost" onPress={remove}>{L('Retirar', 'Remove')}</Btn>
             </Row>
           </Card>
+        ) : S.user && conv ? (
+          // Already messaged the seller: go back to that chat (also after it sold).
+          <Card style={{ gap: 10 }}>
+            <T v="h4">{L('Ya le escribiste al vendedor', "You've messaged the seller")}</T>
+            <Btn onPress={openChat} style={{ alignSelf: 'stretch' }}>{L('Abrir chat', 'Open chat')}</Btn>
+          </Card>
         ) : l.status === 'active' ? (
           S.user ? (
-            <Card style={{ gap: 10 }}>
-              <T v="h4">{L('Envía un mensaje al vendedor', 'Send the seller a message')}</T>
-              <Input value={msg} onChangeText={setMsg} maxLength={2000} multiline style={{ minHeight: 44, maxHeight: 120 }} />
-              <Btn disabled={busy || !msg.trim()} onPress={message} style={{ alignSelf: 'stretch' }}>
-                {busy ? L('Enviando…', 'Sending…') : L('Enviar', 'Send')}
-              </Btn>
-            </Card>
+            conv === undefined ? (
+              <ActivityIndicator color={c.muted} style={{ alignSelf: 'flex-start' }} />
+            ) : (
+              <Card style={{ gap: 10 }}>
+                <T v="h4">{L('Envía un mensaje al vendedor', 'Send the seller a message')}</T>
+                <Input value={msg} onChangeText={setMsg} maxLength={2000} multiline style={{ minHeight: 44, maxHeight: 120 }} />
+                <Btn disabled={busy || !msg.trim()} onPress={message} style={{ alignSelf: 'stretch' }}>
+                  {busy ? L('Enviando…', 'Sending…') : L('Enviar', 'Send')}
+                </Btn>
+              </Card>
+            )
           ) : (
             <SignInPrompt why={L('Inicia sesión para escribirle al vendedor.', 'Sign in to message the seller.')} />
           )

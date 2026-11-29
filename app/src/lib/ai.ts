@@ -76,17 +76,17 @@ export function aiErr(e: unknown, imageStep: boolean, L: Translate) {
   const c = err?.code;
   const s = err?.status;
   if (c === 'cancelled') return '';
-  if (c === 'not_configured') return L('La revisión con IA todavía no está conectada a un servidor.', "The AI check isn't connected to a server yet.");
+  if (c === 'not_configured') return L('La revisión con Revo IA todavía no está conectada a un servidor.', "The Revo AI check isn't connected to a server yet.");
   if (c === 'offline') return L('No pudimos conectar con el servidor de Revive. Revisa tu conexión e intenta de nuevo.', "We couldn't reach the Revive server. Check your connection and try again.");
   if (s === 400 && imageStep)
     return L('Una de las imágenes no se pudo usar (' + err!.message + '). Quítala o prueba con otra foto.', "One of the images couldn't be used (" + err!.message + '). Remove it or try another photo.');
   if (s === 400) return L('El servidor no aceptó el mensaje (' + err!.message + '). Escríbelo solo con texto.', "The server didn't accept the message (" + err!.message + '). Use plain text only.');
   if (s === 413) return L('Las imágenes pesan demasiado. Prueba con menos fotos.', 'The images are too large. Try fewer photos.');
   if (s === 429) return L('Demasiadas consultas por ahora. Intenta de nuevo en unos minutos.', 'Too many requests right now. Try again in a few minutes.');
-  if (s === 503) return L('El servidor de Revive funciona, pero todavía no tiene un modelo de IA configurado.', 'The Revive server is up, but no AI model is set up on it yet.');
-  if (s === 502) return L('La IA no pudo responder. Intenta de nuevo.', "The AI couldn't answer. Try again.");
+  if (s === 503) return L('El servidor de Revive funciona, pero todavía no tiene Revo IA configurada.', "The Revive server is up, but Revo AI isn't set up on it yet.");
+  if (s === 502) return L('Revo IA no pudo responder. Intenta de nuevo.', "Revo AI couldn't answer. Try again.");
   if (c === 'invalid_json') return L('La respuesta llegó incompleta. Intenta de nuevo.', 'The answer came back incomplete. Try again.');
-  return L('Algo falló al consultar la IA. Intenta de nuevo.', 'Something went wrong asking the AI. Try again.') + (s ? ' (HTTP ' + s + ')' : '');
+  return L('Algo falló al consultar a Revo IA. Intenta de nuevo.', 'Something went wrong asking Revo AI. Try again.') + (s ? ' (HTTP ' + s + ')' : '');
 }
 
 export const limitMsg = (L: Translate) =>

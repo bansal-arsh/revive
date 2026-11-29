@@ -1,6 +1,7 @@
 // The bottom tab bar: My Drawer (with the AI chat), Marketplace, Dashboard and Common Fixes.
 // The gear in each header opens Settings (account, language, privacy, About).
 import { router, Tabs } from 'expo-router';
+import { PlatformPressable } from 'expo-router/react-navigation';
 import { Pressable } from 'react-native';
 
 import { Icon, type IconName } from '@/components/art';
@@ -36,6 +37,8 @@ export default function TabLayout() {
             <Icon name="gear" color={c.navink} size={24} />
           </Pressable>
         ),
+        // Android's default tab ripple fills the whole tab; keep it a small circle around the icon.
+        tabBarButton: (props) => <PlatformPressable {...props} android_ripple={{ borderless: true, radius: 28 }} />,
         tabBarActiveTintColor: c.forest,
         tabBarInactiveTintColor: c.muted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line },

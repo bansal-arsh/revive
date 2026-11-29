@@ -16,6 +16,7 @@ import {
   type DeviceType,
 } from '@/lib/data';
 import { revive, type DrawerData, type User } from '@/lib/backend';
+import type { IssueReport } from '@/lib/reports';
 
 export type Media = { uri: string; base64: string; mimeType: string; kind: 'photo' | 'frame' };
 
@@ -63,12 +64,23 @@ export const blankAi = (): AiState => ({
 });
 
 // ---------------- AI chat on My Drawer (lib/diagnose.ts) ----------------
+// Buttons Revo AI can attach to a reply (lib/diagnose.ts reads them from tags at
+// the end of the reply). Nothing happens until the person taps one.
+export type DeviceSpec = Pick<Device, 'type' | 'brand' | 'model' | 'age' | 'condition' | 'swollen' | 'cause'> & { summary: string };
+export type ChatAction = { kind: 'add_device'; device: DeviceSpec } | { kind: 'open_fixes' } | { kind: 'open_market' };
+
 export type Turn =
   | { role: 'user'; text: string; images: string[]; obs: Observation | null }
-  | { role: 'assistant'; text: string };
+  // addedId: the drawer device made from this reply's "Add to My Drawer".
+  // report: the anonymous fault report in this reply (lib/reports.ts); reportSent once it's sent.
+  | { role: 'assistant'; text: string; actions?: ChatAction[]; addedId?: string; report?: IssueReport; reportSent?: boolean };
 
 export type DiagState = {
   type: DeviceType | null;
+  // Random id for this chat's anonymous fault report; linked to nothing else.
+  session: string;
+  // A fault report from this chat has been sent (at most one per chat).
+  reported: boolean;
   turns: Turn[];
   history: ChatMessage[];
   // Photos waiting to go with the next message.
@@ -86,8 +98,17 @@ export type DiagState = {
 // Images per message. A video becomes up to 4 stills.
 export const MAX_PENDING = 4;
 
+// A random id (UUID v4 format), not tied to the person or the phone.
+export const newSession = () =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    return (ch === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+
 export const blankDiag = (): DiagState => ({
   type: null,
+  session: newSession(),
+  reported: false,
   turns: [],
   history: [],
   pending: [],
@@ -115,6 +136,8 @@ export const S = {
   form: null as unknown as FormDraft,
   ai: blankAi(),
   diag: blankDiag(),
+  // Share anonymous fault reports: null until the person answers (lib/reports.ts).
+  shareIssues: null as 'yes' | 'no' | null,
   authBusy: false,
   syncError: false,
   user: null as User | null,
@@ -292,33 +315,62 @@ export function submitForm(L: (es: string, en: string) => string): string | null
     }
     S.editId = null;
   } else {
-    d = Object.assign(
-      {
-        id: 'D-' + String(S.nextNum++).padStart(4, '0'),
-        household: 'MINE',
-        route: null,
-        dest: null,
-        wipe: blankWipe(),
-        status: 'in_drawer',
-        delivered_on: null,
-        dup_of: null,
-        dup: 'none',
-        sample: false,
-      },
-      fields,
-    ) as Device;
-    const dup = findDup(d, S.devices);
-    if (dup) {
-      d.dup_of = dup.id;
-      d.dup = 'pending';
-    }
-    S.devices.push(d);
+    d = newDevice(fields);
   }
   S.focusId = d.id;
   resetForm();
   persistMine();
   commit();
   return null;
+}
+
+// A new device in your drawer, from the form or from Revo AI in the chat. The caller saves.
+function newDevice(fields: Partial<Device>): Device {
+  const d = Object.assign(
+    {
+      id: 'D-' + String(S.nextNum++).padStart(4, '0'),
+      household: 'MINE',
+      route: null,
+      dest: null,
+      wipe: blankWipe(),
+      status: 'in_drawer',
+      delivered_on: null,
+      dup_of: null,
+      dup: 'none',
+      sample: false,
+    },
+    fields,
+  ) as Device;
+  const dup = findDup(d, S.devices);
+  if (dup) {
+    d.dup_of = dup.id;
+    d.dup = 'pending';
+  }
+  S.devices.push(d);
+  return d;
+}
+
+// "Add to My Drawer" under a Revo AI reply. Questions the chat didn't cover stay
+// unanswered, so the device card asks them like it does for any new device.
+export function addFromChat(spec: DeviceSpec): Device {
+  const d = newDevice({
+    type: spec.type,
+    brand: spec.brand,
+    model: spec.model,
+    age: spec.age,
+    condition: spec.condition,
+    data: null,
+    keep: null,
+    inUse: null,
+    swollen: spec.swollen,
+    cause: spec.cause,
+    comuna: homeComuna(),
+    ...(spec.summary ? { ai: { summary: spec.summary, at: iso(TODAY) } } : {}),
+  });
+  S.myComuna = S.myComuna || d.comuna;
+  persistMine();
+  commit();
+  return d;
 }
 
 // Change something, save the drawer and re-render (the website's redraw()).

@@ -65,8 +65,8 @@ export function AiBox() {
     <View style={[styles.panel, { backgroundColor: c.sageSoft }]}>
       <T v="small">
         {L(
-          'Saca o sube fotos (o un video corto) del aparato y de la falla. La IA describe lo que ve, te dice qué podría tener y puedes hacerle preguntas.',
-          'Take or upload photos (or a short video) of the device and the fault. The AI describes what it sees, tells you what might be wrong, and you can ask it questions.',
+          'Saca o sube fotos (o un video corto) del aparato y de la falla. Revo IA describe lo que ve, te dice qué podría tener y puedes hacerle preguntas.',
+          'Take or upload photos (or a short video) of the device and the fault. Revo AI describes what it sees, tells you what might be wrong, and you can ask it questions.',
         )}
       </T>
       <Btn kind="ghost" icon={<CamIcon color={c.ink} />} style={{ alignSelf: 'stretch' }} onPress={() => setSheet(true)}>
@@ -131,13 +131,13 @@ export function AiBox() {
             }}>
             <T v="small" style={{ fontFamily: Fonts.body500, fontSize: 13.1, lineHeight: 19 }}>
               {L(
-                'Entiendo que estas imágenes se envían al servidor de Revive y a su modelo de IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.',
-                'I understand these images are sent to the Revive server and its AI model only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.',
+                'Entiendo que estas imágenes se envían al servidor de Revive y a Revo IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.',
+                'I understand these images are sent to the Revive server and Revo AI only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.',
               )}
             </T>
           </Checkbox>
           <Btn sm disabled={!ai.consent || ai.busy} onPress={() => ai.consent && ai.media.length && aiAnalyze(L)}>
-            {L('Analizar con IA', 'Analyse with AI')}
+            {L('Analizar con Revo IA', 'Analyse with Revo AI')}
           </Btn>
         </>
       )}
@@ -167,7 +167,7 @@ export function AiBox() {
           <>
             <Row>
               <ActivityIndicator size="small" color={c.muted} />
-              <T style={{ flex: 1, fontSize: 14.4 }}>{ai.status || L('La IA está pensando', 'The AI is thinking')}</T>
+              <T style={{ flex: 1, fontSize: 14.4 }}>{ai.status || L('Revo IA está pensando', 'Revo AI is thinking')}</T>
               <Link onPress={aiStop}>{L('Detener', 'Stop')}</Link>
             </Row>
             <Skeleton lines={3} />
@@ -209,13 +209,13 @@ export function AiBox() {
             </Btn>
           </View>
           <T v="small" muted>
-            {L('Es una estimación de IA a partir de imágenes. Puede equivocarse y no reemplaza a un técnico.', 'This is an AI estimate from images. It can be wrong and does not replace a repairer.')}
+            {L('Es una estimación de Revo IA a partir de imágenes. Puede equivocarse y no reemplaza a un técnico.', 'This is a Revo AI estimate from images. It can be wrong and does not replace a repairer.')}
           </T>
           {ai.applied ? (
             <Alert kind="ok">
               {L(
-                'La última respuesta de la IA quedará guardada con el aparato. Elige tú el estado en el paso 1 y guarda.',
-                "The AI's latest answer will be saved with the device. Choose the condition in step 1 yourself, then save.",
+                'La última respuesta de Revo IA quedará guardada con el aparato. Elige tú el estado en el paso 1 y guarda.',
+                "Revo AI's latest answer will be saved with the device. Choose the condition in step 1 yourself, then save.",
               )}
             </Alert>
           ) : lastReply() ? (
@@ -256,7 +256,7 @@ export function AiBoxNote({ extra = '' }: { extra?: string }) {
   return (
     <View style={[styles.panel, { backgroundColor: c.sageSoft }]}>
       <T v="small" muted>
-        {L('La revisión con IA todavía no está conectada a un servidor.', "The AI check isn't connected to a server yet.") + extra}
+        {L('La revisión con Revo IA todavía no está conectada a un servidor.', "The Revo AI check isn't connected to a server yet.") + extra}
       </T>
     </View>
   );

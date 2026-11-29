@@ -9,21 +9,22 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { AiBoxNote, ObsView } from '@/components/ai-box';
 import { CamIcon } from '@/components/art';
 import { CameraModal } from '@/components/camera-modal';
-import { Anchor, usePage } from '@/components/page';
-import { ActionSheet } from '@/components/sheet';
+import { Anchor, go, usePage } from '@/components/page';
+import { ActionSheet, toast } from '@/components/sheet';
 import { Accordion, AiTag, Alert, AlertText, Btn, Checkbox, Chips, Input, Link, Row, Skeleton, T } from '@/components/ui';
 import { Fonts, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { API_BASE } from '@/lib/api';
-import { ALL, TYPES, type DeviceType } from '@/lib/data';
-import { addPicked, addShot, removePending, send, setType, startOver, stop, stripFlag } from '@/lib/diagnose';
+import { ALL, catOf, CONDS, TYPES, type DeviceType } from '@/lib/data';
+import { addPicked, addShot, removePending, send, setType, shareReport, startOver, stop, stripFlag } from '@/lib/diagnose';
 import { useLang } from '@/lib/i18n';
-import { commit, MAX_PENDING, useStore } from '@/lib/store';
+import { setShareIssues } from '@/lib/reports';
+import { addFromChat, commit, MAX_PENDING, useStore, type ChatAction, type Turn } from '@/lib/store';
 
 export function DiagnoseChat() {
   const { L } = useLang();
   return (
-    <Accordion title={L('Diagnosticar con IA', 'Diagnose with AI')} defaultOpen>
+    <Accordion title={L('Diagnosticar con Revo IA', 'Diagnose with Revo AI')} defaultOpen>
       <ChatBody />
     </Accordion>
   );
@@ -73,8 +74,8 @@ function ChatBody() {
     <>
       <T v="small" muted>
         {L(
-          'Cuéntale a la IA qué le pasa a un aparato o muéstrale fotos o un video corto. Te hace algunas preguntas y te explica las causas probables, cada una con una revisión segura.',
-          'Tell the AI what is wrong with a device, or show it photos or a short video. It asks a few questions and explains the likely causes, each with a safe check.',
+          'Cuéntale a Revo IA qué le pasa a un aparato o muéstrale fotos o un video corto. Te hace algunas preguntas y te explica las causas probables, cada una con una revisión segura.',
+          'Tell Revo AI what is wrong with a device, or show it photos or a short video. It asks a few questions and explains the likely causes, each with a safe check.',
         )}
       </T>
 
@@ -129,13 +130,16 @@ function ChatBody() {
             {t.obs && bubble(<ObsView o={t.obs} />)}
           </View>
         ) : (
-          bubble(
-            <>
-              <AiTag />
-              <T style={styles.msg}>{stripFlag(t.text)}</T>
-            </>,
-            i,
-          )
+          <View key={i} style={{ gap: 8 }}>
+            {bubble(
+              <>
+                <AiTag />
+                <T style={styles.msg}>{stripFlag(t.text)}</T>
+              </>,
+            )}
+            {!!t.actions?.length && <Actions turn={t} />}
+            {!!t.report && <ReportNote turn={t} />}
+          </View>
         ),
       )}
 
@@ -144,7 +148,7 @@ function ChatBody() {
           <>
             <Row>
               <ActivityIndicator size="small" color={c.muted} />
-              <T style={{ flex: 1, fontSize: 14.4 }}>{d.status || L('La IA está pensando', 'The AI is thinking')}</T>
+              <T style={{ flex: 1, fontSize: 14.4 }}>{d.status || L('Revo IA está pensando', 'Revo AI is thinking')}</T>
               <Link onPress={stop}>{L('Detener', 'Stop')}</Link>
             </Row>
             <Skeleton lines={3} />
@@ -195,8 +199,8 @@ function ChatBody() {
                 }}>
                 <T v="small" style={{ fontSize: 12.8, lineHeight: 18 }}>
                   {L(
-                    'Entiendo que estas imágenes se envían al servidor de Revive y a su modelo de IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.',
-                    'I understand these images are sent to the Revive server and its AI model only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.',
+                    'Entiendo que estas imágenes se envían al servidor de Revive y a Revo IA solo para esta revisión, y que Revive no las guarda. Evitaré mostrar caras, documentos o pantallas con datos personales.',
+                    'I understand these images are sent to the Revive server and Revo AI only for this check, and that Revive does not keep them. I will avoid showing faces, documents or screens with personal data.',
                   )}
                 </T>
               </Checkbox>
@@ -226,13 +230,14 @@ function ChatBody() {
             placeholder={d.type ? L('Escribe qué pasa…', 'Describe what is happening…') : L('Primero elige el aparato', 'Choose the device first')}
             style={styles.input}
           />
-          <Btn sm disabled={!canSend} onPress={() => send(L)} style={{ marginBottom: 2 }}>
+          {/* Btn defaults to alignSelf: flex-start, which would pin it to the top of the row. */}
+          <Btn sm disabled={!canSend} onPress={() => send(L)} style={{ alignSelf: 'center' }}>
             {L('Enviar', 'Send')}
           </Btn>
         </View>
         {started && (
           <T v="small" muted>
-            {L('Es una estimación de IA. Puede equivocarse y no reemplaza a un técnico.', 'This is an AI estimate. It can be wrong and does not replace a repairer.')}
+            {L('Es una estimación de Revo IA. Puede equivocarse y no reemplaza a un técnico.', 'This is a Revo AI estimate. It can be wrong and does not replace a repairer.')}
           </T>
         )}
       </Anchor>
@@ -256,7 +261,98 @@ function ChatBody() {
   );
 }
 
+// Under the reply with this chat's fault report: asks once whether to share anonymous
+// reports, and says so when one was shared. The answer is kept; Settings > Privacy changes it.
+function ReportNote({ turn }: { turn: Extract<Turn, { role: 'assistant' }> }) {
+  const c = useTheme();
+  const { L } = useLang();
+  const S = useStore();
+  if (turn.reportSent)
+    return <T v="small" muted style={{ maxWidth: '92%' }}>{L('Compartiste este caso de forma anónima.', 'You shared this case anonymously.')}</T>;
+  if (S.shareIssues !== null) return null;
+  return (
+    <View style={[styles.share, { borderColor: c.line, backgroundColor: c.surface }]}>
+      <T v="small" bold>{L('¿Compartir este caso de forma anónima?', 'Share this case anonymously?')}</T>
+      <T v="small" muted style={{ fontSize: 12.8, lineHeight: 18 }}>
+        {L(
+          'Revive guarda reportes anónimos de fallas (el aparato, los síntomas y las causas probables) y puede compartirlos o venderlos a fabricantes para que vean dónde fallan sus productos. Nunca incluye tu cuenta, tu comuna, tus fotos ni lo que escribiste. Puedes cambiarlo en Ajustes.',
+          'Revive keeps anonymous fault reports (the device, its symptoms and likely causes) and may share or sell them to manufacturers so they can see where their products break. They never include your account, comuna, photos or what you typed. You can change this in Settings.',
+        )}
+      </T>
+      <Row>
+        <Btn
+          sm
+          onPress={() => {
+            setShareIssues('yes');
+            shareReport(turn, L);
+          }}>
+          {L('Compartir', 'Share')}
+        </Btn>
+        <Btn sm kind="ghost" onPress={() => setShareIssues('no')}>
+          {L('No compartir', "Don't share")}
+        </Btn>
+      </Row>
+    </View>
+  );
+}
+
+// The buttons Revo AI attached to a reply: add the device, or open Common Fixes or the Marketplace.
+function Actions({ turn }: { turn: Extract<Turn, { role: 'assistant' }> }) {
+  const c = useTheme();
+  const { L } = useLang();
+  const S = useStore();
+  const type = S.diag.type;
+  const button = (a: ChatAction) => {
+    if (a.kind === 'open_fixes')
+      return (
+        <Btn key="fixes" sm kind="ghost" onPress={() => go('/fixes', type ? { cat: catOf(type) } : undefined)}>
+          {L('Ver reparaciones comunes', 'See common fixes')} →
+        </Btn>
+      );
+    if (a.kind === 'open_market')
+      return (
+        <Btn key="market" sm kind="ghost" onPress={() => go('/market', type ? { cat: type } : undefined)}>
+          {L('Ver el mercado', 'Browse the marketplace')} →
+        </Btn>
+      );
+    const x = a.device;
+    const added = turn.addedId ? S.devices.find((d) => d.id === turn.addedId) : null;
+    const name = [L(TYPES[x.type][0], TYPES[x.type][1]), [x.brand, x.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    return (
+      <View key="add" style={[styles.add, { borderColor: c.line, backgroundColor: c.surface }]}>
+        <View style={{ flex: 1 }}>
+          <T v="small" bold>{name}</T>
+          <T v="small" muted>{L(CONDS[x.condition][0], CONDS[x.condition][1]) + (x.age != null ? ' · ' + x.age + L(' años', ' years') : '')}</T>
+        </View>
+        {added ? (
+          <Link
+            onPress={() => {
+              S.focusId = added.id;
+              commit();
+            }}>
+            {L('Agregado · Ver', 'Added · View')}
+          </Link>
+        ) : (
+          <Btn
+            sm
+            onPress={() => {
+              const d = addFromChat(x);
+              turn.addedId = d.id;
+              commit();
+              toast(L('Agregado a Mi cajón: ', 'Added to My Drawer: ') + d.id);
+            }}>
+            {L('Agregar a Mi cajón', 'Add to My Drawer')}
+          </Btn>
+        )}
+      </View>
+    );
+  };
+  return <View style={{ gap: 8, maxWidth: '92%' }}>{turn.actions!.map(button)}</View>;
+}
+
 const styles = StyleSheet.create({
+  share: { borderWidth: 1, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 8, maxWidth: '92%' },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: Radius.md, paddingVertical: 10, paddingHorizontal: 12 },
   msg: { fontSize: 14.4, lineHeight: 22 },
   bubble: { borderWidth: 1, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 8, maxWidth: '92%' },
   user: {
@@ -274,7 +370,7 @@ const styles = StyleSheet.create({
   sentThumb: { width: 64, height: 64, borderRadius: 8 },
   thumb: { width: 60, height: 60, borderRadius: 9, overflow: 'hidden' },
   x: { position: 'absolute', top: 3, right: 3, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  inputRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
+  inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   iconBtn: { width: 44, height: 44, borderRadius: Radius.input, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, paddingTop: 10 },
 });

@@ -163,10 +163,16 @@ export async function getConversation(id: string) {
   return c && { ...c, messages: [] };
 }
 
+// The buyer's conversation about a listing, if they've already messaged the seller.
+export async function findConversation(uid: string, listingId: string) {
+  const found = check(await db().from('conversations').select('id').eq('listing_id', listingId).eq('buyer_id', uid).maybeSingle()) as { id: string } | null;
+  return found?.id || null;
+}
+
 // The buyer's conversation about a listing, started on the first message.
 export async function openConversation(uid: string, listing: Pick<Listing, 'id' | 'seller_id'>) {
-  const found = check(await db().from('conversations').select('id').eq('listing_id', listing.id).eq('buyer_id', uid).maybeSingle()) as { id: string } | null;
-  if (found) return found.id;
+  const found = await findConversation(uid, listing.id);
+  if (found) return found;
   const row = check(
     await db().from('conversations').insert({ listing_id: listing.id, buyer_id: uid, seller_id: listing.seller_id }).select('id').single(),
   ) as { id: string };

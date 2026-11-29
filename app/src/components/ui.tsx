@@ -349,12 +349,13 @@ export function Details({ summary, defaultOpen, children }: { summary: ReactNode
   );
 }
 
-// The small lime "IA" tag.
+// The small lime "Revo AI" tag ("Revo IA" in Spanish).
 export function AiTag() {
   const c = useTheme();
+  const { L } = useLang();
   return (
     <View style={{ backgroundColor: c.lime, borderRadius: 5, paddingVertical: 2, paddingHorizontal: 6 }}>
-      <Text style={{ fontFamily: Fonts.mono500, fontSize: 10.6, letterSpacing: 0.6, color: c.limeInk }}>IA</Text>
+      <Text style={{ fontFamily: Fonts.mono500, fontSize: 10.6, letterSpacing: 0.6, color: c.limeInk }}>{L('Revo IA', 'Revo AI')}</Text>
     </View>
   );
 }
