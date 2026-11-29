@@ -1,6 +1,73 @@
-# Setting up Revive on Firebase
+# Setting up Revive
 
-This guide connects Revive to your own Firebase project, so people can create accounts. Each account's drawer and saved plans are stored in Firestore, and the AI camera runs on a Cloud Function.
+Accounts, each person's drawer and saved plans, and the marketplace (listings, photos and messages) run on **Supabase**. People sign in with a **username and password** (no email). The website is still served by Firebase Hosting (below), and the AI camera uses the Revive API in `api/` (see README).
+
+## Supabase: accounts and marketplace
+
+Free tier is enough for a demo. You need Node.js and a Supabase account (<https://supabase.com>).
+
+### 1. Create the project
+
+```bash
+npx supabase@3.4.0 login
+npx supabase@3.4.0 projects create revive --region <region> --org-id <your org id>
+```
+
+`npx supabase@3.4.0 orgs list` shows your org ID, and `--region` takes any Supabase region (for example `us-east-1`). The CLI asks for a database password: keep it in a password manager, never in the repo or `.env`. You can also create the project in the dashboard (**New project**). Note the **project ref** (the `xxxx` in `https://xxxx.supabase.co`).
+
+### 2. Create the tables
+
+From the repo root:
+
+```bash
+npx supabase@3.4.0 link --project-ref <project ref>
+npx supabase@3.4.0 db push
+```
+
+This runs `supabase/migrations/`: profiles, drawers, plans, listings, conversations, messages, the `listing-photos` bucket, and the row level security rules that decide who can read and change what.
+
+### 3. Push the sign-in settings
+
+```bash
+npx supabase@3.4.0 config push
+```
+
+Accounts are a username and a password, with nothing to set up at Google, Apple or Microsoft. Supabase Auth needs an email, so the app and website sign people up as `<username>@users.revive.invalid`. `.invalid` can never be a real address, and `config push` turns email confirmation off, so no email is ever sent. It also sets the 8-character password minimum. Without an email, a forgotten password can't be reset by the person; you can set a new one in the dashboard (Authentication → Users).
+
+### 4. Connect the website and the app
+
+Dashboard → **Project Settings → API**: copy the **Project URL** and the **anon public** key. Both are safe to ship: the row level security rules protect the data. **Never use the `service_role` key in the app or website.**
+
+- Website: paste them into `public/supabase-config.js`.
+- App: create `app/.env` (git-ignored) with
+
+  ```
+  EXPO_PUBLIC_SUPABASE_URL=https://<project ref>.supabase.co
+  EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+  ```
+
+  and restart `npx expo start`.
+
+Until these are set, the website and app run as a guest: everything works except accounts and the marketplace.
+
+### What is stored where
+
+| Data | Where | Who can read it |
+|---|---|---|
+| Username and password | Supabase Auth (the password is hashed; the username is stored as `<username>@users.revive.invalid`) | Only Supabase |
+| Profile: username, name, comuna, household or reseller (website) | `profiles` | Anyone (shown on listings). Only you can change it |
+| Drawer, devices, plan list | `drawers` | Only you |
+| A saved plan | `plans` | Anyone with the exact plan ID (through `get_plan`). Only the owner can change or delete it |
+| Listings | `listings` | Anyone while active; you always see yours; people you're talking to keep seeing it |
+| Listing photos | Storage bucket `listing-photos`, in a folder named after your user ID | Anyone (public photos). Only you can upload or delete yours |
+| Conversations and messages | `conversations`, `messages` | Only the buyer and seller in that conversation |
+| AI camera photos | Not stored. Sent to the Revive API for one check | — |
+
+**Delete my account** (Settings in the app, the account page on the website) removes your listing photos, then the account and, with it, your profile, drawer, plans, listings, conversations and messages.
+
+# Hosting the website on Firebase
+
+This part serves `public/` with Firebase Hosting. The Firestore and Cloud Function steps below are from the earlier version and are no longer needed for accounts.
 
 It takes about 20–30 minutes the first time. You need a Google account, Node.js 22 and an Anthropic API key (for the AI camera).
 
@@ -84,19 +151,6 @@ firebase emulators:start
 ```
 
 Then open <http://127.0.0.1:5000/?emulators=1>. Accounts and Firestore work locally, and the Emulator UI at <http://127.0.0.1:4000> shows users and data. For the AI camera in the emulator, put `ANTHROPIC_API_KEY=your-key` in `functions/.secret.local`. That file is git-ignored; never commit it.
-
-## What is stored where
-
-| Data | Where | Who can read it |
-|---|---|---|
-| Email + password | Firebase Authentication (Google hashes the password) | Only Firebase. Never stored in Firestore |
-| Profile (created date, language) | `users/<uid>` | Only that user |
-| Drawer, devices, plan list | `users/<uid>/private/drawer` | Only that user |
-| A saved plan | `plans/<plan ID>` | Anyone with the exact ID. Only the owner can change or delete it |
-| AI checks per day | `usage/<uid>_<date>` | Only the Cloud Function |
-| Photos and video frames | Not stored. Sent to the function, then to Claude, for one check | — |
-
-**Delete my account** (on the account page) deletes the account, the drawer and the user's plans. The daily usage counters hold no personal data besides the user ID. You can clean them up with a scheduled job later.
 
 ## Before a real pilot
 
