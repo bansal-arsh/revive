@@ -96,11 +96,10 @@ function DrawerBody() {
           <T muted style={{ textAlign: 'center', paddingVertical: 24 }}>{L('Ningún aparato coincide con la búsqueda.', 'No device matches the search.')}</T>
         )}
       </View>
-      {all.length > 0 && (
-        <View style={{ marginTop: 24 }}>
-          <MyImpact />
-        </View>
-      )}
+      {/* Always shown, with zeros until something is handed over. */}
+      <View style={{ marginTop: 24 }}>
+        <MyImpact />
+      </View>
     </View>
   );
 }
