@@ -36,7 +36,7 @@ export default function NewPost() {
 
   if (!S.user) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter, paddingTop: 20 }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter, paddingTop: 20 }}>
         <Stack.Screen options={{ title: L('Compartir un proyecto', 'Share a project') }} />
         <SignInPrompt why={L('Inicia sesión para compartir en la comunidad.', 'Sign in to share with the community.')} />
       </View>
@@ -82,7 +82,7 @@ export default function NewPost() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.screen }}
       contentContainerStyle={{ padding: Gutter, paddingBottom: 48, gap: 16, maxWidth: 640, width: '100%', alignSelf: 'center' }}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>

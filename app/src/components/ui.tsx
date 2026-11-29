@@ -1,4 +1,5 @@
-// Building blocks styled after the website's CSS (public/index.html <style>).
+// Building blocks styled after the website's CSS (public/index.html <style>), in
+// its Technozen theme: frosted-glass cards, glossy pebble buttons (components/zen.tsx).
 // 1rem on the website is 16px here.
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -21,7 +22,8 @@ import {
 
 import { Icon, type IconName } from '@/components/art';
 import { BottomSheet, SheetRow } from '@/components/sheet';
-import { Fonts, Radius, type Palette } from '@/constants/theme';
+import { Gloss } from '@/components/zen';
+import { Fonts, Radius, Zen, type Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { type Route } from '@/lib/data';
 import { useLang } from '@/lib/i18n';
@@ -29,14 +31,17 @@ import { useLang } from '@/lib/i18n';
 // ---------------- text ----------------
 type Variant = 'h1' | 'h2' | 'h3' | 'h4' | 'eyebrow' | 'lead' | 'body' | 'small' | 'label' | 'mono';
 
+const glow: TextStyle = { textShadowColor: '#FFFFFFE6', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 };
+
 const textStyles = (c: Palette): Record<Variant, TextStyle> => ({
   // h1 clamp(2.4rem…) on the About page; other pages set 2rem at phone width.
-  h1: { fontFamily: Fonts.display900, fontSize: 38, lineHeight: 40, letterSpacing: -0.8, color: c.ink },
-  h2: { fontFamily: Fonts.display800, fontSize: 27, lineHeight: 29, letterSpacing: -0.3, color: c.ink },
-  h3: { fontFamily: Fonts.display800, fontSize: 19, lineHeight: 21, color: c.ink },
-  h4: { fontFamily: Fonts.display700, fontSize: 16, lineHeight: 18, color: c.ink },
-  eyebrow: { fontFamily: Fonts.mono, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted },
-  lead: { fontFamily: Fonts.body, fontSize: 18, lineHeight: 28, color: c.muted },
+  // Zen Maru Gothic at 700, with the website's soft white glow on big headings.
+  h1: { fontFamily: Fonts.display700, fontSize: 38, lineHeight: 44, color: c.ink, ...glow },
+  h2: { fontFamily: Fonts.display700, fontSize: 27, lineHeight: 33, color: c.ink, ...glow },
+  h3: { fontFamily: Fonts.display700, fontSize: 19, lineHeight: 24, color: c.ink },
+  h4: { fontFamily: Fonts.display700, fontSize: 16, lineHeight: 21, color: c.ink },
+  eyebrow: { fontFamily: Fonts.body600, fontSize: 12, letterSpacing: 3.4, textTransform: 'uppercase', color: '#3F8F86' },
+  lead: { fontFamily: Fonts.body, fontSize: 18, lineHeight: 28, color: '#4F6B67' },
   body: { fontFamily: Fonts.body, fontSize: 16, lineHeight: 25, color: c.ink },
   small: { fontFamily: Fonts.body, fontSize: 13.6, lineHeight: 21, color: c.ink },
   label: { fontFamily: Fonts.body600, fontSize: 13.8, lineHeight: 20, color: c.ink },
@@ -88,13 +93,13 @@ export function Btn({
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const c = useTheme();
-  const colors = {
-    forest: { bg: c.forest, border: c.forest, fg: c.forestInk },
-    lime: { bg: c.lime, border: c.lime, fg: c.limeInk },
-    ghost: { bg: 'transparent', border: c.line, fg: c.ink },
-    danger: { bg: c.danger, border: c.danger, fg: '#FFFFFF' },
-  }[kind];
+  // Glossy pebbles: water-teal (main), leaf-green, white (ghost) or red.
+  const look = {
+    forest: { gloss: 'water', border: Zen.waterBorder, fg: '#FFFFFF', shadow: '#0A3C37' },
+    lime: { gloss: 'leaf', border: Zen.leafBorder, fg: '#FFFFFF', shadow: '#1E4614' },
+    ghost: { gloss: 'ghost', border: Zen.ghostBorder, fg: '#24605C', shadow: null },
+    danger: { gloss: 'danger', border: Zen.dangerBorder, fg: '#FFFFFF', shadow: '#5A1610' },
+  }[kind] as { gloss: 'water' | 'leaf' | 'ghost' | 'danger'; border: string; fg: string; shadow: string | null };
   return (
     <Pressable
       accessibilityRole="button"
@@ -104,12 +109,17 @@ export function Btn({
       style={({ pressed }) => [
         styles.btn,
         sm && styles.btnSm,
-        { backgroundColor: colors.bg, borderColor: colors.border },
-        (disabled || pressed) && { opacity: disabled ? 0.5 : 0.8 },
+        { borderColor: look.border },
+        (disabled || pressed) && { opacity: disabled ? 0.5 : 0.85 },
         style,
       ]}>
+      <Gloss kind={look.gloss} />
       {icon}
-      <Text style={{ fontFamily: Fonts.body600, fontSize: sm ? 13.4 : 15.2, lineHeight: sm ? 16 : 18, color: colors.fg }}>
+      <Text
+        style={[
+          { fontFamily: Fonts.body600, fontSize: sm ? 13.4 : 15.2, lineHeight: sm ? 16 : 18, color: look.fg },
+          look.shadow && { textShadowColor: look.shadow + '66', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
+        ]}>
         {children}
       </Text>
     </Pressable>
@@ -117,7 +127,9 @@ export function Btn({
 }
 
 // ---------------- pills, banners, alerts ----------------
-export type PillKind = Route | 'grey' | 'danger';
+// Route colors, plus three Technozen tones (leaf green, turquoise, deep teal) for
+// scales that aren't routes, like the guides' difficulty on Fixes.
+export type PillKind = Route | 'grey' | 'danger' | 'leaf' | 'teal' | 'deep';
 export function pillColors(c: Palette, kind: PillKind) {
   return {
     repair: { bg: c.repairSoft, fg: c.repair },
@@ -126,6 +138,9 @@ export function pillColors(c: Palette, kind: PillKind) {
     needs_info: { bg: c.warnSoft, fg: c.warn },
     grey: { bg: c.sageSoft, fg: c.muted },
     danger: { bg: c.dangerSoft, fg: c.danger },
+    leaf: { bg: '#E2F1D8EB', fg: '#4A8A3A' },
+    teal: { bg: '#D4EDE9EB', fg: c.forest },
+    deep: { bg: '#D2E3E1EB', fg: '#1F5F5B' },
   }[kind];
 }
 
@@ -133,7 +148,7 @@ export function Pill({ kind, children, mono, dot, weight }: { kind: PillKind; ch
   const c = useTheme();
   const p = pillColors(c, kind);
   return (
-    <View style={[styles.pill, { backgroundColor: p.bg }]}>
+    <View style={[styles.pill, { backgroundColor: p.bg, borderColor: '#FFFFFFCC' }]}>
       {dot && <View style={[styles.dot, { backgroundColor: p.fg }]} />}
       <Text
         style={{
@@ -154,13 +169,13 @@ export function Dot({ color }: { color: string }) {
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
-  return <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line }, style]}>{children}</View>;
+  return <View style={[styles.card, styles.glass, { backgroundColor: c.surface }, style]}>{children}</View>;
 }
 
 export function Banner({ label, children }: { label: string; children: ReactNode }) {
   const c = useTheme();
   return (
-    <View accessibilityRole="text" style={[styles.banner, { backgroundColor: c.warnSoft }]}>
+    <View accessibilityRole="text" style={[styles.banner, styles.rim, { backgroundColor: c.warnSoft }]}>
       <Text style={{ fontFamily: Fonts.mono500, fontSize: 11.8, letterSpacing: 0.9, textTransform: 'uppercase', color: c.warn }}>{label}</Text>
       <Text style={{ fontFamily: Fonts.body, fontSize: 14.4, lineHeight: 21, color: c.warn }}>{children}</Text>
     </View>
@@ -172,7 +187,7 @@ export function Alert({ kind, title, children, actions, style }: { kind: AlertKi
   const c = useTheme();
   const col = { danger: [c.dangerSoft, c.danger], warn: [c.warnSoft, c.warn], ok: [c.giveSoft, c.give] }[kind];
   return (
-    <View accessibilityRole={kind === 'danger' ? 'alert' : undefined} style={[styles.alert, { backgroundColor: col[0] }, style]}>
+    <View accessibilityRole={kind === 'danger' ? 'alert' : undefined} style={[styles.alert, styles.rim, { backgroundColor: col[0] }, style]}>
       {!!title && <Text style={{ fontFamily: Fonts.body700, fontSize: 14.4, lineHeight: 21, color: col[1] }}>{title}</Text>}
       {typeof children === 'string' ? <Text style={{ fontFamily: Fonts.body, fontSize: 14.4, lineHeight: 21, color: col[1] }}>{children}</Text> : children}
       {actions && <View style={styles.acts}>{actions}</View>}
@@ -190,7 +205,7 @@ export function AlertText({ kind, children, style }: { kind: AlertKind; children
 export function Seg<V extends string>({ options, value, onChange }: { options: [V, string][]; value: V; onChange: (v: V) => void }) {
   const c = useTheme();
   return (
-    <View accessibilityRole="radiogroup" style={[styles.seg, { borderColor: c.line, backgroundColor: c.bg }]}>
+    <View accessibilityRole="radiogroup" style={[styles.seg, { borderColor: Zen.ghostBorder, backgroundColor: '#FFFFFF' }]}>
       {options.map(([k, label]) => {
         const on = k === value;
         return (
@@ -199,8 +214,9 @@ export function Seg<V extends string>({ options, value, onChange }: { options: [
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(k)}
-            style={[styles.segBtn, on && { backgroundColor: c.forest }]}>
-            <Text style={{ fontFamily: Fonts.body600, fontSize: 12.8, color: on ? c.forestInk : c.muted }}>{label}</Text>
+            style={[styles.segBtn, { overflow: 'hidden' }]}>
+            {on && <Gloss kind="water" />}
+            <Text style={{ fontFamily: Fonts.body600, fontSize: 12.8, color: on ? '#FFFFFF' : c.muted }}>{label}</Text>
           </Pressable>
         );
       })}
@@ -239,13 +255,28 @@ export function Field({ label, hint, children, style }: { label: ReactNode; hint
   );
 }
 
+// White, with a water-teal edge that brightens while typing.
 export function Input(props: TextInputProps) {
   const c = useTheme();
+  const [focus, setFocus] = useState(false);
   return (
     <TextInput
       placeholderTextColor={c.muted}
       {...props}
-      style={[styles.input, { borderColor: c.line, backgroundColor: c.bg, color: c.ink }, props.editable === false && { opacity: 0.6 }, props.style]}
+      onFocus={(e) => {
+        setFocus(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocus(false);
+        props.onBlur?.(e);
+      }}
+      style={[
+        styles.input,
+        { borderColor: focus ? c.forest : Zen.ghostBorder, backgroundColor: '#FFFFFF', color: c.ink },
+        props.editable === false && { opacity: 0.6 },
+        props.style,
+      ]}
     />
   );
 }
@@ -280,7 +311,7 @@ export function Select<V extends string>({
           styles.input,
           small && styles.inputSm,
           styles.select,
-          { borderColor: open ? c.forest : c.line, backgroundColor: c.bg, minHeight: small ? 36 : 44 },
+          { borderColor: open ? c.forest : Zen.ghostBorder, backgroundColor: c.overlay, minHeight: small ? 36 : 44 },
           pressed && { opacity: 0.8 },
           style,
         ]}>
@@ -351,11 +382,14 @@ export function Details({ summary, defaultOpen, children }: { summary: ReactNode
 
 // The small lime "Revo AI" tag ("Revo IA" in Spanish).
 export function AiTag() {
-  const c = useTheme();
   const { L } = useLang();
   return (
-    <View style={{ backgroundColor: c.lime, borderRadius: 5, paddingVertical: 2, paddingHorizontal: 6 }}>
-      <Text style={{ fontFamily: Fonts.mono500, fontSize: 10.6, letterSpacing: 0.6, color: c.limeInk }}>{L('Revo IA', 'Revo AI')}</Text>
+    // A small leaf-green pebble, sized to its text (not stretched across a bubble).
+    <View style={{ alignSelf: 'flex-start', borderRadius: Radius.pill, borderWidth: 1, borderColor: Zen.leafBorder, overflow: 'hidden', paddingVertical: 2, paddingHorizontal: 8 }}>
+      <Gloss kind="leaf" />
+      <Text style={{ fontFamily: Fonts.mono500, fontSize: 10.6, letterSpacing: 0.6, color: '#FFFFFF', textShadowColor: '#1E461466', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 }}>
+        {L('Revo IA', 'Revo AI')}
+      </Text>
     </View>
   );
 }
@@ -372,7 +406,7 @@ export function Accordion({ title, children, defaultOpen }: { title: string; chi
   const c = useTheme();
   const [open, setOpen] = useState(!!defaultOpen);
   return (
-    <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.line, padding: 0 }]}>
+    <View style={[styles.card, styles.glass, { backgroundColor: c.surface, padding: 0 }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -405,7 +439,7 @@ export function Toggle({ label, sub, value, onChange }: { label: string; sub?: s
         value={value}
         onValueChange={onChange}
         trackColor={{ false: c.line, true: c.forest }}
-        thumbColor={Platform.OS === 'android' ? (value ? c.lime : c.surface) : undefined}
+        thumbColor={Platform.OS === 'android' ? (value ? c.lime : c.overlay) : undefined}
         ios_backgroundColor={c.line}
       />
     </Pressable>
@@ -417,8 +451,8 @@ export function SearchBar({ value, onChange, placeholder }: { value: string; onC
   const c = useTheme();
   const { L } = useLang();
   return (
-    <View style={[styles.search, { borderColor: c.line, backgroundColor: c.surface }]}>
-      <Icon name="search" color={c.muted} size={18} />
+    <View style={[styles.search, { borderColor: Zen.ghostBorder, backgroundColor: '#FFFFFF' }]}>
+      <Icon name="search" color="#3F8F86" size={18} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -451,9 +485,10 @@ export function Chips<V extends string>({ options, value, onChange }: { options:
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(k)}
-            style={[styles.chip, { borderColor: on ? c.forest : c.line, backgroundColor: on ? c.forest : c.surface }]}>
-            {on && <Icon name="check" color={c.forestInk} size={14} stroke={2.4} />}
-            <Text style={{ fontFamily: Fonts.body600, fontSize: 13.4, color: on ? c.forestInk : c.ink }}>{t}</Text>
+            style={[styles.chip, { borderColor: on ? Zen.waterBorder : Zen.ghostBorder }]}>
+            <Gloss kind={on ? 'water' : 'ghost'} />
+            {on && <Icon name="check" color="#FFFFFF" size={14} stroke={2.4} />}
+            <Text style={{ fontFamily: Fonts.body600, fontSize: 13.4, color: on ? '#FFFFFF' : c.ink }}>{t}</Text>
           </Pressable>
         );
       })}
@@ -522,15 +557,17 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 
 // The floating action button: the one main action on a screen.
 export function Fab({ label, icon = 'plus', onPress }: { label: string; icon?: IconName; onPress: () => void }) {
-  const c = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.fab, { backgroundColor: c.lime, shadowColor: '#000' }, pressed && { transform: [{ scale: 0.96 }] }]}>
-      <Icon name={icon} color={c.limeInk} size={22} stroke={2.4} />
-      <Text style={{ fontFamily: Fonts.body700, fontSize: 15.2, color: c.limeInk }}>{label}</Text>
+      style={({ pressed }) => [styles.fab, { borderColor: Zen.leafBorder, shadowColor: '#1E4614' }, pressed && { transform: [{ scale: 0.96 }] }]}>
+      <View style={[StyleSheet.absoluteFill, { borderRadius: Radius.pill, overflow: 'hidden' }]}>
+        <Gloss kind="leaf" />
+      </View>
+      <Icon name={icon} color="#FFFFFF" size={22} stroke={2.4} />
+      <Text style={{ fontFamily: Fonts.body700, fontSize: 15.2, color: '#FFFFFF' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -575,11 +612,22 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     paddingHorizontal: 18,
     borderRadius: Radius.pill,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignSelf: 'flex-start',
+    overflow: 'hidden',
   },
   btnSm: { paddingVertical: 7, paddingHorizontal: 12 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingHorizontal: 10, borderRadius: Radius.pill, alignSelf: 'flex-start' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3, paddingHorizontal: 10, borderRadius: Radius.pill, borderWidth: 1, alignSelf: 'flex-start' },
+  // White frosted glass: bright edge and a soft teal shadow (iOS; Android elevation
+  // would show through the see-through glass, so it's left flat there).
+  glass: {
+    borderColor: Zen.glassEdge,
+    shadowColor: Zen.shadow,
+    shadowOpacity: 0.22,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 12 },
+  },
+  rim: { borderWidth: 1, borderColor: '#FFFFFFE6' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   card: { borderWidth: 1, borderRadius: Radius.r, padding: 20 },
   banner: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 8, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14 },
@@ -595,7 +643,7 @@ const styles = StyleSheet.create({
   radioDot: { width: 9, height: 9, borderRadius: 5 },
   details: { borderTopWidth: 1, borderStyle: 'dashed', paddingTop: 12, gap: 10 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: 14, minHeight: 44 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderRadius: Radius.pill, paddingVertical: 7, paddingHorizontal: 12 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: Radius.pill, paddingVertical: 7, paddingHorizontal: 12, overflow: 'hidden' },
   tip: { position: 'absolute', top: 24, right: -8, width: 240, borderRadius: 10, padding: 10, zIndex: 10 },
   fab: {
     position: 'absolute',
@@ -607,6 +655,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: Radius.pill,
+    borderWidth: 1,
     elevation: 6,
     shadowOpacity: 0.2,
     shadowRadius: 8,

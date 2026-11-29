@@ -1,21 +1,23 @@
 // Import each weight from its own file, so only these are bundled.
-import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
-import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold';
-import { Archivo_900Black } from '@expo-google-fonts/archivo/900Black';
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
+// Technozen type: Zen Maru Gothic headings, Open Sans body, JetBrains Mono.
 import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Medium';
+import { OpenSans_400Regular } from '@expo-google-fonts/open-sans/400Regular';
+import { OpenSans_500Medium } from '@expo-google-fonts/open-sans/500Medium';
+import { OpenSans_600SemiBold } from '@expo-google-fonts/open-sans/600SemiBold';
+import { OpenSans_700Bold } from '@expo-google-fonts/open-sans/700Bold';
+import { ZenMaruGothic_700Bold } from '@expo-google-fonts/zen-maru-gothic/700Bold';
+import { ZenMaruGothic_900Black } from '@expo-google-fonts/zen-maru-gothic/900Black';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type NativeStackHeaderProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { StackHeader } from '@/components/header';
 import { ToastHost } from '@/components/sheet';
-import { Fonts } from '@/constants/theme';
+import { ZenScreen } from '@/components/zen';
+import { Fonts, Zen } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { LangProvider, useLang } from '@/lib/i18n';
 import { openTappedChats, watchMessages } from '@/lib/notify';
@@ -32,16 +34,18 @@ function MessageNotifications() {
   return null;
 }
 
+// Module-level so the header isn't recreated on every render.
+const stackHeader = (props: NativeStackHeaderProps) => <StackHeader {...props} />;
+
 export default function RootLayout() {
   const c = useTheme();
   const [fontsLoaded, fontError] = useFonts({
-    Archivo_700Bold,
-    Archivo_800ExtraBold,
-    Archivo_900Black,
-    Figtree_400Regular,
-    Figtree_500Medium,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
+    ZenMaruGothic_700Bold,
+    ZenMaruGothic_900Black,
+    OpenSans_400Regular,
+    OpenSans_500Medium,
+    OpenSans_600SemiBold,
+    OpenSans_700Bold,
     JetBrainsMono_400Regular,
     JetBrainsMono_500Medium,
   });
@@ -52,16 +56,20 @@ export default function RootLayout() {
 
   return (
     <LangProvider>
-      {/* Headers are dark green in both themes, so the status bar text is light. */}
+      {/* Headers are a teal water-glass bar, so the status bar text is light. */}
       <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <View style={{ flex: 1, backgroundColor: Zen.page }}>
         <Stack
+          // Every screen sits on the Technozen backdrop; the tabs draw their own.
+          screenLayout={({ route, children }) => (route.name === '(tabs)' ? children : <ZenScreen>{children}</ZenScreen>)}
           screenOptions={{
-            headerStyle: { backgroundColor: c.navbg },
+            headerStyle: { backgroundColor: Zen.header },
+            // Compact turquoise header (components/header.tsx); the native one can't be made shorter.
+            header: stackHeader,
             headerTintColor: c.navink,
-            headerTitleStyle: { fontFamily: Fonts.display800, fontSize: 18 },
+            headerTitleStyle: { fontFamily: Fonts.display700, fontSize: 18 },
             headerShadowVisible: false,
-            contentStyle: { backgroundColor: c.bg },
+            contentStyle: { backgroundColor: 'transparent' },
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* The device form opens as its own screen from My Drawer. */}

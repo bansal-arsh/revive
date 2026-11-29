@@ -104,7 +104,7 @@ export default function Market() {
 
   if (!configured) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, padding: Gutter, paddingTop: 20 }}>
+      <View style={{ flex: 1, backgroundColor: c.screen, padding: Gutter, paddingTop: 20 }}>
         <NotConfigured />
       </View>
     );
@@ -112,7 +112,7 @@ export default function Market() {
 
   return (
     <FlatList
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.screen }}
       contentContainerStyle={{ paddingHorizontal: Gutter, paddingBottom: 40, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' }}
       data={items || []}
       keyExtractor={(l) => l.id}

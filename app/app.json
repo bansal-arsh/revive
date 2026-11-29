@@ -43,6 +43,12 @@
       ],
       "expo-notifications",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Revive uses your location to show repairers near you. It stays on your phone."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Revive uses the camera so you can show the problem with your device.",

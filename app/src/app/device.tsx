@@ -34,7 +34,8 @@ export default function DeviceScreen() {
         options={{
           title: d ? L('Editar ', 'Edit ') + d.id : L('Agregar un aparato', 'Add a device'),
           headerLeft: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel={L('Cancelar', 'Cancel')} hitSlop={12} onPress={close} style={{ marginRight: 16 }}>
+            // Between the screen edge and the title, a little nearer the edge.
+            <Pressable accessibilityRole="button" accessibilityLabel={L('Cancelar', 'Cancel')} hitSlop={12} onPress={close} style={{ marginLeft: 14, marginRight: 22 }}>
               <Icon name="close" color={c.navink} size={24} />
             </Pressable>
           ),

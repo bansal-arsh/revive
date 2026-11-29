@@ -12,11 +12,11 @@ import { CameraModal } from '@/components/camera-modal';
 import { Anchor, go, usePage } from '@/components/page';
 import { ActionSheet, toast } from '@/components/sheet';
 import { Accordion, AiTag, Alert, AlertText, Btn, Checkbox, Chips, Input, Link, Row, Skeleton, T } from '@/components/ui';
-import { Fonts, Radius } from '@/constants/theme';
+import { Fonts, Radius, Zen } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { API_BASE } from '@/lib/api';
 import { ALL, catOf, CONDS, TYPES, type DeviceType } from '@/lib/data';
-import { addPicked, addShot, removePending, send, setType, shareReport, startOver, stop, stripFlag } from '@/lib/diagnose';
+import { addPicked, addShot, removePending, send, setType, startOver, stop, stripFlag } from '@/lib/diagnose';
 import { useLang } from '@/lib/i18n';
 import { setShareIssues } from '@/lib/reports';
 import { addFromChat, commit, MAX_PENDING, useStore, type ChatAction, type Turn } from '@/lib/store';
@@ -38,12 +38,19 @@ function ChatBody() {
   const d = S.diag;
   const [sheet, setSheet] = useState(false);
   const [camOpen, setCamOpen] = useState(false);
+  // Width of the text box, so the hint fits on one line (see below).
+  const [boxW, setBoxW] = useState(0);
 
   const typeName = d.type ? L(TYPES[d.type][0], TYPES[d.type][1]) : '';
   const started = d.turns.length > 0;
   const room = MAX_PENDING - d.pending.length;
   const canSend = !!API_BASE && !!d.type && !d.busy && (!!d.draft.trim() || d.pending.length > 0) && (!d.pending.length || d.consent);
   const noMedia = !d.type || d.busy || room <= 0 || !API_BASE;
+
+  // The hint ("Describe what is happening…") shrinks to fit the box on one line;
+  // about 0.56 em per character in Open Sans, less the box's side padding.
+  const hint = d.type ? L('Escribe qué pasa…', 'Describe what is happening…') : L('Primero elige el aparato', 'Choose the device first');
+  const hintSize = boxW ? Math.max(10.5, Math.min(14.4, (boxW - 26) / (hint.length * 0.56))) : 13;
 
   // Keep the newest message and the box in view as the conversation grows.
   const n = d.turns.length + (d.busy ? 1 : 0);
@@ -65,7 +72,7 @@ function ChatBody() {
   };
 
   const bubble = (children: ReactNode, key?: string | number) => (
-    <View key={key} style={[styles.bubble, { backgroundColor: c.bg, borderColor: c.line }]}>
+    <View key={key} style={[styles.bubble, { backgroundColor: '#FFFFFFCC', borderColor: Zen.glassEdge }]}>
       {children}
     </View>
   );
@@ -227,8 +234,9 @@ function ChatBody() {
             maxLength={500}
             autoComplete="off"
             editable={!!d.type && !d.busy && !!API_BASE}
-            placeholder={d.type ? L('Escribe qué pasa…', 'Describe what is happening…') : L('Primero elige el aparato', 'Choose the device first')}
-            style={styles.input}
+            placeholder={hint}
+            onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}
+            style={[styles.input, !d.draft && { fontSize: hintSize }]}
           />
           {/* Btn defaults to alignSelf: flex-start, which would pin it to the top of the row. */}
           <Btn sm disabled={!canSend} onPress={() => send(L)} style={{ alignSelf: 'center' }}>
@@ -261,38 +269,22 @@ function ChatBody() {
   );
 }
 
-// Under the reply with this chat's fault report: asks once whether to share anonymous
-// reports, and says so when one was shared. The answer is kept; Settings > Privacy changes it.
+// Under the reply whose fault report was shared (sharing is on by default): says so,
+// with a one-tap way to stop sharing future reports. Settings > Privacy changes it too.
 function ReportNote({ turn }: { turn: Extract<Turn, { role: 'assistant' }> }) {
-  const c = useTheme();
   const { L } = useLang();
   const S = useStore();
-  if (turn.reportSent)
-    return <T v="small" muted style={{ maxWidth: '92%' }}>{L('Compartiste este caso de forma anónima.', 'You shared this case anonymously.')}</T>;
-  if (S.shareIssues !== null) return null;
+  if (!turn.reportSent) return null;
   return (
-    <View style={[styles.share, { borderColor: c.line, backgroundColor: c.surface }]}>
-      <T v="small" bold>{L('¿Compartir este caso de forma anónima?', 'Share this case anonymously?')}</T>
-      <T v="small" muted style={{ fontSize: 12.8, lineHeight: 18 }}>
-        {L(
-          'Revive guarda reportes anónimos de fallas (el aparato, los síntomas y las causas probables) y puede compartirlos o venderlos a fabricantes para que vean dónde fallan sus productos. Nunca incluye tu cuenta, tu comuna, tus fotos ni lo que escribiste. Puedes cambiarlo en Ajustes.',
-          'Revive keeps anonymous fault reports (the device, its symptoms and likely causes) and may share or sell them to manufacturers so they can see where their products break. They never include your account, comuna, photos or what you typed. You can change this in Settings.',
-        )}
-      </T>
-      <Row>
-        <Btn
-          sm
-          onPress={() => {
-            setShareIssues('yes');
-            shareReport(turn, L);
-          }}>
-          {L('Compartir', 'Share')}
-        </Btn>
-        <Btn sm kind="ghost" onPress={() => setShareIssues('no')}>
-          {L('No compartir', "Don't share")}
-        </Btn>
-      </Row>
-    </View>
+    <T v="small" muted style={{ maxWidth: '92%' }}>
+      {L('Compartido de forma anónima como reporte de falla', 'Shared anonymously as a fault report')}
+      {S.shareIssues === 'yes' && (
+        <>
+          {' · '}
+          <Link onPress={() => setShareIssues('no')}>{L('Dejar de compartir', 'Stop sharing')}</Link>
+        </>
+      )}
+    </T>
   );
 }
 
@@ -351,7 +343,6 @@ function Actions({ turn }: { turn: Extract<Turn, { role: 'assistant' }> }) {
 }
 
 const styles = StyleSheet.create({
-  share: { borderWidth: 1, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 8, maxWidth: '92%' },
   add: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: Radius.md, paddingVertical: 10, paddingHorizontal: 12 },
   msg: { fontSize: 14.4, lineHeight: 22 },
   bubble: { borderWidth: 1, borderRadius: Radius.md, paddingVertical: 12, paddingHorizontal: 14, gap: 8, maxWidth: '92%' },
