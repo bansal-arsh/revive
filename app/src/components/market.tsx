@@ -56,7 +56,7 @@ export function ConditionPill({ l }: { l: Pick<Listing, 'condition'> }) {
 }
 
 // "Ana" over "@ana · La Florida": who is selling or asking.
-export function PersonLine({ p, sub }: { p: Profile | null | undefined; sub?: string }) {
+export function PersonLine({ p, sub }: { p: Pick<Profile, 'username' | 'display_name' | 'comuna'> | null | undefined; sub?: string }) {
   const c = useTheme();
   const { L } = useLang();
   const name = personName(p, L('Usuario de Revive', 'Revive user'));
